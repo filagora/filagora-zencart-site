@@ -2,7 +2,11 @@
 
 namespace Tests\Feature;
 
+use App\Models\Contact;
 use App\Models\User;
+use Filagora\Ai\Models\AiChatConversation;
+use Filagora\Ai\Models\AiChatMessage;
+use Filagora\Ai\Models\AiChatUsage;
 use Filagora\Compliance\Models\PrivacyRequest;
 use Filagora\Compliance\Services\PersonalDataExport;
 use Filagora\Compliance\Services\PrivacyRequests;
@@ -10,6 +14,7 @@ use Filagora\Newsletters\Models\NewsletterSubscriber;
 use Filagora\Newsletters\Services\Subscribers;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 use Tests\TestCase;
 
 class ErasureCoverageTest extends TestCase
@@ -51,5 +56,48 @@ class ErasureCoverageTest extends TestCase
         }
 
         $this->actingAs($viewer)->get(route('members.show', $member))->assertOk()->assertDontSee('Leeds')->assertDontSee('About me');
+    }
+
+    public function test_an_export_and_erasure_cover_access_contacts_notifications_and_chats(): void
+    {
+        $member = User::factory()->create(['email_verified_at' => now(), 'username' => 'leaving-member']);
+        $friend = User::factory()->create(['email_verified_at' => now()]);
+        $member->assignRole('super_admin');
+        $friend->assignRole('super_admin');
+        $member->createToken('Build server', ['plugins:read']);
+        $friend->createToken('Friend key', ['plugins:read']);
+        Contact::query()->create(['user_id' => $member->id, 'contact_user_id' => $friend->id]);
+        Contact::query()->create(['user_id' => $friend->id, 'contact_user_id' => $member->id]);
+
+        foreach ([[$member, $friend, 'to the member'], [$friend, $member, 'about the member'], [$friend, $friend, 'kept']] as [$to, $actor, $title]) {
+            $to->notifications()->create(['id' => (string) Str::uuid(), 'type' => 'bell', 'data' => ['title' => $title, 'actor_id' => $actor->id]]);
+        }
+
+        $conversation = AiChatConversation::query()->create(['user_id' => $member->id, 'title' => 'My question']);
+        AiChatMessage::query()->create(['conversation_id' => $conversation->id, 'role' => 'user', 'content' => 'How do I ship?']);
+        AiChatUsage::query()->create(['conversation_id' => $conversation->id, 'user_id' => $member->id, 'provider' => 'fake', 'model' => 'm', 'context' => 'ai_chat_reply', 'input_tokens' => 1, 'output_tokens' => 1, 'estimated_cost_usd' => 0.1, 'cost_basis' => 'estimated', 'succeeded' => true]);
+
+        $export = app(PersonalDataExport::class)->build($member);
+
+        $this->assertSame('leaving-member', $export['user']['username']);
+        $this->assertSame(['super_admin'], $export['account']['roles']);
+        $this->assertSame('Build server', $export['account']['api_keys'][0]['name']);
+        $this->assertSame('to the member', $export['account']['notifications'][0]['data']['title']);
+        $this->assertSame('How do I ship?', $export['ai']['conversations'][0]['messages'][0]['content']);
+
+        $request = PrivacyRequest::query()->create(['user_id' => $member->id, 'type' => 'erasure', 'request_details' => 'Please'])->refresh();
+        app(PrivacyRequests::class)->fulfilErasure($request, User::factory()->create());
+
+        $erased = User::query()->findOrFail($member->id);
+        $this->assertSame(0, $erased->tokens()->count());
+        $this->assertFalse($erased->hasRole('super_admin'));
+        $this->assertSame(0, $erased->notifications()->count());
+        $this->assertSame(0, Contact::query()->where('user_id', $member->id)->orWhere('contact_user_id', $member->id)->count());
+        $this->assertSame(['kept'], $friend->notifications()->get()->pluck('data.title')->all());
+        $this->assertSame(1, $friend->tokens()->count());
+        $this->assertTrue(User::query()->findOrFail($friend->id)->hasRole('super_admin'));
+        $this->assertFalse(AiChatConversation::query()->exists());
+        $this->assertFalse(AiChatMessage::query()->exists());
+        $this->assertSame(1, AiChatUsage::query()->whereNull('user_id')->count());
     }
 }
