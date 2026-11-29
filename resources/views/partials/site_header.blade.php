@@ -16,11 +16,7 @@
                 <img src="{{ asset('assets/images/logo/ZCLogo150x150Trans.webp') }}" alt="Zen Cart Logo" title="{{ __('site.logo_title') }}" width="150" height="150" fetchpriority="high" class="h-[56px] w-[56px] shrink-0 sm:h-[64px] sm:w-auto xl:h-[70px]">
             </picture>
         </a>
-        {{--  Spamtrap Honeypot link (created with/sends-to projecthoneypot.com). aria-hidden
-              because this is deliberately not meant for any real visitor - sighted or
-              assistive-tech - to perceive; display:none alone didn't stop Lighthouse's
-              link-name audit from flagging it as a link with no discernible name. --}}
-        <div style="display: none;" aria-hidden="true"><a href="https://www.zen-cart.com/priestlyambiguous.php">trapezoid-twopenny</a></div>
+        @include('partials.spam_trap_link')
 
         <nav class="hidden items-center gap-5 xl:flex">
             @php $renderedHeaderItems = 0; @endphp

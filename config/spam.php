@@ -23,6 +23,13 @@ return [
         'spammer_visitor_min' => (int) env('SPAM_PROJECT_HONEYPOT_SPAMMER_VISITOR_MIN', 4),
     ],
 
+    // A trap script for address harvesters (Project Honey Pot, say). The host serves it from outside
+    // the application; the pages link to it, out of sight, when its address is set here.
+    'honeypot_trap' => [
+        'url' => env('SPAM_HONEYPOT_TRAP_URL'),
+        'text' => env('SPAM_HONEYPOT_TRAP_TEXT', 'contact'),
+    ],
+
     'stop_forum_spam' => [
         'enabled' => env('SPAM_STOP_FORUM_SPAM_ENABLED', true),
         'url' => env('SPAM_STOP_FORUM_SPAM_URL', 'https://www.stopforumspam.com/api'),

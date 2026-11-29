@@ -241,6 +241,29 @@ Run step 4 again after anything that changes the shape of the answer (the stored
 that plugin is next saved), and after the cache application's own cache has been emptied. A delete is answered 200
 whether or not the cache held the entry, so removing a plugin never fails on that.
 
+## A spam trap script
+
+A trap for address harvesters, such as the script Project Honey Pot issues for your domain, is not part of
+this repository: it carries identifiers of your account. To run one:
+
+1. Put the script in a directory outside the releases (under `shared/`, say), readable by the web server and
+   PHP-FPM, and not writable by the web server.
+2. Give it an exact nginx location of its own, whose `root` is that directory, and pass it no cookie and no
+   authorization header. Without the `root`, Debian's `snippets/fastcgi-php.conf` looks for the file under the
+   site's document root and answers 404.
+
+        location = /<name>.php {
+            root <the script's directory>;
+            include snippets/fastcgi-php.conf;
+            fastcgi_pass <your PHP-FPM socket>;
+            fastcgi_param HTTP_COOKIE "";
+            fastcgi_param HTTP_AUTHORIZATION "";
+        }
+
+3. Set `SPAM_HONEYPOT_TRAP_URL` to its address and `SPAM_HONEYPOT_TRAP_TEXT` to the link words the service
+   suggests, in `shared/.env`, and deploy (or rebuild the config cache). The header, footer and forum index
+   then link to it, hidden from visitors.
+
 ## For a site built on the packages
 
 Any deploy method works (Forge, Envoyer, a script). The steps the packages add to an ordinary Laravel deploy:
