@@ -103,8 +103,7 @@
         <p>No forums are currently available.</p>
     @endif
 
-        {{--  Spamtrap Honeypot link (created with/sends-to projecthoneypot.com) --}}
-        <a href="https://www.zen-cart.com/priestlyambiguous.php"><div style="height: 0px; width: 0px;"></div></a>
+        @include('partials.spam_trap_link', ['emptyBox' => true])
 
     </div>
 @endsection

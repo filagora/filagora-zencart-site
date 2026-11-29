@@ -88,8 +88,7 @@
             </p>
         </div>
     </div>
-{{--  Spamtrap Honeypot link (created with/sends-to projecthoneypot.com) --}}
-    <div style="display: none;"><a href="https://www.zen-cart.com/priestlyambiguous.php">trapezoid-twopenny</a></div>
+    @include('partials.spam_trap_link')
 </footer>
 
 @if(($cookieConsentWorkflowEnabled ?? true) === true)

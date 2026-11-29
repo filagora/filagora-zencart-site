@@ -1,6 +1,3 @@
 {
-    "preset": "laravel",
-    "notPath": [
-        "public/priestlyambiguous.php"
-    ]
+    "preset": "laravel"
 }
