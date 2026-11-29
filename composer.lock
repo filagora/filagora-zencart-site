@@ -2300,16 +2300,16 @@
         },
         {
             "name": "filagora/filagora-plugins",
-            "version": "v0.6.0",
+            "version": "v0.6.1",
             "source": {
                 "type": "git",
                 "url": "https://github.com/filagora/filagora-plugins.git",
-                "reference": "5a3aefd327a7c1c88d6fad846469e792196adc2b"
+                "reference": "4ee32c816c01377e3d43c5b0738496ee4524a918"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/filagora/filagora-plugins/zipball/5a3aefd327a7c1c88d6fad846469e792196adc2b",
-                "reference": "5a3aefd327a7c1c88d6fad846469e792196adc2b",
+                "url": "https://api.github.com/repos/filagora/filagora-plugins/zipball/4ee32c816c01377e3d43c5b0738496ee4524a918",
+                "reference": "4ee32c816c01377e3d43c5b0738496ee4524a918",
                 "shasum": ""
             },
             "require": {
@@ -2354,29 +2354,28 @@
             ],
             "support": {
                 "issues": "https://github.com/filagora/filagora-plugins/issues",
-                "source": "https://github.com/filagora/filagora-plugins/tree/v0.6.0"
+                "source": "https://github.com/filagora/filagora-plugins/tree/v0.6.1"
             },
-            "time": "2026-11-18T16:11:33+00:00",
-            "published-time": "2026-11-18T16:11:48+00:00"
+            "time": "2026-11-29T12:39:19+00:00"
         },
         {
             "name": "filagora/filagora-plugins-security",
-            "version": "v0.1.7",
+            "version": "v0.1.8",
             "source": {
                 "type": "git",
                 "url": "https://github.com/filagora/filagora-plugins-security.git",
-                "reference": "659fec3ffc9a9039a579a70f94a14aa20d53a7a4"
+                "reference": "6f4c497390022ced5a454f02ff79a8c336380acf"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/filagora/filagora-plugins-security/zipball/659fec3ffc9a9039a579a70f94a14aa20d53a7a4",
-                "reference": "659fec3ffc9a9039a579a70f94a14aa20d53a7a4",
+                "url": "https://api.github.com/repos/filagora/filagora-plugins-security/zipball/6f4c497390022ced5a454f02ff79a8c336380acf",
+                "reference": "6f4c497390022ced5a454f02ff79a8c336380acf",
                 "shasum": ""
             },
             "require": {
                 "ext-zip": "*",
                 "filagora/filagora-core": "^0.2.2",
-                "filagora/filagora-plugins": ">=0.3 <1.0",
+                "filagora/filagora-plugins": ">=0.6.1 <1.0",
                 "filament/filament": "^5.0",
                 "php": "^8.4"
             },
@@ -2416,10 +2415,9 @@
             ],
             "support": {
                 "issues": "https://github.com/filagora/filagora-plugins-security/issues",
-                "source": "https://github.com/filagora/filagora-plugins-security/tree/v0.1.7"
+                "source": "https://github.com/filagora/filagora-plugins-security/tree/v0.1.8"
             },
-            "time": "2026-11-18T16:25:24+00:00",
-            "published-time": "2026-11-18T16:25:37+00:00"
+            "time": "2026-11-29T18:06:28+00:00"
         },
         {
             "name": "filagora/filagora-push",
