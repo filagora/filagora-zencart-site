@@ -12,6 +12,7 @@ use Filagora\PluginsSecurity\Enums\ScanTrigger;
 use Filagora\PluginsSecurity\Events\QuarantineCleared;
 use Filagora\PluginsSecurity\Events\ReleaseQuarantined;
 use Filagora\PluginsSecurity\Events\ScanFinished;
+use Filagora\PluginsSecurity\Events\ScanIncomplete;
 use Filagora\PluginsSecurity\Events\SeriousFindingFlagged;
 use Filagora\PluginsSecurity\Models\SecurityScan;
 use Filagora\ZenCart\Models\Plugin;
@@ -108,6 +109,32 @@ class SecurityMailTest extends TestCase
         $this->assertSame('Review the release', $mail->actionText);
     }
 
+    public function test_staff_are_told_when_the_scan_of_an_upload_did_not_finish(): void
+    {
+        [$release] = $this->release(PluginStatus::QUARANTINED);
+        $mail = $this->render('scan_incomplete', $release, $this->scan($release, ScanSeverity::NONE, 0, ScanStatus::FAILED, 'An analyzer failed: static_php.'), forStaff: true);
+
+        $this->assertSame("[Security] Mail Plugin v1.2.0 \u{2014} scan did not finish (quarantined)", $mail->subject);
+        $this->assertSame('Security scan did not finish', $mail->greeting);
+        $this->assertSame([
+            'Plugin: Mail Plugin (release v1.2.0)',
+            'The scan of this new upload did not finish, so it has not been fully checked.',
+            'The release has been quarantined and is hidden from the public until cleared.',
+            'Reason: An analyzer failed: static php.',
+        ], $mail->introLines);
+        $this->assertSame('Review the release', $mail->actionText);
+        $this->assertSame(['support@example.test', 'Zen Cart'], $mail->from);
+    }
+
+    public function test_the_notice_of_an_unfinished_scan_says_where_the_release_stands(): void
+    {
+        [$release] = $this->release(PluginStatus::MODERATED);
+        $mail = $this->render('scan_incomplete', $release, $this->scan($release, status: ScanStatus::FAILED), forStaff: true);
+
+        $this->assertSame("[Security] Mail Plugin v1.2.0 \u{2014} scan did not finish", $mail->subject);
+        $this->assertSame('The release is not public yet. Check it before approving it.', $mail->introLines[2]);
+    }
+
     public function test_ai_review_mail_is_not_from_the_support_address(): void
     {
         [$release] = $this->release(PluginStatus::ACTIVE);
@@ -132,10 +159,12 @@ class SecurityMailTest extends TestCase
         ReleaseQuarantined::dispatch($release, $scan, null, true);
         QuarantineCleared::dispatch($release, null);
         SeriousFindingFlagged::dispatch($release, $scan);
+        ScanIncomplete::dispatch($release, $scan);
 
         Notification::assertSentTo([$author, $owner], SecurityMailNotification::class, fn (SecurityMailNotification $n) => $n->kind === 'scan_complete');
         Notification::assertSentTo($author, SecurityMailNotification::class, fn (SecurityMailNotification $n) => $n->kind === 'quarantine_cleared');
         Notification::assertSentOnDemand(SecurityMailNotification::class, fn (SecurityMailNotification $n, array $channels, $notifiable) => $n->kind === 'finding_flagged' && $notifiable->routes['mail'] === 'support@example.test');
+        Notification::assertSentOnDemand(SecurityMailNotification::class, fn (SecurityMailNotification $n, array $channels, $notifiable) => $n->kind === 'scan_incomplete' && $notifiable->routes['mail'] === 'support@example.test');
     }
 
     private function render(string $kind, PluginRelease $release, ?SecurityScan $scan, bool $forStaff = false): MailMessage

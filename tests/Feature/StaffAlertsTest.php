@@ -19,6 +19,10 @@ use Filagora\Plugins\Enums\PluginStatus;
 use Filagora\Plugins\Events\PluginReported;
 use Filagora\Plugins\Models\PluginReport;
 use Filagora\Plugins\Models\PluginType;
+use Filagora\PluginsSecurity\Enums\ScanStatus;
+use Filagora\PluginsSecurity\Enums\ScanTrigger;
+use Filagora\PluginsSecurity\Events\ScanIncomplete;
+use Filagora\PluginsSecurity\Models\SecurityScan;
 use Filagora\ZenCart\Models\Plugin;
 use Filagora\ZenCart\Models\PluginRelease;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -203,6 +207,24 @@ class StaffAlertsTest extends TestCase
 
         $this->assertSame([], $flagged->via(new AnonymousNotifiable));
         $this->assertSame(['mail'], $flagged->via($this->moderator()));
+    }
+
+    public function test_in_individual_mode_moderators_hear_of_an_unfinished_scan(): void
+    {
+        Notification::fake();
+        $this->individualMode();
+        $moderator = $this->moderator();
+        [, $release] = $this->pluginWithRelease();
+        $scan = SecurityScan::create([
+            'plugin_release_id' => $release->id, 'scanner_version' => 1, 'status' => ScanStatus::FAILED,
+            'triggered_by' => ScanTrigger::UPLOAD, 'finished_at' => now(),
+        ]);
+
+        ScanIncomplete::dispatch($release, $scan);
+
+        Notification::assertSentTo($moderator, SecurityMailNotification::class, fn (SecurityMailNotification $n): bool => $n->kind === 'scan_incomplete');
+        Notification::assertSentTo($moderator, BellNotification::class, fn (BellNotification $bell): bool => ($bell->toArray($moderator)['category'] ?? null) === StaffCategories::PLUGIN_SECURITY);
+        $this->assertSame([], (new SecurityMailNotification('scan_incomplete', $release, forStaff: true))->via(new AnonymousNotifiable));
     }
 
     public function test_a_moderator_is_offered_only_their_areas_on_their_profile_and_a_member_none(): void

@@ -3,8 +3,13 @@
 namespace Tests\Feature;
 
 use App\Models\User;
+use App\Notifications\SecurityMailNotification;
 use Filagora\Plugins\Enums\PluginStatus;
 use Filagora\Plugins\Models\PluginType;
+use Filagora\PluginsSecurity\Analysis\AnalyzerResult;
+use Filagora\PluginsSecurity\Analysis\Analyzers;
+use Filagora\PluginsSecurity\Analysis\ScanContext;
+use Filagora\PluginsSecurity\Contracts\ReleaseAnalyzer;
 use Filagora\PluginsSecurity\Enums\ScanTrigger as SecurityScanTrigger;
 use Filagora\PluginsSecurity\Jobs\ScanReleaseJob;
 use Filagora\ZenCart\Models\Plugin;
@@ -12,6 +17,7 @@ use Filagora\ZenCart\Models\PluginRelease;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Bus;
+use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\Storage;
 use Tests\Concerns\SeedsSitePages;
 use Tests\TestCase;
@@ -92,5 +98,51 @@ class PluginReleaseScanDispatchTest extends TestCase
             ScanReleaseJob::class,
             fn (ScanReleaseJob $job): bool => $job->releaseId === $release->id,
         );
+    }
+
+    public function test_a_live_upload_is_held_when_its_scan_does_not_finish(): void
+    {
+        Notification::fake();
+        config()->set('filagora-plugins.mail.support_email', 'support@example.test');
+        app(Analyzers::class)->register(new class implements ReleaseAnalyzer
+        {
+            public function name(): string
+            {
+                return 'stops';
+            }
+
+            public function version(): string
+            {
+                return '1';
+            }
+
+            public function isAvailable(): bool
+            {
+                return true;
+            }
+
+            public function analyze(ScanContext $context): AnalyzerResult
+            {
+                return AnalyzerResult::failed('stopped');
+            }
+        });
+
+        // A moderator's own upload goes live at once.
+        $moderator = User::factory()->create();
+        $this->grantEntitlement($moderator, 'operator.plugin.moderate');
+        $type = PluginType::query()->create(['name' => 'Layout', 'slug' => 'layout', 'is_active' => true]);
+
+        $this->actingAs($moderator)->post(route('plugins.store'), [
+            'name' => 'Half Checked Plugin',
+            'plugin_type_id' => $type->id,
+            'release_version' => '1.0.0',
+            'release_encapsulated' => 'unknown',
+            'release_zip_file' => $this->zipUpload(['my-plugin/index.php' => "<?php return true;\n"]),
+        ])->assertRedirect();
+
+        $release = PluginRelease::query()->firstOrFail();
+        $this->assertSame(PluginStatus::QUARANTINED, $release->status);
+        $this->assertSame(PluginStatus::ACTIVE->value, $release->status_before_quarantine);
+        Notification::assertSentOnDemand(SecurityMailNotification::class, fn (SecurityMailNotification $n): bool => $n->kind === 'scan_incomplete');
     }
 }
