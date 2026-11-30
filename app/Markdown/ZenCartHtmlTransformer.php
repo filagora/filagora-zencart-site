@@ -42,6 +42,17 @@ final class ZenCartHtmlTransformer implements HtmlTransformer
      */
     private const LINKS_CODE_AND_TAGS = '/<a\b[^>]*>.*?<\/a>|<code\b[^>]*>.*?<\/code>|<pre\b[^>]*>.*?<\/pre>|<[^<>]*>/is';
 
+    /**
+     * How deeply one tag may sit inside itself and still be rewritten; each level takes a pass over
+     * the post.
+     */
+    private const MAX_NESTING = 20;
+
+    /**
+     * The longest value an attributed tag (colour, size, font, spoiler title) is read with.
+     */
+    private const MAX_ATTRIBUTE = 255;
+
     /** @var array<string,string> */
     private const FONT_FAMILIES = [
         'arial' => 'Arial, sans-serif',
@@ -178,32 +189,51 @@ final class ZenCartHtmlTransformer implements HtmlTransformer
     {
         $pattern = '/\['.preg_quote($tag, '/').'\](.*?)\[\/'.preg_quote($tag, '/').'\]/is';
 
-        return $this->replaceUntilStable($markup, $text, $pattern, static fn (array $matches): string => $renderer((string) $matches[1]));
+        return $this->replaceUntilStable($markup, $text, $tag, $pattern, static fn (array $matches): string => $renderer((string) $matches[1]));
     }
 
     /** @param Closure(string,string): string $renderer */
     private function replaceAttributedTag(HiddenMarkup $markup, string $text, string $tag, Closure $renderer): string
     {
-        $pattern = '/\['.preg_quote($tag, '/').'=([^\]]+)\](.*?)\[\/'.preg_quote($tag, '/').'\]/is';
+        $pattern = '/\['.preg_quote($tag, '/').'=([^\]]{1,'.self::MAX_ATTRIBUTE.'})\](.*?)\[\/'.preg_quote($tag, '/').'\]/is';
 
-        return $this->replaceUntilStable($markup, $text, $pattern, static fn (array $matches): string => $renderer((string) $matches[1], (string) $matches[2]));
+        return $this->replaceUntilStable($markup, $text, $tag, $pattern, static fn (array $matches): string => $renderer((string) $matches[1], (string) $matches[2]));
     }
 
     /**
      * The tags a replacement makes are hidden at once, so that no later match can reach into them.
      *
+     * A pattern is only run up to the tag's last closing tag, since nothing past that point can
+     * match.
+     *
      * @param  Closure(array<int,string>): string  $renderer
      */
-    private function replaceUntilStable(HiddenMarkup $markup, string $text, string $pattern, Closure $renderer): string
+    private function replaceUntilStable(HiddenMarkup $markup, string $text, string $tag, string $pattern, Closure $renderer): string
     {
-        do {
-            $previous = $text;
-            $text = preg_replace_callback(
+        $closingTag = '[/'.$tag.']';
+
+        for ($pass = 0; $pass < self::MAX_NESTING; $pass++) {
+            $lastClose = strripos($text, $closingTag);
+
+            if ($lastClose === false) {
+                break;
+            }
+
+            $end = $lastClose + strlen($closingTag);
+            $replaced = preg_replace_callback(
                 $pattern,
                 static fn (array $matches): string => (string) $markup->hide($renderer($matches)),
-                $text,
-            ) ?? $text;
-        } while ($text !== $previous);
+                substr($text, 0, $end),
+                -1,
+                $count,
+            );
+
+            if ($replaced === null || $count === 0) {
+                break;
+            }
+
+            $text = $replaced.substr($text, $end);
+        }
 
         return $text;
     }
@@ -213,7 +243,8 @@ final class ZenCartHtmlTransformer implements HtmlTransformer
         return $this->replaceUntilStable(
             $markup,
             $text,
-            '/\[spoiler(?:=([^\]]+))?\](.*?)\[\/spoiler\]/is',
+            'spoiler',
+            '/\[spoiler(?:=([^\]]{1,'.self::MAX_ATTRIBUTE.'}))?\](.*?)\[\/spoiler\]/is',
             function (array $matches): string {
                 $summary = $this->normalizeAttribute((string) ($matches[1] ?? ''));
                 $safeSummary = htmlspecialchars($summary !== '' ? $summary : 'Spoiler', ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
@@ -225,7 +256,7 @@ final class ZenCartHtmlTransformer implements HtmlTransformer
 
     private function replaceVideos(HiddenMarkup $markup, string $text): string
     {
-        return $this->replaceUntilStable($markup, $text, '/\[video\](.*?)\[\/video\]/is', function (array $matches): string {
+        return $this->replaceUntilStable($markup, $text, 'video', '/\[video\](.*?)\[\/video\]/is', function (array $matches): string {
             $body = HiddenMarkup::remove((string) $matches[1]);
             $label = trim(strip_tags(html_entity_decode($body, ENT_QUOTES | ENT_HTML5, 'UTF-8')));
             $url = $this->safeUrl($label);
@@ -241,7 +272,7 @@ final class ZenCartHtmlTransformer implements HtmlTransformer
 
     private function replaceAttachments(HiddenMarkup $markup, string $text): string
     {
-        return $this->replaceUntilStable($markup, $text, '/\[attach(?:=([^\]]+))?\](.*?)\[\/attach\]/is', function (array $matches): string {
+        return $this->replaceUntilStable($markup, $text, 'attach', '/\[attach(?:=([^\]]{1,'.self::MAX_ATTRIBUTE.'}))?\](.*?)\[\/attach\]/is', function (array $matches): string {
             $mode = strtoupper($this->normalizeAttribute((string) ($matches[1] ?? '')));
             $rawId = trim(strip_tags(HiddenMarkup::remove((string) $matches[2])));
             if (! preg_match('/^\d+$/', $rawId) || (int) $rawId <= 0 || ! $this->attachmentExists((int) $rawId)) {

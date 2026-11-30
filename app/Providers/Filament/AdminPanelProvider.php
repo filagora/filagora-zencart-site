@@ -11,7 +11,9 @@ use App\Filament\Widgets\EntitlementRequestQueueStats;
 use App\Forum\BugReportsFeature;
 use App\Http\Middleware\EnsureBannedDashboardUserIsLoggedOut;
 use App\Http\Middleware\EnsureDashboardAccess;
+use App\Http\Middleware\HideQueueFailuresPage;
 use App\Http\Middleware\ThrottleAuthEndpoints;
+use App\QueueMonitor\QueueMonitorAccess;
 use Croustibat\FilamentJobsMonitor\FilamentJobsMonitorPlugin;
 use Filagora\Ai\FilagoraAiPlugin;
 use Filagora\Cms\FilagoraCmsPlugin;
@@ -72,6 +74,11 @@ class AdminPanelProvider extends PanelProvider
                 FilamentJobsMonitorPlugin::make()
                     ->enableNavigation(fn (): bool => app(AuthorizationService::class)->allows(auth()->user(), 'operator.queue_monitors.view'))
                     ->authorize(fn (): bool => app(AuthorizationService::class)->allows(auth()->user(), 'operator.queue_monitors.view'))
+                    ->authorizeRetry(QueueMonitorAccess::full(...))
+                    ->authorizeDelete(QueueMonitorAccess::full(...))
+                    ->authorizeClearLogs(QueueMonitorAccess::full(...))
+                    ->authorizeDeletePendingJob(QueueMonitorAccess::full(...))
+                    ->authorizeResolveFailure(QueueMonitorAccess::full(...))
                     ->navigationGroup(fn (): string => app(NavigationGroupRegistry::class)->label('logs'))
                     ->navigationSort(50)
                     ->navigationIcon('heroicon-o-queue-list')
@@ -135,6 +142,7 @@ class AdminPanelProvider extends PanelProvider
             ->authMiddleware([
                 EnsureDashboardAccess::class,
                 Authenticate::class,
+                HideQueueFailuresPage::class,
             ], isPersistent: true);
     }
 }

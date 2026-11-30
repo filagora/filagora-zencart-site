@@ -861,6 +861,42 @@ class PostModerationTest extends TestCase
         $this->assertFalse((bool) $post->author()->firstOrFail()->is_banned);
     }
 
+    public function test_an_edit_is_held_to_the_length_a_new_post_may_have(): void
+    {
+        [, $post] = $this->createThreadWithReply();
+
+        $this->actingAs($post->author)->put(route('posts.update', $post), ['body' => str_repeat('a', 20001)])
+            ->assertSessionHasErrors('body');
+        $this->assertSame('Reply post', $post->refresh()->body);
+
+        $this->actingAs($post->author)->put(route('posts.update', $post), ['body' => str_repeat('a', 20000)])
+            ->assertSessionHasNoErrors();
+    }
+
+    public function test_an_older_longer_post_can_be_edited_but_not_grown(): void
+    {
+        $long = str_repeat("line\n", 6000).'end';
+        [, $post] = $this->createThreadWithReply(['body' => $long]);
+
+        // A browser sends each line break as two characters.
+        $this->actingAs($post->author)->put(route('posts.update', $post), ['body' => str_replace("\n", "\r\n", substr($long, 0, -3)).'END'])
+            ->assertSessionHasNoErrors();
+
+        $this->actingAs($post->author)->put(route('posts.update', $post), ['body' => $long.' and more'])
+            ->assertSessionHasErrors('body');
+    }
+
+    public function test_a_moderator_may_write_a_longer_edit_up_to_a_limit(): void
+    {
+        [, $post] = $this->createThreadWithReply();
+        $moderator = $this->makeForumModerator(User::factory()->create());
+
+        $this->actingAs($moderator)->put(route('posts.update', $post), ['body' => str_repeat('a', 60000)])
+            ->assertSessionHasNoErrors();
+        $this->actingAs($moderator)->put(route('posts.update', $post), ['body' => str_repeat('a', 100001)])
+            ->assertSessionHasErrors('body');
+    }
+
     /**
      * @param  array<string, mixed>  $postOverrides
      * @return array{0: Thread, 1: Post}

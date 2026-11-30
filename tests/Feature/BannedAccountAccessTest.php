@@ -107,6 +107,9 @@ class BannedAccountAccessTest extends TestCase
 
     private function ban(User $user, string $duration = 'permanent'): void
     {
-        app(BanUserAction::class)->execute($user, 'Test.', $duration);
+        $administrator = User::factory()->create();
+        $administrator->assignRole('super_admin');
+
+        app(BanUserAction::class)->execute($administrator, $user, 'Test.', $duration);
     }
 }
