@@ -2,9 +2,9 @@
 
 The Zen Cart support site, built on the [Filagora](https://github.com/filagora) packages and the [Zen Cart profile](https://github.com/filagora/filagora-zencart). A Laravel 13 / Filament 5 application, MIT licensed.
 
-This repository is the application: host code, tests, and the local environment. It does not deploy itself and holds no deploy scripts. Production is deployed by a separate, deployment-only repository (`filagora/filagora-zencart-deploy`) that takes a built release of this one, so nothing here can be changed by a deploy.
+This repository holds the application (host code, tests and the local environment) and its deploy machinery: `scripts/deploy/` and the `Deploy` workflow, which runs only by hand. Nothing in it names a real server. See [docs/deployment.md](docs/deployment.md).
 
-It is grown from the generic [`filagora-demo`](https://github.com/filagora/filagora-demo) (a generic demo that knows nothing of this site) and from the existing support site's application code, which is brought across one slice at a time as the packages replace it. The porting plan is kept in the maintainers' private planning repository.
+It runs the live support site. It grew from the generic [`filagora-demo`](https://github.com/filagora/filagora-demo) (a demo that knows nothing of this site) and from the previous support site's application code, brought across one slice at a time as the packages replaced it. Plans are kept in the maintainers' private planning repository.
 
 ## Run it locally (DDEV)
 
@@ -21,23 +21,23 @@ Open <https://filagora-zencart-site.ddev.site/> for the site and <https://filago
 
 ## Environments
 
-| | Local | Staging | Production |
-| --- | --- | --- | --- |
-| Where | DDEV | DDEV for now, a sanitised copy of production's data | the existing droplet, beside the old site |
-| Data | seeders | a sanitised copy | the existing production database, adopted with `filagora:adopt` |
-| Deployed by | n/a | n/a | `filagora-zencart-deploy` |
+| | Local | Production |
+| --- | --- | --- |
+| Where | DDEV | a server described only by the secrets of the GitHub `production` environment |
+| Data | seeders | the production database, adopted with `filagora:adopt` |
+| Deployed by | n/a | the `Deploy` workflow, run by hand from `master` |
 
 ## Rules that matter
 
 - **The site has no migrations.** Every table belongs to a package or to the profile, so `filagora:adopt` can compare it with production's. A new table or column goes in `filagora-zencart` (`database/migrations/site`) with its snapshot.
-- **No secrets, no real data, no deploy scripts in this repository.** CI installs everything from public repositories.
-- **Keep the same `APP_KEY`, session driver and cookie settings as the old site** in every environment that shares its data, so signed links, encrypted two-factor secrets and sessions keep working.
+- **No secrets, real data or host details in this repository.** CI installs everything from public repositories.
+- **Do not change `APP_KEY`, the session driver or the cookie settings**, and use production's in every environment that uses its data, so signed links, encrypted two-factor secrets and sessions keep working.
 
 ## Develop the packages alongside this app
 
 To change a package and see the result here without releasing it, use the local checkouts instead of the Packagist versions. This needs DDEV and a shell that runs bash scripts: Linux, macOS (the scripts stick to the bash 3.2 that macOS ships), or WSL2 on Windows. Native PowerShell or cmd cannot run them.
 
-1. **Clone every package next to this project**, so each sits at `../filagora-<name>` (`core`, `entitlements`, `forums`, `logs`, `cms`, `compliance`, `messages`, `search`, `push`, `memberships`, `notifications`, `plugins`, `plugins-security`, `zencart`). `bin/dev-link` stops and names any that is missing.
+1. **Clone every package next to this project**, so each sits at `../filagora-<name>` (`core`, `entitlements`, `forums`, `logs`, `cms`, `compliance`, `messages`, `search`, `push`, `memberships`, `notifications`, `plugins`, `plugins-security`, `newsletters`, `zencart`). `bin/dev-link` stops and names any that is missing. The other Filagora packages this site requires stay on their released versions.
 2. **Link:** `bin/dev-link`. It restarts DDEV, adds a path repository for each checkout to `composer.json`, and installs them as symlinks, so `vendor/filagora/*` points at your clones. Edit a package and reload the site.
 3. **Commit the package changes in the package's own repository**, not here. This site only sees a package's changes once it has a tagged release and the constraint in `composer.json` is raised.
 4. **Unlink before committing anything here:** `bin/dev-unlink`. It discards every uncommitted change to `composer.json` and `composer.lock` (so make dependency changes after unlinking, not while linked) and reinstalls the Packagist versions. Never commit those two files while linked.

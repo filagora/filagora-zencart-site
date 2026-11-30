@@ -14,9 +14,9 @@ to any Laravel deploy are listed at the end).
       shared/build/            built front-end assets, linked into each release
       current -> releases/...  the live release (a symlink, switched atomically)
 
-Nginx serves `<DEPLOY_PATH>/current/public`. The old and new site can run side by side on the same host and
-database, each with its own `DEPLOY_PATH` and PHP-FPM pool, and traffic moves by changing which one nginx
-serves. Rollback is switching back; the database needs no undoing.
+Nginx serves `<DEPLOY_PATH>/current/public`. When this site takes over from another application, the two can
+run side by side on the same host and database, each with its own `DEPLOY_PATH` and PHP-FPM pool, and traffic
+moves by changing which one nginx serves. Going back is switching back; the database needs no undoing.
 
 ## The workflow
 
@@ -189,23 +189,25 @@ healthy deploy. Switch `DEPLOY_ENV_CHECK` from `warn` to `strict` once the share
 
 Create `shared/.env` before the first deploy. Besides the usual database, mail and cache settings it needs:
 
-- **The same `APP_KEY` as the site being replaced**, and the same session driver, cookie name and domain.
-  Signed links, encrypted two-factor secrets and signed-in sessions survive the switch only if these match.
+- **An `APP_KEY` that does not change.** When taking over from another site, use its key, session driver,
+  cookie name and domain: signed links, encrypted two-factor secrets and signed-in sessions survive only if
+  these match.
 - `FILAGORA_SEARCH_ENGINE` (`database` or `meilisearch`, with `MEILISEARCH_HOST` and `MEILISEARCH_KEY`).
-- The browser push keys (`VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT`), the same as the old site's,
-  or every existing browser subscription stops working. The service worker `/sw.js` must be served as a file
-  (`location = /sw.js { try_files $uri =404; }`), not through Laravel.
+- The browser push keys (`VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT`). Keep them, and take over a
+  replaced site's, or every existing browser subscription stops working. The service worker `/sw.js` must be
+  served as a file (`location = /sw.js { try_files $uri =404; }`), not through Laravel.
 - Payments and webhooks: `PAYPAL_CLIENT_ID`, `PAYPAL_CLIENT_SECRET`, `PAYPAL_WEBHOOK_ID`, `PAYPAL_BASE_URL`, and
   the mail providers' webhook signing keys.
 - The version-check cache sync: `PLUGIN_CACHE_SYNC_BASE_URL`, `PLUGIN_CACHE_SYNC_AUTH_TOKEN`,
-  `PLUGIN_CACHE_SYNC_ENABLED` (leave it off until the cutover's re-push).
+  `PLUGIN_CACHE_SYNC_ENABLED` (leave it off until you switch it on, [as below](#switching-on-the-version-check-cache-sync)).
 
 ## Switching on the version-check cache sync
 
 The plugin library pushes each plugin's version-check answer to the cache in front of Zen Cart stores (the
 separate cache application) whenever a plugin or one of its releases changes. It is off until
-`PLUGIN_CACHE_SYNC_ENABLED` is set. Until it is on, the cache serves what it last pulled from the old site, so
-switch it on as part of the cutover and send everything once. Needs `filagora-zencart` 0.14.1 or later.
+`PLUGIN_CACHE_SYNC_ENABLED` is set. Until it is on, the cache keeps serving what it already holds, so when this
+site takes over from another, switch it on as part of that change and send everything once. Needs
+`filagora-zencart` 0.14.1 or later.
 
 1. **Keys.** `PLUGIN_CACHE_SYNC_AUTH_TOKEN` must equal the value on the cache application. `PLUGIN_CACHE_SYNC_BASE_URL`
    defaults to the production cache (`config/filagora-zencart.php`). Never switch it on at a test clone: it would
@@ -234,8 +236,7 @@ switch it on as part of the cutover and send everything once. Needs `filagora-ze
    token, the cache down); once the cause is gone, send just those: `--id=<id> --id=<id>`.
 
 A rehearsal against a stand-in for the cache (650 plugins) took 178 seconds at the default rate with no refusals, and
-at no limit the cache took exactly 300 and then refused. The real cache has not yet been asked the step 3 question
-by this site, so do that step by hand first.
+at no limit the cache took exactly 300 and then refused.
 
 Run step 4 again after anything that changes the shape of the answer (the stored entries keep their old shape until
 that plugin is next saved), and after the cache application's own cache has been emptied. A delete is answered 200
