@@ -9,7 +9,8 @@ use Laravel\Sanctum\PersonalAccessToken;
 
 /**
  * Who is calling an API route that is public but takes a key: the key's owner when a bearer token
- * is sent (an unknown key is nobody), otherwise the signed-in member if there is one. A request
+ * is sent (an unknown or expired key, and a banned owner's, is nobody), otherwise the signed-in
+ * member if there is one. A request
  * with a key is held to the ability the route asks for and to the entitlement behind it.
  */
 class ApiRequestUserResolver
@@ -31,7 +32,10 @@ class ApiRequestUserResolver
             $accessToken = PersonalAccessToken::findToken($token);
             $owner = $accessToken?->tokenable;
 
-            if (! $accessToken instanceof PersonalAccessToken || ! $owner instanceof User) {
+            if (! $accessToken instanceof PersonalAccessToken
+                || ! $owner instanceof User
+                || $accessToken->expires_at?->isPast()
+                || $owner->isCurrentlyBanned()) {
                 return null;
             }
 
@@ -42,7 +46,7 @@ class ApiRequestUserResolver
 
         $user = $request->user();
 
-        return $user instanceof User ? $user : null;
+        return $user instanceof User && ! $user->isCurrentlyBanned() ? $user : null;
     }
 
     public function ensureAbilityForBearerToken(Request $request, ?User $user, string $ability): void

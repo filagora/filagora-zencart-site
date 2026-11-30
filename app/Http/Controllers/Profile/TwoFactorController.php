@@ -4,6 +4,8 @@ namespace App\Http\Controllers\Profile;
 
 use App\Http\Controllers\Controller;
 use App\Models\User;
+use App\Services\Auth\PasswordConfirmation;
+use App\Services\Auth\TwoFactorVerifier;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use PragmaRX\Google2FA\Google2FA;
@@ -13,7 +15,11 @@ use PragmaRX\Google2FA\Google2FA;
  */
 class TwoFactorController extends Controller
 {
-    public function __construct(private readonly Google2FA $google2fa) {}
+    public function __construct(
+        private readonly Google2FA $google2fa,
+        private readonly PasswordConfirmation $passwordConfirmation,
+        private readonly TwoFactorVerifier $verifier,
+    ) {}
 
     public function start(Request $request): RedirectResponse
     {
@@ -33,7 +39,12 @@ class TwoFactorController extends Controller
     {
         $user = $this->member($request);
 
-        $validated = $request->validateWithBag('twoFactor', ['code' => ['required', 'digits:6']]);
+        $validated = $request->validateWithBag('twoFactor', [
+            'current_password' => ['required', 'string'],
+            'code' => ['required', 'digits:6'],
+        ]);
+
+        $this->passwordConfirmation->assert($user, $validated['current_password'], 'twoFactor', 'two-factor');
 
         $pending = $user->getTwoFactorPendingSecret();
 
@@ -42,7 +53,7 @@ class TwoFactorController extends Controller
                 ->withErrors(['code' => __('auth.errors.two_factor_setup_not_initialized')], 'twoFactor');
         }
 
-        if (! $this->google2fa->verifyKey($pending, $validated['code'], 2)) {
+        if (! $this->verifier->matchesOnce($user, $pending, $validated['code'])) {
             return redirect()->route('profile.show', ['tab' => 'two-factor'])
                 ->withErrors(['code' => __('auth.errors.authentication_code_invalid')], 'twoFactor');
         }
@@ -58,6 +69,12 @@ class TwoFactorController extends Controller
     {
         $user = $this->member($request);
 
+        if (! $user->hasTwoFactorEnabled()) {
+            return $this->back(__('auth.errors.two_factor_unavailable'));
+        }
+
+        $this->confirmOwner($request, $user);
+
         $user->disableTwoFactor();
         $user->save();
 
@@ -72,10 +89,26 @@ class TwoFactorController extends Controller
             return $this->back(__('auth.errors.two_factor_unavailable'));
         }
 
+        $this->confirmOwner($request, $user);
+
         $codes = $user->generateRecoveryCodes();
         $user->save();
 
         return $this->back(__('auth.messages.two_factor_recovery_codes_regenerated'))->with('new_recovery_codes', $codes);
+    }
+
+    /**
+     * The password and a current code (or a recovery code), before the protection is changed.
+     */
+    private function confirmOwner(Request $request, User $user): void
+    {
+        $validated = $request->validateWithBag('twoFactor', [
+            'current_password' => ['required', 'string'],
+            'code' => ['required', 'string', 'max:32'],
+        ]);
+
+        $this->passwordConfirmation->assert($user, $validated['current_password'], 'twoFactor', 'two-factor');
+        $this->verifier->assertValid($user, trim($validated['code']), 'code', 'twoFactor');
     }
 
     private function member(Request $request): User

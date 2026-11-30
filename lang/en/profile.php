@@ -12,7 +12,7 @@ return [
         'privacy_policy_unavailable' => 'No active privacy policy version is available.',
         'privacy_policy_acknowledged' => 'Privacy policy :version acknowledged.',
         'details_updated' => 'Details updated.',
-        'password_changed' => 'Password changed.',
+        'password_changed' => 'Password changed. Your other sessions have been signed out and your API keys revoked.',
         'api_key_created' => 'API key created. Copy it now because it will not be shown again.',
         'api_key_revoked' => 'API key revoked.',
         'settings_updated' => 'Settings updated.',

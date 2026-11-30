@@ -410,4 +410,12 @@ return [
             ],
         ],
     ],
+    'account' => [
+        'email_changed' => [
+            'subject' => 'The email address on your :site account was changed',
+            'intro' => 'The email address on your :site account has just been changed, so this address no longer belongs to it.',
+            'warning' => 'If you made this change, there is nothing to do. If you did not, contact the site staff straight away.',
+            'action' => 'Go to the site',
+        ],
+    ],
 ];

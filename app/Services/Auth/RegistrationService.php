@@ -118,12 +118,30 @@ class RegistrationService
             return;
         }
 
+        $this->claimAccountAllowance($user, $emailField);
+
         $notification = app(VerifyEmail::class);
         $notification->url = Filament::getVerifyEmailUrl($user);
 
         $user->notifyNow($notification);
 
         $this->registrationEmailApprovalService->recordVerificationEmailSent();
+    }
+
+    /**
+     * Whether a verification mail could go to this address for this account, for asking before the
+     * address is saved.
+     *
+     * @throws ValidationException
+     */
+    public function assertCanSendVerificationTo(User $user, string $email, string $field): void
+    {
+        $this->registrationEmailApprovalService->assertUnderDailySendLimit($field);
+        $this->registrationEmailApprovalService->assertApprovedForVerification($email, $field);
+
+        if (RateLimiter::tooManyAttempts($this->accountAllowanceKey($user), $this->accountDailyMax())) {
+            $this->refuseAccountAllowance($field);
+        }
     }
 
     /**
@@ -162,6 +180,37 @@ class RegistrationService
             && config('services.turnstile.site_key') !== ''
             && is_string(config('services.turnstile.secret_key'))
             && config('services.turnstile.secret_key') !== '';
+    }
+
+    /**
+     * One account's share of the daily verification mails.
+     */
+    private function claimAccountAllowance(User $user, string $field): void
+    {
+        if (! (bool) config('registration.verification_send_limit.enabled', true)) {
+            return;
+        }
+
+        if (RateLimiter::increment($this->accountAllowanceKey($user), 86400) > $this->accountDailyMax()) {
+            $this->refuseAccountAllowance($field);
+        }
+    }
+
+    private function accountAllowanceKey(User $user): string
+    {
+        return 'email-verification-daily:'.$user->getKey();
+    }
+
+    private function accountDailyMax(): int
+    {
+        return (int) config('registration.verification_send_limit.account_daily_max', 5);
+    }
+
+    private function refuseAccountAllowance(string $field): never
+    {
+        throw ValidationException::withMessages([
+            $field => __('auth.errors.verification_email_account_limit_reached'),
+        ]);
     }
 
     /**

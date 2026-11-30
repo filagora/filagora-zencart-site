@@ -10,14 +10,14 @@ use Illuminate\Contracts\Auth\Authenticatable;
 use Illuminate\Contracts\Auth\Guard;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Validation\ValidationException;
-use PragmaRX\Google2FA\Google2FA;
 use SensitiveParameter;
 
 /**
  * The credential/ban/2FA verification core of both App\Filament\Pages\Auth\Login
  * (the /dashboard admin login) and the public site's own login form - kept as one
- * implementation so the two never drift. Rate limiting is a caller/middleware
- * concern (see ThrottleAuthEndpoints), not this service's.
+ * implementation so the two never drift. The limit per address is a caller/
+ * middleware concern (see ThrottleAuthEndpoints); the limits per account are
+ * applied here, through SignInLimiter and TwoFactorVerifier.
  *
  * Split into verifyCredentials()/completeLogin() (attempt() is a convenience
  * wrapper over both, for a single-request login) so a caller whose UI does 2FA
@@ -27,6 +27,11 @@ use SensitiveParameter;
  */
 class LoginAttemptService
 {
+    public function __construct(
+        private readonly SignInLimiter $limiter,
+        private readonly TwoFactorVerifier $twoFactor,
+    ) {}
+
     /**
      * @param  string  $usernameField  Validation error key for a credentials
      *                                 failure - Filament's Livewire form needs "data.username", the
@@ -43,6 +48,7 @@ class LoginAttemptService
         /** @var SessionGuard $authGuard */
         $authProvider = $authGuard->getProvider(); /** @phpstan-ignore-line */
         $user = $authProvider->retrieveByCredentials($credentials);
+        $claim = $this->limiter->claim($user instanceof User ? $user : null, $username, $usernameField);
 
         $credentialsAreValid = $user && $authProvider->validateCredentials($user, $credentials);
 
@@ -59,6 +65,8 @@ class LoginAttemptService
             $this->fireFailedEvent($authGuard, $user, $credentials);
             $this->throwFailureValidationException($usernameField);
         }
+
+        $this->limiter->release($claim);
 
         return $user;
     }
@@ -89,6 +97,7 @@ class LoginAttemptService
 
         Auth::guard('web')->login($user, $remember);
         session()->regenerate();
+        $this->limiter->rememberAddress($user);
     }
 
     /**
@@ -177,40 +186,6 @@ class LoginAttemptService
             ]);
         }
 
-        if ($this->isRecoveryCodeFormat($code)) {
-            if (! $user->redeemRecoveryCode($code)) {
-                throw ValidationException::withMessages([
-                    $otpField => __('auth.errors.authentication_code_invalid'),
-                ]);
-            }
-
-            $user->save();
-
-            return;
-        }
-
-        $secret = $user->getTwoFactorSecret();
-        if (! is_string($secret) || $secret === '') {
-            throw ValidationException::withMessages([
-                $otpField => __('auth.errors.two_factor_unavailable'),
-            ]);
-        }
-
-        $isValid = app(Google2FA::class)->verifyKey($secret, $code, 2);
-        if (! $isValid) {
-            throw ValidationException::withMessages([
-                $otpField => __('auth.errors.authentication_code_invalid'),
-            ]);
-        }
-    }
-
-    /**
-     * Recovery codes are generated as two 10-character alphanumeric segments
-     * joined by a hyphen (see User::generateRecoveryCodes()) - distinct
-     * enough from a 6-digit TOTP code that both can share the same input.
-     */
-    private function isRecoveryCodeFormat(string $code): bool
-    {
-        return (bool) preg_match('/^[A-Za-z0-9]{10}-[A-Za-z0-9]{10}$/', $code);
+        $this->twoFactor->assertValid($user, $code, $otpField);
     }
 }

@@ -49,6 +49,8 @@ class UserApiTokenTest extends TestCase
             'timezone' => 'America/New_York',
             'allow_private_messages' => false,
             'is_banned' => true,
+            // A ban that has ended, so the key works and the ban's details are there to leak.
+            'banned_until' => now()->subDay(),
             'ban_reason' => 'sensitive moderation note',
         ]);
         UserEntitlementGrant::query()->create([

@@ -131,9 +131,10 @@ class AdminPanelProvider extends PanelProvider
                 DisableBladeIconComponents::class,
                 DispatchServingFilamentEvent::class,
             ])
+            // Persistent, so that the checks also run on a page's later updates.
             ->authMiddleware([
                 EnsureDashboardAccess::class,
                 Authenticate::class,
-            ]);
+            ], isPersistent: true);
     }
 }

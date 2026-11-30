@@ -15,6 +15,14 @@ final class PendingTwoFactorLogin
 {
     public const SESSION_KEY = 'login.two_factor';
 
+    /**
+     * Ties the half-finished sign-in to the password it was started with.
+     */
+    public static function passwordMark(User $user): string
+    {
+        return hash('sha256', (string) $user->getAuthPassword());
+    }
+
     public static function resolve(Request $request): ?User
     {
         $pending = $request->session()->get(self::SESSION_KEY);
@@ -32,7 +40,9 @@ final class PendingTwoFactorLogin
         $userId = $pending['user_id'] ?? null;
         $user = is_int($userId) || is_string($userId) ? User::find($userId) : null;
 
-        if (! $user instanceof User) {
+        if (! $user instanceof User
+            || $user->isCurrentlyBanned()
+            || ! hash_equals(self::passwordMark($user), (string) ($pending['password'] ?? ''))) {
             $request->session()->forget(self::SESSION_KEY);
 
             return null;

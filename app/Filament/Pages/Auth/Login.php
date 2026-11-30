@@ -4,6 +4,7 @@ namespace App\Filament\Pages\Auth;
 
 use App\Services\Auth\LoginAttemptOutcome;
 use App\Services\Auth\LoginAttemptService;
+use App\Support\IntendedPath;
 use DanHarrin\LivewireRateLimiting\Exceptions\TooManyRequestsException;
 use Filament\Auth\Http\Responses\Contracts\LoginResponse;
 use Filament\Auth\Pages\Login as BaseLogin;
@@ -128,7 +129,7 @@ class Login extends BaseLogin
 
     private function resolveIntendedPath(Request $request): ?string
     {
-        $intended = $this->sanitizeIntendedPath($request->query('intended'));
+        $intended = IntendedPath::sanitize($request->query('intended'));
         if ($intended !== null) {
             return $intended;
         }
@@ -149,25 +150,12 @@ class Login extends BaseLogin
             $candidate .= '?'.$refererQuery;
         }
 
-        $candidate = $this->sanitizeIntendedPath($candidate);
+        $candidate = IntendedPath::sanitize($candidate);
         if ($candidate === null || $this->isAuthPath($refererPath)) {
             return null;
         }
 
         return $candidate;
-    }
-
-    private function sanitizeIntendedPath(mixed $intended): ?string
-    {
-        if (! is_string($intended) || $intended === '') {
-            return null;
-        }
-
-        if (! Str::startsWith($intended, '/') || Str::startsWith($intended, '//')) {
-            return null;
-        }
-
-        return $intended;
     }
 
     private function isAuthPath(string $path): bool

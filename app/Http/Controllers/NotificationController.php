@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\User;
+use App\Support\IntendedPath;
 use Filagora\Forums\Models\Thread;
 use Filagora\Forums\Services\ForumAccess;
 use Filagora\Forums\Support\Models;
@@ -132,14 +133,8 @@ class NotificationController extends Controller
             if ($appHost === null || strcasecmp($parts['host'], (string) $appHost) !== 0 || ! in_array($scheme, ['http', 'https'], true)) {
                 return $fallback;
             }
-
-            return $tail !== '' ? $tail : $fallback;
         }
 
-        if (! str_starts_with($path, '/') || str_starts_with($path, '//') || str_starts_with($path, '/\\')) {
-            return $fallback;
-        }
-
-        return $tail;
+        return IntendedPath::isLocalPath($tail) ? $tail : $fallback;
     }
 }

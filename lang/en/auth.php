@@ -13,6 +13,8 @@ return [
         'two_factor_setup_not_initialized' => 'Two-factor setup is not initialized.',
         'email_not_approved_for_verification' => 'This email address is not currently approved for registration email delivery.',
         'verification_email_limit_reached' => 'Registration is temporarily unavailable due to high signup volume. Please try again later.',
+        'verification_email_account_limit_reached' => 'Too many verification emails have been sent for this account today. Please try again tomorrow.',
+        'not_while_acting_as' => 'This cannot be changed while acting as another member.',
         'turnstile_required' => 'Please complete the security check and try again.',
         'registration_rejected' => 'This registration could not be completed. Please contact support if you believe this is an error.',
         'privacy_policy_acknowledgement_required' => 'You must acknowledge the active privacy policy to register.',
