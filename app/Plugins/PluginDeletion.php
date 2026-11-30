@@ -2,6 +2,7 @@
 
 namespace App\Plugins;
 
+use App\Actions\BanOutcome;
 use App\Actions\BanUserAction;
 use App\Models\User;
 use Filagora\Plugins\Models\Plugin;
@@ -26,7 +27,7 @@ class PluginDeletion
     public function __construct(private readonly BanUserAction $banUser) {}
 
     /**
-     * @return array{plugins:int, releases:int, banned:bool}
+     * @return array{plugins:int, releases:int, ban:?BanOutcome}
      */
     public function deletePlugin(Plugin $plugin, User $moderator, ?string $reason, bool $removeAllByAuthor, bool $banAuthor, ?string $banReason = null): array
     {
@@ -45,7 +46,7 @@ class PluginDeletion
     }
 
     /**
-     * @return array{plugins:int, releases:int, banned:bool}
+     * @return array{plugins:int, releases:int, ban:?BanOutcome}
      */
     public function deleteRelease(PluginRelease $release, User $moderator, ?string $reason, bool $removeAllByAuthor, bool $banAuthor, ?string $banReason = null): array
     {
@@ -64,7 +65,7 @@ class PluginDeletion
     /**
      * @param  Collection<int, Plugin>  $plugins
      * @param  Collection<int, PluginRelease>  $releases
-     * @return array{plugins:int, releases:int, banned:bool}
+     * @return array{plugins:int, releases:int, ban:?BanOutcome}
      */
     private function remove(Collection $plugins, Collection $releases, User $moderator, ?User $author, ?string $reason, bool $banAuthor, ?string $banReason): array
     {
@@ -98,14 +99,11 @@ class PluginDeletion
             'reason' => trim((string) $reason) ?: null,
         ]);
 
-        $banned = false;
+        $ban = $banAuthor && $this->isOtherUser($author, $moderator)
+            ? $this->banUser->execute($moderator, $author, $banReason, 'permanent')
+            : null;
 
-        if ($banAuthor && $this->isOtherUser($author, $moderator)) {
-            $this->banUser->execute($author, $banReason, 'permanent');
-            $banned = true;
-        }
-
-        return ['plugins' => $plugins->count(), 'releases' => $releases->count(), 'banned' => $banned];
+        return ['plugins' => $plugins->count(), 'releases' => $releases->count(), 'ban' => $ban];
     }
 
     private function isOtherUser(?User $author, User $moderator): bool

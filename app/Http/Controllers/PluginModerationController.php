@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Actions\BanOutcome;
 use App\Models\User;
 use App\Notifications\PluginMailNotification;
 use App\Plugins\PluginDeletion;
@@ -165,14 +166,14 @@ class PluginModerationController extends Controller
     }
 
     /**
-     * @param  array{plugins:int, releases:int, banned:bool}  $result
+     * @param  array{plugins:int, releases:int, ban:?BanOutcome}  $result
      */
     private function deleted(array $result, ?User $author): RedirectResponse
     {
         $message = __('plugin.moderation.flash.deleted', ['plugins' => $result['plugins'], 'releases' => $result['releases']]);
 
-        if ($result['banned'] && $author instanceof User) {
-            $message .= ' '.__('forum.flash.author_banned', ['name' => $author->username ?: $author->name]);
+        if ($result['ban'] !== null && $author instanceof User) {
+            $message .= ' '.$result['ban']->message($author->username ?: (string) $author->name);
         }
 
         return redirect()->route('plugins.index')->with('plugin_success', $message)->with('plugin_keep_queue_open', true);

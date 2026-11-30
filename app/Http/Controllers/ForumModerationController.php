@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Actions\BanOutcome;
 use App\Actions\BanUserAction;
 use App\Http\Controllers\Concerns\ChecksInternalPaths;
 use App\Http\Requests\ModeratePostRequest;
@@ -270,12 +271,13 @@ class ForumModerationController extends Controller
             'note' => ['nullable', 'string', 'max:4000'],
             'ban' => ['sometimes', 'boolean'],
             'ban_reason' => ['nullable', 'string', 'max:4000'],
-            'ban_duration' => ['nullable', 'in:1d,7d,30d,90d,1y,permanent,custom'],
-            'ban_until' => ['nullable', 'date'],
+            'ban_duration' => ['exclude_unless:ban,1', 'nullable', 'in:1d,7d,30d,90d,1y,permanent,custom'],
+            'ban_until' => ['exclude_unless:ban,1', 'nullable', 'required_if:ban_duration,custom', 'date', 'after:now'],
             'return_to' => ['nullable', 'string', 'max:2048'],
         ]);
 
         $post = $postReport->post;
+        $banned = null;
 
         if ($post instanceof Post) {
             $author = $post->author;
@@ -288,10 +290,11 @@ class ForumModerationController extends Controller
 
             if ($request->boolean('ban') && $author instanceof User && ! $author->is($moderator)) {
                 $until = $validated['ban_until'] ?? null;
-                $this->ban->execute($author, $validated['ban_reason'] ?? null, $validated['ban_duration'] ?? 'permanent', $until !== null ? CarbonImmutable::parse($until) : null);
+                $banned = $this->ban->execute($moderator, $author, $validated['ban_reason'] ?? null, $validated['ban_duration'] ?? 'permanent', $until !== null ? CarbonImmutable::parse($until) : null)
+                    ->message($author->username ?: (string) $author->name);
             }
 
-            $message = __('forum.reports.resolved');
+            $message = trim(__('forum.reports.resolved').' '.$banned);
         } else {
             $message = __('forum.reports.post_no_longer_reportable');
         }
@@ -314,8 +317,7 @@ class ForumModerationController extends Controller
 
         if ($request->boolean('ban') && $author instanceof User && ! $author->is($moderator)) {
             // Deleting a thread outright bans for good, whatever duration the form sent.
-            $this->ban->execute($author, $request->input('ban_reason'), 'permanent', null);
-            $message .= ' '.__('forum.flash.author_banned', ['name' => $authorName]);
+            $message .= ' '.$this->ban->execute($moderator, $author, $request->input('ban_reason'), 'permanent', null)->message($authorName);
         }
 
         $returnTo = $this->internalPath((string) $request->validated('return_to', ''));
@@ -335,20 +337,19 @@ class ForumModerationController extends Controller
     {
         $moderator = $request->user();
 
-        if (! $request->boolean('ban') || ! $author instanceof User || ($moderator instanceof User && $author->is($moderator))) {
+        if (! $request->boolean('ban') || ! $moderator instanceof User || ! $author instanceof User || $author->is($moderator)) {
             return $message;
         }
 
-        $this->banFromRequest($request, $author);
-
-        return $message.' '.__('forum.flash.author_banned', ['name' => $author->username ?: $author->name]);
+        return $message.' '.$this->banFromRequest($request, $moderator, $author)->message($author->username ?: (string) $author->name);
     }
 
-    private function banFromRequest(Request $request, User $author): void
+    private function banFromRequest(Request $request, User $moderator, User $author): BanOutcome
     {
         $until = $request->input('ban_until');
 
-        $this->ban->execute(
+        return $this->ban->execute(
+            $moderator,
             $author,
             $request->input('ban_reason'),
             (string) ($request->input('ban_duration') ?: 'permanent'),

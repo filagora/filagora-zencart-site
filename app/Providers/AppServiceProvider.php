@@ -33,6 +33,7 @@ use App\Policies\ForumPostPolicy;
 use App\Policies\ForumThreadPolicy;
 use App\Policies\PluginPolicy;
 use App\Policies\PluginReleasePolicy;
+use App\QueueMonitor\GuardedFailedJob;
 use App\Search\ForumSearchIndex;
 use App\Services\UserPostCountService;
 use App\Support\FormattedContentRenderer;
@@ -42,6 +43,7 @@ use App\View\Composers\ChromeComposer;
 use App\View\Composers\ForumPagesComposer;
 use App\View\Composers\HeaderComposer;
 use App\View\Composers\ModerationQueueComposer;
+use Croustibat\FilamentJobsMonitor\Models\FailedJob;
 use Filagora\Compliance\Events\PrivacyReplySent;
 use Filagora\Compliance\Events\PrivacyRequestStatusChanged;
 use Filagora\Compliance\Events\PrivacyRequestSubmitted;
@@ -115,6 +117,9 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
+        // The queue monitor reads failed jobs through this, which keeps their contents back.
+        $this->app->bind(FailedJob::class, GuardedFailedJob::class);
+
         $this->app->bind(FilamentLoginResponse::class, AppLoginResponse::class);
         $this->app->bind(FilamentRegistrationResponse::class, AppRegistrationResponse::class);
 

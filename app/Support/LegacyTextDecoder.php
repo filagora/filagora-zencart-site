@@ -2,8 +2,13 @@
 
 namespace App\Support;
 
+use Symfony\Component\HtmlSanitizer\HtmlSanitizer;
+use Symfony\Component\HtmlSanitizer\HtmlSanitizerConfig;
+
 class LegacyTextDecoder
 {
+    private static ?HtmlSanitizer $sanitizer = null;
+
     /**
      * Imported vBulletin titles/names were stored with literal HTML entities
      * (e.g. "Support Site Issues &amp; Questions") and escaped quotes/slashes
@@ -22,13 +27,11 @@ class LegacyTextDecoder
     }
 
     /**
-     * Same decoding, for legacy description/body fields that are rendered
-     * as raw HTML rather than plain text. Strips any <script> tags that
-     * decoding could otherwise reveal, plus the inline `style`/`class` and
-     * `on*` handler attributes that imported vBulletin descriptions carry
-     * (e.g. `style="font-size: x-large; white-space: nowrap;"` on the
-     * security forum's blurb, which otherwise renders oversized and
-     * unwrapped on the forums index).
+     * Same decoding, for legacy description fields that are rendered as HTML rather than plain
+     * text. Only allow-listed elements, attributes and link schemes are kept, which also drops the
+     * inline `style` and `class` that imported vBulletin descriptions carry (e.g.
+     * `style="font-size: x-large; white-space: nowrap;"` on the security forum's blurb, which
+     * otherwise renders oversized and unwrapped on the forums index).
      */
     public static function renderDescription(?string $value): string
     {
@@ -36,13 +39,23 @@ class LegacyTextDecoder
             return '';
         }
 
-        $html = self::decode($value);
-        $html = preg_replace('/<script\b[^>]*>(.*?)<\/script>/is', '', $html) ?? $html;
+        return trim(self::sanitizer()->sanitize(self::decode($value)));
+    }
 
-        return preg_replace(
-            '/\s+(?:style|class|on\w+)\s*=\s*("[^"]*"|\'[^\']*\'|[^\s">]+)/i',
-            '',
-            $html
-        ) ?? $html;
+    private static function sanitizer(): HtmlSanitizer
+    {
+        return self::$sanitizer ??= new HtmlSanitizer(
+            (new HtmlSanitizerConfig)
+                ->allowSafeElements()
+                ->allowRelativeLinks()
+                ->allowRelativeMedias()
+                ->allowLinkSchemes(['http', 'https', 'mailto'])
+                ->allowMediaSchemes(['http', 'https'])
+                ->allowAttribute('color', 'font')
+                ->allowAttribute('face', 'font')
+                ->allowAttribute('size', 'font')
+                // A description is a whole database field; the default limit would cut a long one.
+                ->withMaxInputLength(-1),
+        );
     }
 }

@@ -50,6 +50,8 @@ return [
         'post_rejected' => 'Post rejected.',
         'post_rejected_permanently' => 'Post rejected permanently.',
         'author_banned' => ':name has been banned.',
+        'author_not_banned_staff' => ':name is a staff member, so only someone who manages staff access can ban them.',
+        'author_already_banned_longer' => ':name is already banned for longer, so that ban was left as it was.',
         'post_moved' => 'Post moved.',
         'post_promoted' => 'Post promoted to a new thread.',
         'bug_report_created' => 'Thread marked as a bug report.',
