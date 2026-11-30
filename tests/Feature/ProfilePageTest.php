@@ -158,6 +158,7 @@ class ProfilePageTest extends TestCase
         $response = $this->actingAs($user)->post('/profile/api-keys', [
             'name' => 'CLI integration',
             'abilities' => ['plugins:read'],
+            'current_password' => 'password',
         ]);
 
         $response->assertRedirect('/profile?tab=api-keys');
@@ -373,6 +374,7 @@ class ProfilePageTest extends TestCase
             'occupation' => null,
             'interests' => null,
             'biography' => null,
+            'current_password' => 'password',
         ]);
 
         $response->assertRedirect(route('verification.notice', ['intended' => '/profile?tab=details']));
@@ -412,6 +414,7 @@ class ProfilePageTest extends TestCase
             'occupation' => null,
             'interests' => null,
             'biography' => null,
+            'current_password' => 'password',
         ]);
 
         $response->assertRedirect(route('verification.notice', ['intended' => '/profile?tab=details']));
@@ -452,6 +455,7 @@ class ProfilePageTest extends TestCase
             'occupation' => null,
             'interests' => null,
             'biography' => null,
+            'current_password' => 'password',
         ])->assertRedirect(route('verification.notice', ['intended' => '/profile?tab=details']));
 
         $user->refresh();
@@ -498,6 +502,7 @@ class ProfilePageTest extends TestCase
 
         $response = $this->actingAs($user)->post('/profile/2fa/confirm', [
             'code' => $otp,
+            'current_password' => 'password',
         ]);
         $response->assertRedirect('/profile?tab=two-factor');
 
@@ -515,7 +520,7 @@ class ProfilePageTest extends TestCase
         $secret = $user->refresh()->getTwoFactorPendingSecret();
         $otp = app(Google2FA::class)->getCurrentOtp($secret);
 
-        $this->actingAs($user)->post('/profile/2fa/confirm', ['code' => $otp]);
+        $this->actingAs($user)->post('/profile/2fa/confirm', ['code' => $otp, 'current_password' => 'password']);
 
         $this->actingAs($user)->get('/profile?tab=two-factor')
             ->assertOk()
@@ -535,7 +540,10 @@ class ProfilePageTest extends TestCase
         $originalCodes = $user->generateRecoveryCodes();
         $user->save();
 
-        $response = $this->actingAs($user)->post('/profile/2fa/recovery-codes/regenerate');
+        $response = $this->actingAs($user)->post('/profile/2fa/recovery-codes/regenerate', [
+            'current_password' => 'password',
+            'code' => $originalCodes[0],
+        ]);
         $response->assertRedirect('/profile?tab=two-factor');
 
         $newCodes = $response->getSession()->get('new_recovery_codes');
@@ -906,6 +914,7 @@ class ProfilePageTest extends TestCase
 
         $response = $this->actingAs($user)->post('/profile/2fa/confirm', [
             'code' => '123456',
+            'current_password' => 'password',
         ]);
 
         $response->assertRedirect('/profile?tab=two-factor');
@@ -920,6 +929,7 @@ class ProfilePageTest extends TestCase
 
         $response = $this->actingAs($user)->post('/profile/2fa/confirm', [
             'code' => '000000',
+            'current_password' => 'password',
         ]);
 
         $response->assertRedirect('/profile?tab=two-factor');
@@ -933,11 +943,14 @@ class ProfilePageTest extends TestCase
     {
         $user = $this->makeAcknowledgedUser();
         $user->enableTwoFactor(app(Google2FA::class)->generateSecretKey(32));
-        $user->generateRecoveryCodes();
+        $codes = $user->generateRecoveryCodes();
         $user->save();
         $this->assertTrue($user->hasTwoFactorEnabled());
 
-        $response = $this->actingAs($user)->post('/profile/2fa/disable');
+        $response = $this->actingAs($user)->post('/profile/2fa/disable', [
+            'current_password' => 'password',
+            'code' => $codes[0],
+        ]);
 
         $response->assertRedirect('/profile?tab=two-factor');
         $user->refresh();

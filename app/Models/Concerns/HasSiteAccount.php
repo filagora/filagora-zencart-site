@@ -2,6 +2,7 @@
 
 namespace App\Models\Concerns;
 
+use App\Services\Auth\SignInLimiter;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Hash;
@@ -36,14 +37,17 @@ trait HasSiteAccount
 
     /**
      * A new password, however it is saved (reset, profile, dashboard), is the member's only one,
-     * so the old forum's goes. A save that sets the old forum's hash along with the password, as an
-     * import does, keeps it.
+     * so the old forum's goes, and so do the API keys made under the one before. Other sessions
+     * end through the `auth.session` middleware. A save that sets the old forum's hash along with
+     * the password, as an import and the first sign-in with an old password do, keeps them all.
      */
     public static function bootHasSiteAccount(): void
     {
         static::updating(function (self $user): void {
             if ($user->isDirty('password') && ! $user->isDirty('legacy_password_hash')) {
                 $user->forgetLegacyPassword();
+                $user->tokens()->delete();
+                app(SignInLimiter::class)->forgetFailures($user);
             }
         });
     }

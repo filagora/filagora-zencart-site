@@ -147,6 +147,20 @@ Profile
                 @endif
 
                 <label class="{{ $fieldClass }}">
+                    <span class="{{ $labelClass }}">Current Password (only needed to change your email)</span>
+                    <input
+                        class="{{ $inputClass }}"
+                        type="password"
+                        name="current_password"
+                        autocomplete="current-password"
+                        @if($detailsBag->has('current_password')) aria-invalid="true" aria-describedby="profile-details-current-password-error" @endif
+                    >
+                </label>
+                @if($detailsBag->has('current_password'))
+                    <p id="profile-details-current-password-error" class="{{ $errorClass }}">{{ $detailsBag->first('current_password') }}</p>
+                @endif
+
+                <label class="{{ $fieldClass }}">
                     <span class="{{ $labelClass }}">User Title</span>
                     <input
                         class="{{ $inputClass }}"
@@ -262,6 +276,8 @@ Profile
                     <span class="{{ $labelClass }}">Confirm New Password (required)</span>
                     <input class="{{ $inputClass }}" type="password" name="password_confirmation" autocomplete="new-password" required aria-required="true" aria-describedby="profile-password-required-help">
                 </label>
+
+                <p class="{{ $metaClass }}">Changing your password signs you out everywhere else and revokes your API keys.</p>
 
                 <button type="submit" class="{{ $primaryButtonClass }}">Change Password</button>
             </form>
@@ -629,16 +645,43 @@ Profile
                     </p>
                 @endif
 
-                <div class="mt-2 flex flex-wrap items-center gap-2">
-                    <form method="post" action="{{ route('profile.2fa.recovery-codes.regenerate') }}" class="inline-block">
-                        @csrf
-                        <button type="submit" class="{{ $primaryButtonClass }}">Regenerate Recovery Codes</button>
-                    </form>
-                    <form method="post" action="{{ route('profile.2fa.disable') }}" class="inline-block">
-                        @csrf
+                <form method="post" action="{{ route('profile.2fa.disable') }}" class="{{ $formClass }}">
+                    @csrf
+                    <p class="{{ $metaClass }}">To change these settings, enter your password and a current code from your authenticator app, or a recovery code.</p>
+                    <label class="{{ $fieldClass }}">
+                        <span class="{{ $labelClass }}">Current Password</span>
+                        <input
+                            class="{{ $inputClass }}"
+                            type="password"
+                            name="current_password"
+                            autocomplete="current-password"
+                        required
+                            @if($twoFactorBag->has('current_password')) aria-invalid="true" aria-describedby="profile-two-factor-password-error" @endif
+                        >
+                    </label>
+                    @if($twoFactorBag->has('current_password'))
+                        <p id="profile-two-factor-password-error" class="{{ $errorClass }}">{{ $twoFactorBag->first('current_password') }}</p>
+                    @endif
+                    <label class="{{ $fieldClass }}">
+                        <span class="{{ $labelClass }}">Authentication or Recovery Code</span>
+                        <input
+                            class="{{ $inputClass }}"
+                            type="text"
+                            name="code"
+                            autocomplete="one-time-code"
+                        maxlength="32"
+                        required
+                            @if($twoFactorBag->has('code')) aria-invalid="true" aria-describedby="profile-two-factor-code-error" @endif
+                        >
+                    </label>
+                    @if($twoFactorBag->has('code'))
+                        <p id="profile-two-factor-code-error" class="{{ $errorClass }}">{{ $twoFactorBag->first('code') }}</p>
+                    @endif
+                    <div class="flex flex-wrap items-center gap-2">
+                        <button type="submit" formaction="{{ route('profile.2fa.recovery-codes.regenerate') }}" class="{{ $primaryButtonClass }}">Regenerate Recovery Codes</button>
                         <button type="submit" class="{{ $dangerButtonClass }}">Disable 2FA</button>
-                    </form>
-                </div>
+                    </div>
+                </form>
             @else
                 @if(!$twoFactorSetup)
                     <p class="{{ $metaClass }}">Protect your account with a one-time code from an authenticator app.</p>
@@ -674,6 +717,21 @@ Profile
                         </label>
                         @if($twoFactorBag->has('code'))
                             <p id="profile-two-factor-code-error" class="{{ $errorClass }}">{{ $twoFactorBag->first('code') }}</p>
+                        @endif
+
+                        <label class="{{ $fieldClass }}">
+                            <span class="{{ $labelClass }}">Current Password</span>
+                            <input
+                                class="{{ $inputClass }}"
+                                type="password"
+                                name="current_password"
+                                autocomplete="current-password"
+                                required
+                                @if($twoFactorBag->has('current_password')) aria-invalid="true" aria-describedby="profile-two-factor-password-error" @endif
+                            >
+                        </label>
+                        @if($twoFactorBag->has('current_password'))
+                            <p id="profile-two-factor-password-error" class="{{ $errorClass }}">{{ $twoFactorBag->first('current_password') }}</p>
                         @endif
 
                         <button type="submit" class="{{ $primaryButtonClass }}">Enable 2FA</button>
@@ -752,6 +810,21 @@ Profile
                     </fieldset>
                     @if($apiTokenBag->has('abilities') || $apiTokenBag->has('abilities.0'))
                         <p class="{{ $errorClass }}">{{ $apiTokenBag->first('abilities') ?: $apiTokenBag->first('abilities.0') }}</p>
+                    @endif
+
+                    <label class="{{ $fieldClass }}">
+                        <span class="{{ $labelClass }}">Current Password</span>
+                        <input
+                            class="{{ $inputClass }}"
+                            type="password"
+                            name="current_password"
+                            autocomplete="current-password"
+                            required
+                            @if($apiTokenBag->has('current_password')) aria-invalid="true" aria-describedby="profile-api-token-password-error" @endif
+                        >
+                    </label>
+                    @if($apiTokenBag->has('current_password'))
+                        <p id="profile-api-token-password-error" class="{{ $errorClass }}">{{ $apiTokenBag->first('current_password') }}</p>
                     @endif
 
                     <button type="submit" class="{{ $primaryButtonClass }}" @disabled(empty($availableApiScopes))>Create API Key</button>

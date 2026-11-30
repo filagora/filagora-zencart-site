@@ -104,6 +104,8 @@ use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
+use Laravel\Sanctum\PersonalAccessToken;
+use Laravel\Sanctum\Sanctum;
 use Livewire\Livewire;
 
 class AppServiceProvider extends ServiceProvider
@@ -148,6 +150,7 @@ class AppServiceProvider extends ServiceProvider
 
         $this->configureDatabaseStatementTimeout();
         $this->throttleLivewireAuthSubmissions();
+        $this->refuseBannedMembersApiKeys();
 
         DB::prohibitDestructiveCommands(
             $this->app->isProduction() && ! config('app.allow_destructive_commands_in_production', false),
@@ -384,6 +387,18 @@ class AppServiceProvider extends ServiceProvider
                 Limit::perDay(10)->by('privacy-request-submit:day:'.$key),
             ];
         });
+    }
+
+    /**
+     * A banned member's API keys stop working for as long as the ban lasts.
+     */
+    private function refuseBannedMembersApiKeys(): void
+    {
+        Sanctum::authenticateAccessTokensUsing(
+            static fn (PersonalAccessToken $token, bool $isValid): bool => $isValid
+                && $token->tokenable instanceof User
+                && ! $token->tokenable->isCurrentlyBanned(),
+        );
     }
 
     /**

@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Profile;
 use App\Api\ApiScopeCatalog;
 use App\Http\Controllers\Controller;
 use App\Models\User;
+use App\Services\Auth\PasswordConfirmation;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
@@ -16,7 +17,10 @@ use Laravel\Sanctum\PersonalAccessToken;
  */
 class ApiKeyController extends Controller
 {
-    public function __construct(private readonly ApiScopeCatalog $scopes) {}
+    public function __construct(
+        private readonly ApiScopeCatalog $scopes,
+        private readonly PasswordConfirmation $passwordConfirmation,
+    ) {}
 
     public function store(Request $request): RedirectResponse
     {
@@ -26,7 +30,10 @@ class ApiKeyController extends Controller
             'name' => ['required', 'string', 'max:255'],
             'abilities' => ['required', 'array', 'min:1'],
             'abilities.*' => ['required', 'string', Rule::in($this->scopes->selfServiceAbilitiesFor($user))],
+            'current_password' => ['nullable', 'string'],
         ]);
+
+        $this->passwordConfirmation->assert($user, $validated['current_password'] ?? null, 'apiToken', 'api-keys');
 
         $token = $user->createToken(trim((string) $validated['name']), array_values(array_unique(array_map(fn (mixed $ability): string => trim((string) $ability), $validated['abilities']))));
 

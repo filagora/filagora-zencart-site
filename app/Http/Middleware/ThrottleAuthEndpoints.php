@@ -2,6 +2,7 @@
 
 namespace App\Http\Middleware;
 
+use App\Support\ClientAddress;
 use Closure;
 use Filament\Auth\Pages\PasswordReset\RequestPasswordReset;
 use Filament\Auth\Pages\PasswordReset\ResetPassword;
@@ -134,9 +135,7 @@ class ThrottleAuthEndpoints
     {
         // Nothing the client can choose (the user agent, say) may go in the key, or changing
         // it would start a fresh allowance.
-        $ip = (string) ($request->ip() ?? 'unknown-ip');
-
-        return 'auth-throttle:'.$bucket.':'.sha1($ip);
+        return 'auth-throttle:'.$bucket.':'.sha1(ClientAddress::group($request->ip()));
     }
 
     private function tooManyAttemptsResponse(Request $request, string $bucket, int $retryAfter): Response

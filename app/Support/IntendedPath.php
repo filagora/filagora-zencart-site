@@ -20,11 +20,21 @@ final class IntendedPath
             return null;
         }
 
-        if (Str::startsWith($value, '/') && ! Str::startsWith($value, '//')) {
-            return $value;
-        }
+        $path = Str::startsWith($value, '/') && ! Str::startsWith($value, '//')
+            ? $value
+            : self::sameOriginPath($value);
 
-        return self::sameOriginPath($value);
+        return $path !== null && self::isLocalPath($path) ? $path : null;
+    }
+
+    /**
+     * Whether a browser would stay on this site when sent to the path. Two slashes, or a slash and
+     * a backslash, start another host's address, and browsers drop tabs and line breaks first.
+     */
+    public static function isLocalPath(string $path): bool
+    {
+        return preg_match('/[\x00-\x1F\x7F]/', $path) !== 1
+            && preg_match('#^/(?![/\\\\])#', $path) === 1;
     }
 
     private static function sameOriginPath(string $value): ?string

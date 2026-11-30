@@ -51,6 +51,7 @@ class LoginController extends Controller
         if ($user->hasTwoFactorEnabled()) {
             $request->session()->put(PendingTwoFactorLogin::SESSION_KEY, [
                 'user_id' => $user->id,
+                'password' => PendingTwoFactorLogin::passwordMark($user),
                 'remember' => $remember,
                 'expires_at' => now()->addMinutes(self::PENDING_TTL_MINUTES)->timestamp,
             ]);

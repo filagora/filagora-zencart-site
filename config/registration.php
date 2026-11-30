@@ -44,6 +44,8 @@ return [
     'verification_send_limit' => [
         'enabled' => env('REGISTRATION_VERIFICATION_SEND_LIMIT_ENABLED', true),
         'daily_max' => (int) env('REGISTRATION_VERIFICATION_SEND_DAILY_MAX', 300),
+        // The most one account can use of it in a day.
+        'account_daily_max' => (int) env('REGISTRATION_VERIFICATION_SEND_ACCOUNT_DAILY_MAX', 5),
     ],
 
 ];

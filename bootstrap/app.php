@@ -45,6 +45,9 @@ return Application::configure(basePath: dirname(__DIR__))
             FrontendMaintenanceMode::class,
         ]);
 
+        // A session ends once the account's password is no longer the one it signed in with.
+        $middleware->authenticateSessions();
+
         $middleware->web(append: [
             RequestTimingMiddleware::class,
             RecordUserLastSeen::class,

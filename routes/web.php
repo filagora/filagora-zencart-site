@@ -49,6 +49,8 @@ use App\Http\Controllers\UserAvatarController;
 use App\Http\Controllers\Webhooks\FaiveloWebhookController;
 use App\Http\Controllers\Webhooks\MailgunWebhookController;
 use App\Http\Controllers\Webhooks\MailtrapWebhookController;
+use App\Http\Middleware\EnsureBannedDashboardUserIsLoggedOut;
+use App\Http\Middleware\RefuseWhileImpersonating;
 use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
 use Illuminate\Http\Request;
 use Illuminate\Session\Middleware\StartSession;
@@ -151,16 +153,16 @@ Route::middleware('frontend.verified')->group(function (): void {
 
     Route::get('/profile', [ProfileController::class, 'show'])->name('profile.show');
     Route::post('/profile/details', [ProfileController::class, 'updateDetails'])->name('profile.details.update');
-    Route::post('/profile/password', [ProfileController::class, 'updatePassword'])->name('profile.password.update');
+    Route::post('/profile/password', [ProfileController::class, 'updatePassword'])->middleware(RefuseWhileImpersonating::class)->name('profile.password.update');
     Route::post('/profile/settings', [ProfileController::class, 'updateSettings'])->name('profile.settings.update');
     Route::post('/profile/notifications', [ProfileController::class, 'updateNotifications'])->name('profile.notifications.update');
     Route::post('/profile/avatar', [ProfileController::class, 'updateAvatar'])->name('profile.avatar.update');
     Route::post('/profile/avatar/remove', [ProfileController::class, 'removeAvatar'])->name('profile.avatar.remove');
-    Route::post('/profile/2fa/setup', [TwoFactorController::class, 'start'])->name('profile.2fa.setup');
-    Route::post('/profile/2fa/confirm', [TwoFactorController::class, 'confirm'])->name('profile.2fa.confirm');
-    Route::post('/profile/2fa/disable', [TwoFactorController::class, 'disable'])->name('profile.2fa.disable');
-    Route::post('/profile/2fa/recovery-codes/regenerate', [TwoFactorController::class, 'regenerateRecoveryCodes'])->name('profile.2fa.recovery-codes.regenerate');
-    Route::post('/profile/api-keys', [ApiKeyController::class, 'store'])->name('profile.api-tokens.store');
+    Route::post('/profile/2fa/setup', [TwoFactorController::class, 'start'])->middleware(RefuseWhileImpersonating::class)->name('profile.2fa.setup');
+    Route::post('/profile/2fa/confirm', [TwoFactorController::class, 'confirm'])->middleware(RefuseWhileImpersonating::class)->name('profile.2fa.confirm');
+    Route::post('/profile/2fa/disable', [TwoFactorController::class, 'disable'])->middleware(RefuseWhileImpersonating::class)->name('profile.2fa.disable');
+    Route::post('/profile/2fa/recovery-codes/regenerate', [TwoFactorController::class, 'regenerateRecoveryCodes'])->middleware(RefuseWhileImpersonating::class)->name('profile.2fa.recovery-codes.regenerate');
+    Route::post('/profile/api-keys', [ApiKeyController::class, 'store'])->middleware(RefuseWhileImpersonating::class)->name('profile.api-tokens.store');
     Route::post('/profile/api-keys/{token}/revoke', [ApiKeyController::class, 'revoke'])->name('profile.api-tokens.revoke');
     Route::post('/profile/subscriptions/{thread}/remove', [SubscriptionController::class, 'removeThread'])->name('profile.subscriptions.remove');
     Route::post('/profile/subscriptions/bulk-remove', [SubscriptionController::class, 'removeThreads'])->name('profile.subscriptions.bulk-remove');
@@ -247,7 +249,7 @@ Route::get('/preview/{token}', [CmsPreviewShareController::class, 'open'])
     ->middleware('throttle:30,1')
     ->name('cms.preview.share.open');
 
-Route::middleware('auth')->group(function (): void {
+Route::middleware(['auth', EnsureBannedDashboardUserIsLoggedOut::class])->group(function (): void {
     Route::get('/staff/cms/pages/{page}/preview', [CmsPreviewController::class, 'page'])->name('cms.pages.preview');
     Route::get('/staff/cms/pages/{page}/preview/start', [CmsPreviewSessionController::class, 'startPage'])->name('cms.pages.preview.start');
     Route::get('/staff/cms/navigations/{navigation}/preview', [CmsPreviewSessionController::class, 'startNavigation'])->name('cms.navigations.preview');
