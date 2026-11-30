@@ -204,11 +204,11 @@ class PluginSubmissionController extends Controller
 
         return view('plugins.add_release', [
             'plugin' => $plugin,
-            'submissionsBypassModeration' => $this->releases->statusFor($user) === PluginStatus::ACTIVE,
+            'submissionsBypassModeration' => $this->releases->statusFor($user, $plugin) === PluginStatus::ACTIVE,
             'zcVersions' => $this->zcVersions(),
             'previousReleaseEncapsulated' => $previous?->encapsulated?->value ?? 'unknown',
             'previousReleaseZcVersionIds' => $previous?->zcVersions()->pluck('plugin_zc_versions.id')->all() ?? [],
-            'pendingReleases' => $this->releases->pendingFor($plugin),
+            'pendingReleases' => $this->releases->replaceablePendingFor($user, $plugin),
         ]);
     }
 
