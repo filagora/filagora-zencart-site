@@ -28,9 +28,10 @@ class SecurityMailNotification extends SecurityNotification
      */
     public function via(object $notifiable): array
     {
-        // The package mails the support address about a flagged finding. When alerts go to individual
-        // staff, `SendSecurityFlag` sends it to them instead, so that one is stood down.
-        if ($this->kind === 'finding_flagged' && $notifiable instanceof AnonymousNotifiable && app(StaffAlerts::class)->toIndividuals()) {
+        // The package mails the support address about a flagged finding and about a scan that did not
+        // finish. When alerts go to individual staff, `SendSecurityFlag` sends them instead, so
+        // those are stood down.
+        if (in_array($this->kind, ['finding_flagged', 'scan_incomplete'], true) && $notifiable instanceof AnonymousNotifiable && app(StaffAlerts::class)->toIndividuals()) {
             return [];
         }
 
@@ -44,6 +45,7 @@ class SecurityMailNotification extends SecurityNotification
             'quarantined' => $this->quarantined(),
             'quarantine_cleared' => $this->quarantineCleared(),
             'finding_flagged' => $this->findingFlagged(),
+            'scan_incomplete' => $this->scanIncomplete(),
             default => $this->reviewFinished(),
         };
     }
@@ -132,6 +134,27 @@ class SecurityMailNotification extends SecurityNotification
             ->line($quarantined
                 ? 'The release has been auto-quarantined and is hidden from the public until cleared.'
                 : 'The release remains public. Review and quarantine manually if needed.')
+            ->action('Review the release', PluginReleaseResource::getUrl('edit', ['record' => $this->release]));
+    }
+
+    private function scanIncomplete(): MailMessage
+    {
+        $pluginName = (string) ($this->release->plugin->name ?? 'Unknown plugin');
+        $version = $this->release->version;
+        $status = $this->release->status;
+        $quarantined = $status === PluginStatus::QUARANTINED;
+
+        return $this->fromSupportAddress(new MailMessage)
+            ->subject(sprintf('[Security] %s %s — scan did not finish%s', $pluginName, $version, $quarantined ? ' (quarantined)' : ''))
+            ->greeting('Security scan did not finish')
+            ->line("Plugin: {$pluginName} (release {$version})")
+            ->line('The scan of this new upload did not finish, so it has not been fully checked.')
+            ->line(match (true) {
+                $quarantined => 'The release has been quarantined and is hidden from the public until cleared.',
+                $status === PluginStatus::ACTIVE => 'The release is public. Review it, and quarantine it by hand if needed.',
+                default => 'The release is not public yet. Check it before approving it.',
+            })
+            ->line('Reason: '.$this->plainError())
             ->action('Review the release', PluginReleaseResource::getUrl('edit', ['record' => $this->release]));
     }
 

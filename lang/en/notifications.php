@@ -249,6 +249,8 @@ return [
         'plugin_security' => [
             'title' => 'Security finding in :plugin :version',
             'body' => 'Severity: :severity',
+            'incomplete_title' => 'Security scan did not finish for :plugin :version',
+            'incomplete_body' => 'The upload has not been fully checked.',
         ],
         'privacy_request' => [
             'title' => 'A new privacy request',

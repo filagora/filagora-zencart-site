@@ -88,6 +88,7 @@ use Filagora\Plugins\Models\Plugin as PluginModel;
 use Filagora\Plugins\Models\PluginRelease as PluginReleaseModel;
 use Filagora\Plugins\Support\Gates as PluginGates;
 use Filagora\Plugins\Support\Models as PluginModels;
+use Filagora\PluginsSecurity\Events\ScanIncomplete;
 use Filagora\PluginsSecurity\Events\SeriousFindingFlagged;
 use Filagora\Search\Support\SearchIndexRegistry;
 use Filagora\ZenCart\Models\ZcVersion;
@@ -337,6 +338,7 @@ class AppServiceProvider extends ServiceProvider
         Event::listen(PluginSubscribersToNotify::class, [BellListeners::class, 'pluginUpdated']);
         Event::listen(ReleaseRejected::class, [BellListeners::class, 'releaseRejected']);
         Event::listen(SeriousFindingFlagged::class, [SendSecurityFlag::class, 'flagged']);
+        Event::listen(ScanIncomplete::class, [SendSecurityFlag::class, 'incomplete']);
         Event::listen(ReleasePublished::class, [BellListeners::class, 'releasePublished']);
         Event::listen(PluginModerated::class, [BellListeners::class, 'pluginModerated']);
         Event::listen(PluginReportReviewed::class, [BellListeners::class, 'reportReviewed']);

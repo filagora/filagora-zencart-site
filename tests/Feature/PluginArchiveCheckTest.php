@@ -69,6 +69,30 @@ class PluginArchiveCheckTest extends TestCase
         $this->assertTrue(Plugin::query()->where('name', 'Ordinary Plugin')->exists());
     }
 
+    public function test_a_plugin_upload_is_refused_when_its_paths_cannot_all_be_unpacked(): void
+    {
+        Notification::fake();
+        Storage::fake('public');
+        $user = User::factory()->create(['email_verified_at' => now()]);
+        $type = PluginType::query()->create(['name' => 'Payment Modules', 'slug' => 'payment-modules', 'is_active' => true, 'position' => 10]);
+        $path = (string) tempnam(sys_get_temp_dir(), 'plugin-check-');
+        $zip = new ZipArchive;
+        $zip->open($path, ZipArchive::CREATE | ZipArchive::OVERWRITE);
+        $zip->addFromString('plugin/data', 'x');
+        $zip->addFromString('plugin/data/more.txt', 'x');
+        $zip->close();
+
+        $this->actingAs($user)->post(route('plugins.store'), [
+            'name' => 'Tangled Plugin',
+            'plugin_type_id' => $type->id,
+            'release_version' => '1.0.0',
+            'release_encapsulated' => 'unknown',
+            'release_zip_file' => new UploadedFile($path, 'plugin.zip', 'application/zip', null, true),
+        ])->assertSessionHasErrors('release_zip_file');
+
+        $this->assertFalse(Plugin::query()->where('name', 'Tangled Plugin')->exists());
+    }
+
     /**
      * A ZIP with one 200,000 byte file. `$declare` rewrites the size the archive says it has.
      */
