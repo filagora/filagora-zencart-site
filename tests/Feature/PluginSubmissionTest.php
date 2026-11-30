@@ -9,9 +9,11 @@ use Filagora\Entitlements\Models\UserEntitlementGrant;
 use Filagora\Forums\Enums\ContentModerationStatus;
 use Filagora\Forums\Enums\ForumVisibility;
 use Filagora\Forums\Models\ForumGroup;
+use Filagora\Plugins\Enums\ModerationAction;
 use Filagora\Plugins\Enums\PluginStatus;
 use Filagora\Plugins\Enums\ReleaseRefusal;
 use Filagora\Plugins\Models\PluginType;
+use Filagora\Plugins\Services\Moderation;
 use Filagora\ZenCart\Models\Forum;
 use Filagora\ZenCart\Models\Plugin;
 use Filagora\ZenCart\Models\PluginRelease;
@@ -1254,6 +1256,9 @@ class PluginSubmissionTest extends TestCase
 
         $this->assertSame(PluginStatus::MODERATED, $release->status);
         $this->assertSame('yes', $release->encapsulated->value);
+        // The install folder is the plugin's once the release is live, not while it waits.
+        $this->assertNull($plugin->fresh()->zip_root);
+        $this->approve($release);
         $this->assertSame('release_plugin', $plugin->fresh()->zip_root);
         Storage::disk('public')->assertExists($release->zip_path);
         $this->assertDatabaseHas('plugin_release_zc_versions', [
@@ -1290,7 +1295,9 @@ class PluginSubmissionTest extends TestCase
         $plugin = Plugin::query()->where('name', 'Encapsulated Gateway')->firstOrFail();
         $release = PluginRelease::query()->where('plugin_id', $plugin->id)->firstOrFail();
 
-        $this->assertSame('encapsulated_gateway', $plugin->zip_root);
+        $this->assertNull($plugin->zip_root);
+        $this->approve($release);
+        $this->assertSame('encapsulated_gateway', $plugin->fresh()->zip_root);
         $this->assertSame('yes', $release->encapsulated->value);
     }
 
@@ -1924,6 +1931,7 @@ class PluginSubmissionTest extends TestCase
             'plugin_id' => $plugin->id,
             'version' => 'v2.0.0',
         ]);
+        $this->approve(PluginRelease::query()->where('plugin_id', $plugin->id)->latest('id')->firstOrFail());
         $this->assertSame('legacy_history_plugin', $plugin->fresh()->zip_root);
     }
 
@@ -2013,6 +2021,14 @@ class PluginSubmissionTest extends TestCase
     /**
      * @param  array<string, string>  $phpEntries
      */
+    private function approve(PluginRelease $release): void
+    {
+        $moderator = User::factory()->create(['email_verified_at' => now()]);
+        UserEntitlementGrant::query()->create(['user_id' => $moderator->id, 'entitlement_key' => 'operator.plugin.moderate', 'grant_type' => 'manual']);
+
+        app(Moderation::class)->moderateRelease($moderator, $release->plugin, $release, ModerationAction::APPROVE);
+    }
+
     private function validZip(string $filename = 'plugin.zip'): UploadedFile
     {
         return $this->makeZipUploadedFileWithPhp(['plugin.php' => "<?php\nreturn true;\n"], $filename);

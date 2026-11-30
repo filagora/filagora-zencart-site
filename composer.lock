@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "b0447fa2e1f65a286a3b05f7675236e7",
+    "content-hash": "c6119ebbf069ea6e55e0dc9c5862a4f0",
     "packages": [
         {
             "name": "anourvalar/eloquent-serialize",
@@ -2299,16 +2299,16 @@
         },
         {
             "name": "filagora/filagora-plugins",
-            "version": "v0.6.1",
+            "version": "v0.6.2",
             "source": {
                 "type": "git",
                 "url": "https://github.com/filagora/filagora-plugins.git",
-                "reference": "4ee32c816c01377e3d43c5b0738496ee4524a918"
+                "reference": "84b18a31feac4b15ce7beb6796fe91f9763d483c"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/filagora/filagora-plugins/zipball/4ee32c816c01377e3d43c5b0738496ee4524a918",
-                "reference": "4ee32c816c01377e3d43c5b0738496ee4524a918",
+                "url": "https://api.github.com/repos/filagora/filagora-plugins/zipball/84b18a31feac4b15ce7beb6796fe91f9763d483c",
+                "reference": "84b18a31feac4b15ce7beb6796fe91f9763d483c",
                 "shasum": ""
             },
             "require": {
@@ -2353,28 +2353,28 @@
             ],
             "support": {
                 "issues": "https://github.com/filagora/filagora-plugins/issues",
-                "source": "https://github.com/filagora/filagora-plugins/tree/v0.6.1"
+                "source": "https://github.com/filagora/filagora-plugins/tree/v0.6.2"
             },
-            "time": "2026-11-29T12:39:19+00:00"
+            "time": "2026-11-30T08:17:50+00:00"
         },
         {
             "name": "filagora/filagora-plugins-security",
-            "version": "v0.1.8",
+            "version": "v0.1.9",
             "source": {
                 "type": "git",
                 "url": "https://github.com/filagora/filagora-plugins-security.git",
-                "reference": "6f4c497390022ced5a454f02ff79a8c336380acf"
+                "reference": "ed0be3d06646a9f2710cf70595e1f1051c24c3ba"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/filagora/filagora-plugins-security/zipball/6f4c497390022ced5a454f02ff79a8c336380acf",
-                "reference": "6f4c497390022ced5a454f02ff79a8c336380acf",
+                "url": "https://api.github.com/repos/filagora/filagora-plugins-security/zipball/ed0be3d06646a9f2710cf70595e1f1051c24c3ba",
+                "reference": "ed0be3d06646a9f2710cf70595e1f1051c24c3ba",
                 "shasum": ""
             },
             "require": {
                 "ext-zip": "*",
                 "filagora/filagora-core": "^0.2.2",
-                "filagora/filagora-plugins": ">=0.6.1 <1.0",
+                "filagora/filagora-plugins": ">=0.6.2 <1.0",
                 "filament/filament": "^5.0",
                 "php": "^8.4"
             },
@@ -2414,9 +2414,9 @@
             ],
             "support": {
                 "issues": "https://github.com/filagora/filagora-plugins-security/issues",
-                "source": "https://github.com/filagora/filagora-plugins-security/tree/v0.1.8"
+                "source": "https://github.com/filagora/filagora-plugins-security/tree/v0.1.9"
             },
-            "time": "2026-11-29T18:06:28+00:00"
+            "time": "2026-11-30T08:45:33+00:00"
         },
         {
             "name": "filagora/filagora-push",
@@ -2543,16 +2543,16 @@
         },
         {
             "name": "filagora/filagora-zencart",
-            "version": "v0.14.10",
+            "version": "v0.14.11",
             "source": {
                 "type": "git",
                 "url": "https://github.com/filagora/filagora-zencart.git",
-                "reference": "6946b34d3f7efcea50bdd2e8f1915b4f35c67337"
+                "reference": "2268efda1c33f96ae56d0e796b3c2a29275bcfeb"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/filagora/filagora-zencart/zipball/6946b34d3f7efcea50bdd2e8f1915b4f35c67337",
-                "reference": "6946b34d3f7efcea50bdd2e8f1915b4f35c67337",
+                "url": "https://api.github.com/repos/filagora/filagora-zencart/zipball/2268efda1c33f96ae56d0e796b3c2a29275bcfeb",
+                "reference": "2268efda1c33f96ae56d0e796b3c2a29275bcfeb",
                 "shasum": ""
             },
             "require": {
@@ -2623,10 +2623,10 @@
                 "zen-cart"
             ],
             "support": {
-                "source": "https://github.com/filagora/filagora-zencart/tree/v0.14.10",
+                "source": "https://github.com/filagora/filagora-zencart/tree/v0.14.11",
                 "issues": "https://github.com/filagora/filagora-zencart/issues"
             },
-            "time": "2026-11-29T22:06:11+00:00"
+            "time": "2026-11-30T08:46:00+00:00"
         },
         {
             "name": "filament/actions",

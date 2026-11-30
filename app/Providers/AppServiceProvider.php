@@ -84,6 +84,7 @@ use Filagora\Plugins\Events\ReleaseSubmitted;
 use Filagora\Plugins\Events\SubscribersToNotify as PluginSubscribersToNotify;
 use Filagora\Plugins\Models\Plugin as PluginModel;
 use Filagora\Plugins\Models\PluginRelease as PluginReleaseModel;
+use Filagora\Plugins\Support\Gates as PluginGates;
 use Filagora\Plugins\Support\Models as PluginModels;
 use Filagora\PluginsSecurity\Events\SeriousFindingFlagged;
 use Filagora\Search\Support\SearchIndexRegistry;
@@ -357,6 +358,22 @@ class AppServiceProvider extends ServiceProvider
             $key = $request->user()?->id !== null ? 'user:'.$request->user()->id : 'ip:'.$request->ip();
 
             return [Limit::perMinute(3)->by($key), Limit::perHour(30)->by($key)];
+        });
+
+        // Plugin archives are large, are stored, scanned and mailed about. Moderators handle many.
+        RateLimiter::for('plugin-upload', function (Request $request): array|Limit {
+            $user = $request->user();
+
+            if ($user !== null && Gate::forUser($user)->allows(PluginGates::MODERATE)) {
+                return Limit::none();
+            }
+
+            $key = $user?->id !== null ? 'user:'.$user->id : 'ip:'.$request->ip();
+
+            return [
+                Limit::perHour(20)->by('plugin-upload:hour:'.$key),
+                Limit::perDay(60)->by('plugin-upload:day:'.$key),
+            ];
         });
 
         RateLimiter::for('privacy-request-submit', function (Request $request): array {

@@ -266,10 +266,10 @@ require __DIR__.'/legacy.php';
 // `/plugins/search` are matched before `/plugins/{plugin}`.
 Route::middleware('frontend.verified')->group(function (): void {
     Route::get('/plugins/submit', [PluginSubmissionController::class, 'submit'])->middleware('plugins.submissions.open')->name('plugins.submit');
-    Route::post('/plugins/submit', [PluginSubmissionController::class, 'store'])->middleware('plugins.submissions.open')->name('plugins.store');
+    Route::post('/plugins/submit', [PluginSubmissionController::class, 'store'])->middleware(['plugins.submissions.open', 'throttle:plugin-upload'])->name('plugins.store');
     Route::get('/plugins/support-threads/search', [PluginSubmissionController::class, 'searchSupportThreads'])->name('plugins.support-threads.search');
     Route::get('/plugins/{plugin:slug}/releases/new', [PluginSubmissionController::class, 'newRelease'])->middleware('plugins.submissions.open')->name('plugins.release.new');
-    Route::post('/plugins/{plugin:slug}/releases/new', [PluginSubmissionController::class, 'storeRelease'])->middleware('plugins.submissions.open')->name('plugins.release.store');
+    Route::post('/plugins/{plugin:slug}/releases/new', [PluginSubmissionController::class, 'storeRelease'])->middleware(['plugins.submissions.open', 'throttle:plugin-upload'])->name('plugins.release.store');
     Route::post('/plugins/{plugin:slug}/subscribe', [PluginCommunityController::class, 'subscribe'])->name('plugins.subscribe');
     Route::post('/plugins/{plugin:slug}/unsubscribe', [PluginCommunityController::class, 'unsubscribe'])->name('plugins.unsubscribe');
     Route::post('/plugins/{plugin:slug}/report', [PluginCommunityController::class, 'report'])->name('plugins.report');
