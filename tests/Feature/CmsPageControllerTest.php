@@ -603,6 +603,77 @@ class CmsPageControllerTest extends TestCase
             ->assertDontSee('FREE Open Source');
     }
 
+    public function test_home_route_keeps_its_blocks_when_other_block_types_are_added(): void
+    {
+        $page = CmsPage::query()->where('slug', 'home')->firstOrFail();
+        $page->blocks()->delete();
+
+        $page->blocks()->create([
+            'type' => 'home_hero',
+            'name' => 'Home Hero',
+            'sort_order' => 10,
+            'data' => ['title' => 'CMS Home Hero'],
+        ]);
+        $page->blocks()->create([
+            'type' => 'raw_html',
+            'name' => 'Notice',
+            'sort_order' => 20,
+            'data' => ['html' => '<p>Added notice text</p>'],
+        ]);
+        $page->blocks()->create([
+            'type' => 'cta_band',
+            'name' => 'Closing Band',
+            'sort_order' => 30,
+            'data' => ['title' => 'Added band heading'],
+        ]);
+
+        $this->get(route('home'))
+            ->assertOk()
+            ->assertSeeInOrder(['CMS Home Hero', 'Added notice text', 'Added band heading'])
+            ->assertDontSee('Built for merchants who want leverage, not lock-in.');
+    }
+
+    public function test_home_route_contains_only_the_blocks_that_have_no_width_of_their_own(): void
+    {
+        $page = CmsPage::query()->where('slug', 'home')->firstOrFail();
+        $page->blocks()->delete();
+
+        $blocks = [
+            'home_hero' => ['title' => 'CMS Home Hero'],
+            'cta_band' => ['title' => 'Band heading'],
+            'raw_html' => ['html' => '<p>Raw text</p>'],
+            'hero' => ['title' => 'Boxed heading'],
+            'feature_list' => ['intro' => 'List intro'],
+        ];
+
+        foreach (array_keys($blocks) as $position => $type) {
+            $page->blocks()->create(['type' => $type, 'sort_order' => $position, 'data' => $blocks[$type]]);
+        }
+
+        $html = (string) $this->get(route('home'))->assertOk()->getContent();
+
+        preg_match_all('/data-home-contained-block="([a-z_]+)"/', $html, $matches);
+
+        $this->assertSame(['raw_html', 'hero', 'feature_list'], $matches[1]);
+    }
+
+    public function test_home_route_without_a_home_block_still_shows_the_built_in_sections(): void
+    {
+        $page = CmsPage::query()->where('slug', 'home')->firstOrFail();
+        $page->blocks()->delete();
+
+        $page->blocks()->create([
+            'type' => 'raw_html',
+            'sort_order' => 10,
+            'data' => ['html' => '<p>Lone notice text</p>'],
+        ]);
+
+        $this->get(route('home'))
+            ->assertOk()
+            ->assertSee('Built for merchants who want leverage, not lock-in.')
+            ->assertDontSee('Lone notice text');
+    }
+
     public function test_home_route_renders_home_specific_cms_blocks_when_present(): void
     {
         $page = CmsPage::query()->updateOrCreate(
