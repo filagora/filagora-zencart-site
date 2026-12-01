@@ -29,7 +29,7 @@ Open <https://filagora-zencart-site.ddev.site/> for the site and <https://filago
 
 ## Rules that matter
 
-- **The site has no migrations.** Every table belongs to a package or to the profile, so `filagora:adopt` can compare it with production's. A new table or column goes in `filagora-zencart` (`database/migrations/site`) with its snapshot.
+- **The site has no migrations.** Every table belongs to a package or to the profile, so `filagora:adopt` can compare it with production's. A new table or column goes in the package that owns the table (a column on a CMS page table goes in `filagora-cms`), or in `filagora-zencart` (`database/migrations/site`) when only this site uses it, with its snapshot.
 - **No secrets, real data or host details in this repository.** CI installs everything from public repositories.
 - **Do not change `APP_KEY`, the session driver or the cookie settings**, and use production's in every environment that uses its data, so signed links, encrypted two-factor secrets and sessions keep working.
 
