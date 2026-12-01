@@ -36,6 +36,7 @@ use App\Policies\PluginReleasePolicy;
 use App\QueueMonitor\GuardedFailedJob;
 use App\Search\ForumSearchIndex;
 use App\Services\UserPostCountService;
+use App\Support\CmsPageAppearanceSupport;
 use App\Support\FormattedContentRenderer;
 use App\Support\ForumsIndexCache;
 use App\Support\ForumStaffPreview;
@@ -44,6 +45,7 @@ use App\View\Composers\ForumPagesComposer;
 use App\View\Composers\HeaderComposer;
 use App\View\Composers\ModerationQueueComposer;
 use Croustibat\FilamentJobsMonitor\Models\FailedJob;
+use Filagora\Cms\Contracts\PageAppearanceSupport;
 use Filagora\Compliance\Events\PrivacyReplySent;
 use Filagora\Compliance\Events\PrivacyRequestStatusChanged;
 use Filagora\Compliance\Events\PrivacyRequestSubmitted;
@@ -129,6 +131,9 @@ class AppServiceProvider extends ServiceProvider
 
         // The dashboard's Read action on a post report opens the post, on its page, in a new tab.
         $this->app->bind(PostUrlResolver::class, ReportedPostUrl::class);
+
+        // The CMS page form offers the background and border choices only for the pages whose templates draw them.
+        $this->app->bind(PageAppearanceSupport::class, CmsPageAppearanceSupport::class);
 
         // Who holds an entitlement, for the staff a moderation alert goes to.
         $this->app->bind(StaffAudience::class, EntitlementStaffAudience::class);

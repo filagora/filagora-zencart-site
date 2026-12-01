@@ -154,6 +154,20 @@ summary,
             linear-gradient(180deg, rgba(255, 251, 245, 0.96) 0%, rgba(248, 242, 233, 0.98) 100%);
     }
 
+    /* The editor's choices for a standard page or Privacy; empty keeps the look above. */
+    .cms-page-frame--bg-white {
+        background: #fff;
+    }
+
+    .cms-page-frame--bg-none {
+        background: transparent;
+    }
+
+    .cms-page-frame--border-none {
+        border-color: transparent;
+        box-shadow: none;
+    }
+
     .cms-markdown > * + * {
         @apply mt-3;
     }
