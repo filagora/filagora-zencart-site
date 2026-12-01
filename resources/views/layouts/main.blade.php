@@ -97,14 +97,5 @@
 @endif
 @stack('modals')
 @stack('scripts')
-@production
-    {{-- The ada4zencart accessibility widget makes its own background network
-    calls on every page load (config verification, geolocation lookup,
-    Google Translate assets) to third-party domains. That's a real network
-    dependency with no value in local/CI environments, and can make pages
-    appear to hang until those requests resolve or are aborted, so it's
-    limited to production. See docs/deployment.md for its CSP requirements. --}}
-    <script>!function(){function e(){var e=document.createElement("script");e.type="text/javascript",e.async=!0,e.setAttribute("embed-id","eccd7930-740b-4346-9100-4ba4bc2e5a72"),e.src="https://widget.ada4zencart.com/embed-scripts/eccd7930-740b-4346-9100-4ba4bc2e5a72",window.top.document.getElementsByTagName("body")[0].appendChild(e)}"complete"===document.readyState||"interactive"===document.readyState?e():document.addEventListener("DOMContentLoaded",e)}();</script>
-@endproduction
 </body>
 </html>

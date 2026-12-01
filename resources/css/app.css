@@ -419,8 +419,8 @@ summary,
     }
 
     /* Back to top: a slim tab on the right edge, mid-height, clear of the
-       cookie button/banner (bottom) and the ADA widget (bottom-left). Sits
-       under the cookie controls (1090/1100) and modals (1200). */
+       cookie button/banner (bottom). Sits under the cookie
+       controls (1090/1100) and modals (1200). */
     .back-to-top {
         position: fixed;
         right: 0;
