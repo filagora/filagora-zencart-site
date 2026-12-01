@@ -1,7 +1,7 @@
 @extends('layouts.main')
 
 @section('title', $page->seo_title ?: $page->title)
-@section('meta_description', $page->seo_description ?: '')
+@section('meta_description', \App\Support\MetaDescription::forPage($page))
 @section('main_class', 'home-shell')
 @section('back_to_top', '1')
 
