@@ -82,6 +82,14 @@ class NewsletterSignupTest extends TestCase
 
         $this->get($url)
             ->assertOk()
+            ->assertSee('Confirm your subscription')
+            ->assertSee('Confirm subscription')
+            ->assertViewIs('newsletter.confirm');
+
+        $this->assertSame(NewsletterSubscriberStatus::Pending, $subscriber->refresh()->status);
+
+        $this->post($url)
+            ->assertOk()
             ->assertSee('Subscription confirmed.');
 
         $subscriber->refresh();
@@ -91,6 +99,44 @@ class NewsletterSignupTest extends TestCase
         $this->assertNotNull($subscriber->confirmed_at);
         $this->assertNull($subscriber->unsubscribed_at);
         $this->assertNull($subscriber->unsubscribe_reason);
+    }
+
+    public function test_a_used_confirmation_link_says_so(): void
+    {
+        Notification::fake();
+        $this->post(route('newsletter.store'), ['email' => 'new@example.test', 'newsletter_consent' => '1']);
+        $url = app(Subscribers::class)->signedConfirmationUrl(NewsletterSubscriber::query()->firstOrFail());
+
+        $this->post($url)->assertOk()->assertSee('Subscription confirmed.');
+        $this->get($url)->assertOk()->assertSee('This link is no longer valid')->assertDontSee('Confirm subscription');
+    }
+
+    public function test_a_signed_in_member_can_confirm_before_accepting_the_current_policy(): void
+    {
+        $subscriber = NewsletterSubscriber::query()->create([
+            'email' => 'pending@example.test',
+            'normalized_email' => 'pending@example.test',
+            'status' => NewsletterSubscriberStatus::Pending,
+            'source' => 'public_signup',
+        ]);
+
+        $this->actingAs(User::factory()->create())
+            ->post(app(Subscribers::class)->signedConfirmationUrl($subscriber))
+            ->assertOk()
+            ->assertSee('Subscription confirmed.');
+    }
+
+    public function test_a_second_request_for_an_address_sends_nothing_more(): void
+    {
+        Notification::fake();
+
+        foreach (['203.0.113.1', '203.0.113.2'] as $ip) {
+            $this->withServerVariables(['REMOTE_ADDR' => $ip])
+                ->post(route('newsletter.store'), ['email' => 'reader@example.test', 'newsletter_consent' => '1'])
+                ->assertSessionHas('newsletter_status', 'If that email can be subscribed, a confirmation link has been sent.');
+        }
+
+        Notification::assertSentOnDemandTimes(ConfirmSubscription::class, 1);
     }
 
     public function test_unsigned_confirmation_link_is_rejected(): void
