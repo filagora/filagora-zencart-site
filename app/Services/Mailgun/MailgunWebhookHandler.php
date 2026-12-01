@@ -26,6 +26,14 @@ class MailgunWebhookHandler
         $newsletterResult = $this->newsletterEvents->handle('mailgun', $eventData);
 
         if ($newsletterResult !== null) {
+            // A bounce or a complaint concerns the address, whichever mail it was about. An
+            // unsubscribe from a campaign ends only the newsletter.
+            match ($event) {
+                'failed' => $this->handleFailed($eventData),
+                'complained' => $this->handleComplained($eventData),
+                default => null,
+            };
+
             return $newsletterResult;
         }
 

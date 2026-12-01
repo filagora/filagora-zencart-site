@@ -19,6 +19,14 @@ class MailtrapWebhookHandler
         $newsletterResult = $this->newsletterEvents->handle('mailtrap', $eventData);
 
         if ($newsletterResult !== null) {
+            // A bounce or a complaint concerns the address, whichever mail it was about. An
+            // unsubscribe from a campaign ends only the newsletter.
+            match ($event) {
+                'bounce', 'reject' => $this->handleBounced($eventData),
+                'spam' => $this->handleSpam($eventData),
+                default => null,
+            };
+
             return $newsletterResult;
         }
 

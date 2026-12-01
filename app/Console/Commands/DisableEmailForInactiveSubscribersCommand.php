@@ -5,6 +5,7 @@ namespace App\Console\Commands;
 use App\Models\User;
 use Filagora\Entitlements\Models\UserEntitlementGrant;
 use Filagora\Entitlements\Support\EntitlementCache;
+use Filagora\Newsletters\Support\CsvCell;
 use Illuminate\Console\Command;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Carbon;
@@ -167,7 +168,7 @@ class DisableEmailForInactiveSubscribersCommand extends Command
             throw new RuntimeException("Could not open {$path} for writing.");
         }
 
-        fputcsv($handle, ['id', 'username', 'email', 'last_active', 'thread_subscriptions']);
+        fputcsv($handle, ['id', 'username', 'email', 'last_active', 'thread_subscriptions'], escape: '');
 
         $query->chunkById(500, function ($chunk) use ($handle): void {
             foreach ($chunk as $user) {
@@ -175,13 +176,13 @@ class DisableEmailForInactiveSubscribersCommand extends Command
                     ? Carbon::parse($user->effective_last_active)->toDateString()
                     : '';
 
-                fputcsv($handle, [
+                fputcsv($handle, CsvCell::row([
                     $user->id,
                     $user->username,
                     $user->email,
                     $lastActive,
                     $user->thread_subscriptions_count,
-                ]);
+                ]), escape: '');
             }
         });
 

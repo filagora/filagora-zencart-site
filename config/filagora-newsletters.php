@@ -27,6 +27,7 @@ return [
         'signup_per_minute' => 5,
         'views' => [
             'show' => 'newsletter.show',
+            'confirm' => 'newsletter.confirm',
             'confirmed' => 'newsletter.confirmed',
             'unsubscribed' => 'newsletter.unsubscribed',
         ],

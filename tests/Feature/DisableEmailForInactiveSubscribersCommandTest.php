@@ -147,6 +147,22 @@ class DisableEmailForInactiveSubscribersCommandTest extends TestCase
         $this->assertFalse($preferences->isSuppressed($inactive->fresh()));
     }
 
+    public function test_the_export_shows_a_name_that_starts_like_a_formula_as_text(): void
+    {
+        $inactive = $this->emailableUser(['username' => '=1+1', 'last_seen_at' => null, 'created_at' => now()->subDays(120)]);
+        $this->subscribeToAThread($inactive);
+        $path = tempnam(sys_get_temp_dir(), 'inactive-subscribers-').'.csv';
+
+        try {
+            $this->artisan('notifications:disable-email-inactive-subscribers', ['--days' => 90, '--export' => $path])->assertSuccessful();
+
+            $rows = array_map(fn (string $line): array => str_getcsv($line, escape: ''), file($path, FILE_IGNORE_NEW_LINES));
+            $this->assertSame("'=1+1", $rows[1][1]);
+        } finally {
+            @unlink($path);
+        }
+    }
+
     public function test_export_writes_the_full_list_as_csv_and_still_revokes_the_grant(): void
     {
         $inactive = $this->emailableUser(['last_seen_at' => null, 'created_at' => now()->subDays(120)]);

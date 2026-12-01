@@ -19,7 +19,7 @@
         "filagora/filagora-logs": "^0.3",
         "filagora/filagora-memberships": "^0.1.1",
         "filagora/filagora-messages": "^0.3",
-        "filagora/filagora-newsletters": "^0.1",
+        "filagora/filagora-newsletters": "^0.1.3",
         "filagora/filagora-notifications": "^0.2",
         "filagora/filagora-plugins": "^0.6.3",
         "filagora/filagora-plugins-security": "^0.1.10",
