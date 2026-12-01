@@ -21,8 +21,6 @@ Guest-facing routes (public forums, threads, CMS pages, plugin listings) can be 
 
 Use the Playwright MCP tools against the DDEV URL for anything JS-driven (modals, scroll behaviour, floating widgets). If the browser fails with a missing webkit executable, see the Playwright memory note for the known fix.
 
-The ADA accessibility widget is injected only in production (`@production` in `resources/views/layouts/main.blade.php`), so it will not appear locally. Judge layout against it from the known position (bottom-left circle) and say so in the report.
-
 ## Authenticated flows
 
 Not yet confirmed for this app. Check how login works here before assuming a plain form POST. If it cannot be scripted, verify authenticated flows through Laravel's HTTP test client (`$this->actingAs($user)->post(route(...))`) and state plainly that browser-level verification was not done.
