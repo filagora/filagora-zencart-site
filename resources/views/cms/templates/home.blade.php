@@ -14,17 +14,24 @@
             'home_feature_columns',
             'home_compare_section',
         ];
-        $recognizedBlockTypes = [...$homeBlockTypes, 'stat_strip'];
-        $hasOnlyRecognizedBlocks = $page->blocks->isNotEmpty()
-            && $page->blocks->every(fn ($block): bool => in_array(app(\Filagora\Cms\BlockTypes\BlockTypeRegistry::class)->normalize($block->type), $recognizedBlockTypes, true));
-        $hasHomeBlocks = $page->blocks->contains(fn ($block): bool => in_array(app(\Filagora\Cms\BlockTypes\BlockTypeRegistry::class)->normalize($block->type), $homeBlockTypes, true));
-        $statStripBlock = $page->blocks->first(fn ($block): bool => app(\Filagora\Cms\BlockTypes\BlockTypeRegistry::class)->is($block->type, 'stat_strip'));
+        // These block types set no width or side spacing, expecting a page frame around them.
+        $containedBlockTypes = ['raw_html', 'hero', 'image', 'gallery', 'card_grid', 'feature_list', 'embed', 'divider'];
+        $blockTypes = app(\Filagora\Cms\BlockTypes\BlockTypeRegistry::class);
+        $hasHomeBlocks = $page->blocks->contains(fn ($block): bool => in_array($blockTypes->normalize($block->type), $homeBlockTypes, true));
+        $statStripBlock = $page->blocks->first(fn ($block): bool => $blockTypes->is($block->type, 'stat_strip'));
     @endphp
 
     <div data-home-motion-root>
-        @if($hasOnlyRecognizedBlocks && $hasHomeBlocks)
+        @if($hasHomeBlocks)
             @foreach($page->blocks as $block)
-                @include('cms.partials.block', ['block' => $block])
+                @php($blockType = $blockTypes->normalize($block->type))
+                @if(in_array($blockType, $containedBlockTypes, true))
+                    <div class="mx-auto w-full max-w-[1320px] px-6 pb-6 md:px-10" data-home-contained-block="{{ $blockType }}">
+                        @include('cms.partials.block', ['block' => $block])
+                    </div>
+                @else
+                    @include('cms.partials.block', ['block' => $block])
+                @endif
             @endforeach
         @else
             @include('partials.home.sections.intro')
