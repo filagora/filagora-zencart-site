@@ -2,11 +2,24 @@
 
 namespace App\Support;
 
+use Filagora\Cms\Models\CmsPage;
 use Illuminate\Support\Str;
 
 class MetaDescription
 {
     public const DEFAULT_LIMIT = 160;
+
+    /**
+     * What a CMS page offers search engines: its SEO description, or when that is blank its excerpt
+     * (whitespace collapsed, shortened), or an empty string so the layout supplies the site default.
+     * Always a string: `@section` opens a block when its second argument is null.
+     */
+    public static function forPage(CmsPage $page): string
+    {
+        $own = trim((string) $page->seo_description);
+
+        return $own !== '' ? $own : self::fromPlainText($page->excerpt);
+    }
 
     /**
      * From text that may contain markup or entities (plugin and forum

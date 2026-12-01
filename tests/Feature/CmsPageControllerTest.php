@@ -603,6 +603,103 @@ class CmsPageControllerTest extends TestCase
             ->assertDontSee('FREE Open Source');
     }
 
+    /**
+     * The content of the page's meta description tag, as the browser reads it.
+     */
+    private function metaDescription(string $html): string
+    {
+        $this->assertSame(1, preg_match('/<meta name="description" content="([^"]*)">/', $html, $match));
+
+        return html_entity_decode($match[1], ENT_QUOTES);
+    }
+
+    public function test_a_filled_seo_description_is_the_meta_description(): void
+    {
+        $page = CmsPage::query()->create([
+            'slug' => 'seo-wins',
+            'title' => 'SEO Wins',
+            'excerpt' => 'The excerpt that must not be used.',
+            'seo_description' => 'The written SEO description.',
+            'status' => CmsPageStatus::PUBLISHED,
+            'published_at' => now()->subMinute(),
+        ]);
+
+        $html = (string) $this->get(route('cms.pages.show', $page->slug))->assertOk()->getContent();
+
+        $this->assertSame('The written SEO description.', $this->metaDescription($html));
+    }
+
+    public function test_a_blank_seo_description_uses_the_excerpt_with_whitespace_collapsed(): void
+    {
+        $page = CmsPage::query()->create([
+            'slug' => 'seo-excerpt',
+            'title' => 'SEO Excerpt',
+            'excerpt' => "First line.\n\n   Second   line with a \"quote\" & <b>markup</b>.",
+            'seo_description' => '   ',
+            'status' => CmsPageStatus::PUBLISHED,
+            'published_at' => now()->subMinute(),
+        ]);
+
+        $response = $this->get(route('cms.pages.show', $page->slug))->assertOk();
+
+        $this->assertSame('First line. Second line with a "quote" & <b>markup</b>.', $this->metaDescription((string) $response->getContent()));
+        $response->assertSee('content="First line. Second line with a &quot;quote&quot; &amp; &lt;b&gt;markup&lt;/b&gt;."', false);
+    }
+
+    public function test_a_long_excerpt_is_shortened_for_the_meta_description(): void
+    {
+        $page = CmsPage::query()->create([
+            'slug' => 'seo-long',
+            'title' => 'SEO Long',
+            'excerpt' => str_repeat('word ', 100),
+            'status' => CmsPageStatus::PUBLISHED,
+            'published_at' => now()->subMinute(),
+        ]);
+
+        $html = (string) $this->get(route('cms.pages.show', $page->slug))->assertOk()->getContent();
+        $description = $this->metaDescription($html);
+
+        $this->assertSame(str_repeat('word ', 31).'word...', $description);
+    }
+
+    public function test_a_page_with_neither_seo_description_nor_excerpt_gets_the_site_default(): void
+    {
+        $page = CmsPage::query()->create([
+            'slug' => 'seo-neither',
+            'title' => 'SEO Neither',
+            'status' => CmsPageStatus::PUBLISHED,
+            'published_at' => now()->subMinute(),
+        ]);
+
+        $html = (string) $this->get(route('cms.pages.show', $page->slug))->assertOk()->getContent();
+
+        $this->assertSame('Official site for the popular Zen Cart e-commerce shopping cart software.', $this->metaDescription($html));
+    }
+
+    public function test_templated_pages_use_the_excerpt_for_a_blank_seo_description_too(): void
+    {
+        CmsPage::query()->updateOrCreate(['slug' => 'privacy'], [
+            'custom_route' => '/privacy',
+            'title' => 'Privacy',
+            'excerpt' => 'How we handle your data.',
+            'seo_description' => null,
+            'status' => CmsPageStatus::PUBLISHED,
+            'published_at' => now()->subMinute(),
+        ]);
+
+        $html = (string) $this->get(route('legal.privacy'))->assertOk()->assertViewIs('cms.templates.privacy')->getContent();
+
+        $this->assertSame('How we handle your data.', $this->metaDescription($html));
+    }
+
+    public function test_the_page_form_help_for_the_seo_description_mentions_the_excerpt_fallback(): void
+    {
+        $help = __('filagora-cms::ui.cms_page_form.seo_description_help', ['max' => 500]);
+
+        $this->assertStringContainsString('Leave blank to use the page excerpt.', $help);
+        $this->assertStringContainsString('Maximum 500.', $help);
+    }
+
     public function test_home_route_keeps_its_blocks_when_other_block_types_are_added(): void
     {
         $page = CmsPage::query()->where('slug', 'home')->firstOrFail();
