@@ -3,6 +3,7 @@
 namespace App\Notifications;
 
 use App\Notifications\Concerns\RespectsEmailChoice;
+use Filagora\Core\Support\MailText;
 use Filagora\Plugins\Models\PluginReport;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
@@ -54,17 +55,17 @@ class PluginReportMailNotification extends Notification implements ShouldQueue
 
         $message = (new MailMessage)
             ->subject(__('notifications.plugin_report.subjects.submitted'))
-            ->line(__('notifications.plugin_report.email.submitted.intro'))
-            ->line(__('notifications.plugin_report.email.submitted.report_id', ['id' => $this->report->getKey()]))
-            ->line(__('notifications.plugin_report.email.submitted.plugin_name', ['plugin' => $pluginName]));
+            ->line(MailText::line('notifications.plugin_report.email.submitted.intro'))
+            ->line(MailText::line('notifications.plugin_report.email.submitted.report_id', ['id' => $this->report->getKey()]))
+            ->line(MailText::line('notifications.plugin_report.email.submitted.plugin_name', ['plugin' => $pluginName]));
 
         if ($releaseVersion !== null) {
-            $message->line(__('notifications.plugin_report.email.submitted.release_version', ['version' => $releaseVersion]));
+            $message->line(MailText::line('notifications.plugin_report.email.submitted.release_version', ['version' => $releaseVersion]));
         }
 
         return $message
-            ->line(__('notifications.plugin_report.email.submitted.reporter', ['reporter' => $reporter]))
-            ->line(__('notifications.plugin_report.email.submitted.reason', ['reason' => $reasonPreview]))
+            ->line(MailText::line('notifications.plugin_report.email.submitted.reporter', ['reporter' => $reporter]))
+            ->line(MailText::line('notifications.plugin_report.email.submitted.reason', ['reason' => $reasonPreview]))
             ->action(__('notifications.plugin_report.email.submitted.action'), route('filament.dashboard.resources.plugin-reports.index'));
     }
 
@@ -75,12 +76,12 @@ class PluginReportMailNotification extends Notification implements ShouldQueue
 
         $message = (new MailMessage)
             ->subject(__('notifications.plugin_report.subjects.status_updated'))
-            ->line(__('notifications.plugin_report.email.status_updated.intro'))
-            ->line(__('notifications.plugin_report.email.status_updated.report_id', ['id' => $this->report->getKey()]))
-            ->line(__('notifications.plugin_report.email.status_updated.new_status', ['status' => $status]));
+            ->line(MailText::line('notifications.plugin_report.email.status_updated.intro'))
+            ->line(MailText::line('notifications.plugin_report.email.status_updated.report_id', ['id' => $this->report->getKey()]))
+            ->line(MailText::line('notifications.plugin_report.email.status_updated.new_status', ['status' => $status]));
 
         if ($note !== '') {
-            $message->line(__('notifications.plugin_report.email.status_updated.moderator_note', ['note' => $note]));
+            $message->line(MailText::line('notifications.plugin_report.email.status_updated.moderator_note', ['note' => $note]));
         }
 
         return $message->action(__('notifications.plugin_report.email.status_updated.action'), route('plugins.show', $this->report->plugin));

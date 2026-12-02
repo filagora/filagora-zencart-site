@@ -54,7 +54,7 @@ class SecurityMailTest extends TestCase
             'Your submission of Mail Plugin v1.2.0 has been received and its automated security scan has finished.',
             'Scan result: no issues found.',
             'Status: live in the plugin library.',
-        ], $mail->introLines);
+        ], $this->lines($mail));
         $this->assertSame('View Plugin', $mail->actionText);
         $this->assertSame(route('plugins.show', $release->plugin), $mail->actionUrl);
         $this->assertSame(['support@example.test', 'Zen Cart'], $mail->from);
@@ -65,8 +65,8 @@ class SecurityMailTest extends TestCase
         [$release] = $this->release(PluginStatus::QUARANTINED);
         $mail = $this->render('scan_complete', $release, $this->scan($release, ScanSeverity::HIGH, 2));
 
-        $this->assertStringStartsWith('Scan result: a High finding means the release has been temporarily withheld', $mail->introLines[1]);
-        $this->assertSame('Status: withheld from public view.', $mail->introLines[2]);
+        $this->assertStringStartsWith('Scan result: a High finding means the release has been temporarily withheld', $this->lines($mail)[1]);
+        $this->assertSame('Status: withheld from public view.', $this->lines($mail)[2]);
     }
 
     public function test_quarantine_hold_mail(): void
@@ -77,9 +77,9 @@ class SecurityMailTest extends TestCase
 
         $this->assertSame('Security hold on Mail Plugin v1.2.0', $mail->subject);
         $this->assertSame('Security hold', $mail->greeting);
-        $this->assertSame('Release v1.2.0 of Mail Plugin has been temporarily removed from public view because an automated security scan reported High finding.', $mail->introLines[0]);
-        $this->assertSame('A moderator will review the scan. No action is needed from you yet — if the finding is a false positive it will be cleared, otherwise a moderator will contact you.', $mail->introLines[1]);
-        $this->assertSame("Scan reference: #{$scan->id} (scanner v{$scan->scanner_version}).", $mail->outroLines[0] ?? $mail->introLines[2]);
+        $this->assertSame('Release v1.2.0 of Mail Plugin has been temporarily removed from public view because an automated security scan reported High finding.', $this->lines($mail)[0]);
+        $this->assertSame('A moderator will review the scan. No action is needed from you yet — if the finding is a false positive it will be cleared, otherwise a moderator will contact you.', $this->lines($mail)[1]);
+        $this->assertSame("Scan reference: #{$scan->id} (scanner v{$scan->scanner_version}).", $mail->outroLines[0] ?? $this->lines($mail)[2]);
         $this->assertSame('View the plugin', $mail->actionText);
     }
 
@@ -90,7 +90,7 @@ class SecurityMailTest extends TestCase
 
         $this->assertSame('Security hold lifted on Mail Plugin v1.2.0', $mail->subject);
         $this->assertSame('Security hold lifted', $mail->greeting);
-        $this->assertSame(['Release v1.2.0 of Mail Plugin has passed review and is public again.'], $mail->introLines);
+        $this->assertSame(['Release v1.2.0 of Mail Plugin has passed review and is public again.'], $this->lines($mail));
     }
 
     public function test_staff_finding_mail(): void
@@ -105,7 +105,7 @@ class SecurityMailTest extends TestCase
             'Highest severity: Critical',
             'Findings: critical: 3',
             'The release has been auto-quarantined and is hidden from the public until cleared.',
-        ], $mail->introLines);
+        ], $this->lines($mail));
         $this->assertSame('Review the release', $mail->actionText);
     }
 
@@ -121,7 +121,7 @@ class SecurityMailTest extends TestCase
             'The scan of this new upload did not finish, so it has not been fully checked.',
             'The release has been quarantined and is hidden from the public until cleared.',
             'Reason: An analyzer failed: static php.',
-        ], $mail->introLines);
+        ], $this->lines($mail));
         $this->assertSame('Review the release', $mail->actionText);
         $this->assertSame(['support@example.test', 'Zen Cart'], $mail->from);
     }
@@ -132,7 +132,7 @@ class SecurityMailTest extends TestCase
         $mail = $this->render('scan_incomplete', $release, $this->scan($release, status: ScanStatus::FAILED), forStaff: true);
 
         $this->assertSame("[Security] Mail Plugin v1.2.0 \u{2014} scan did not finish", $mail->subject);
-        $this->assertSame('The release is not public yet. Check it before approving it.', $mail->introLines[2]);
+        $this->assertSame('The release is not public yet. Check it before approving it.', $this->lines($mail)[2]);
     }
 
     public function test_ai_review_mail_is_not_from_the_support_address(): void
@@ -143,10 +143,10 @@ class SecurityMailTest extends TestCase
 
         $this->assertSame('[AI review] Mail Plugin 1.2.0 - finished', $done->subject);
         $this->assertSame('Your AI review has finished', $done->greeting);
-        $this->assertSame(['Plugin: Mail Plugin (release 1.2.0)', 'Highest severity: Low', 'Findings: low: 1', 'This review is advisory and does not affect the standard scan or quarantine.'], $done->introLines);
+        $this->assertSame(['Plugin: Mail Plugin (release 1.2.0)', 'Highest severity: Low', 'Findings: low: 1', 'This review is advisory and does not affect the standard scan or quarantine.'], $this->lines($done));
         $this->assertSame([], $done->from);
         $this->assertSame('[AI review] Mail Plugin 1.2.0 - failed', $failed->subject);
-        $this->assertSame('The review could not be completed. Reason: Bad gateway  502      x', $failed->introLines[1]);
+        $this->assertSame('The review could not be completed. Reason: Bad gateway  502      x', $this->lines($failed)[1]);
     }
 
     public function test_the_package_sends_the_site_class_to_the_right_people(): void
@@ -207,5 +207,30 @@ class SecurityMailTest extends TestCase
             'error' => $error,
             'finished_at' => now(),
         ]);
+    }
+
+    public function test_a_plugin_name_cannot_add_a_link_or_image_to_security_mail(): void
+    {
+        [$release] = $this->release(PluginStatus::QUARANTINED);
+        $release->plugin->forceFill(['name' => 'Cool [update now](https://evil.example/login) ![](https://evil.example/pixel.gif)'])->save();
+        $scan = $this->scan($release, ScanSeverity::HIGH, 1);
+
+        foreach (['quarantined', 'quarantine_cleared', 'finding_flagged', 'scan_incomplete', 'review_finished', 'scan_complete'] as $kind) {
+            $html = (string) $this->render($kind, $release, $scan, forStaff: $kind !== 'quarantined' && $kind !== 'quarantine_cleared' && $kind !== 'scan_complete')->render();
+
+            $this->assertStringNotContainsString('<a href="https://evil.example', $html, $kind);
+            $this->assertStringNotContainsString('src="https://evil.example', $html, $kind);
+            $this->assertStringContainsString('update now', $html, $kind);
+        }
+    }
+
+    /**
+     * The mail's lines as a reader sees them: member text is put in as entities.
+     *
+     * @return list<string>
+     */
+    private function lines(MailMessage $mail): array
+    {
+        return array_map(fn ($line): string => html_entity_decode((string) $line), $mail->introLines);
     }
 }

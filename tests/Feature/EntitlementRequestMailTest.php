@@ -8,6 +8,7 @@ use Filagora\Core\Settings\SettingsRegistry;
 use Filagora\Entitlements\Enums\EntitlementRequestStatus;
 use Filagora\Entitlements\Models\EntitlementRequest;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Support\Facades\Notification;
 use Tests\TestCase;
 
@@ -31,9 +32,9 @@ class EntitlementRequestMailTest extends TestCase
             $message = $mail->toMail($user);
 
             return $message->subject === 'Entitlement request submitted'
-                && in_array('Entitlement: forums.paid', $message->introLines, true)
+                && in_array('Entitlement: forums.paid', $this->lines($message), true)
                 && $message->actionUrl === route('profile.show', ['tab' => 'entitlements'])
-                && in_array('Request ID: #'.$request->getKey(), $message->introLines, true);
+                && in_array('Request ID: #'.$request->getKey(), $this->lines($message), true);
         });
         Notification::assertSentOnDemand(EntitlementRequestMailNotification::class, fn (EntitlementRequestMailNotification $mail, array $channels, object $notifiable): bool => $notifiable->routes['mail'] === 'entitlements@example.test'
             && $mail->toMail($notifiable)->subject === 'New entitlement request submitted');
@@ -61,7 +62,7 @@ class EntitlementRequestMailTest extends TestCase
                 return false;
             }
 
-            $lines = $mail->toMail($user)->introLines;
+            $lines = $this->lines($mail->toMail($user));
 
             return in_array('From: PENDING', $lines, true)
                 && in_array('To: APPROVED', $lines, true)
@@ -73,5 +74,15 @@ class EntitlementRequestMailTest extends TestCase
     private function makeRequest(User $user): EntitlementRequest
     {
         return EntitlementRequest::query()->forceCreate(['user_id' => $user->id, 'entitlement_key' => 'forums.paid', 'status' => EntitlementRequestStatus::PENDING->value, 'request_reason' => 'Please.', 'requested_at' => now()]);
+    }
+
+    /**
+     * The mail's lines as a reader sees them: member text is put in as entities.
+     *
+     * @return list<string>
+     */
+    private function lines(MailMessage $mail): array
+    {
+        return array_map(fn ($line): string => html_entity_decode((string) $line), $mail->introLines);
     }
 }

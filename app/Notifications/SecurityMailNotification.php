@@ -3,6 +3,7 @@
 namespace App\Notifications;
 
 use App\Notifications\Concerns\RespectsEmailChoice;
+use Filagora\Core\Support\MailText;
 use Filagora\Plugins\Enums\PluginStatus;
 use Filagora\Plugins\Filament\Resources\PluginReleases\PluginReleaseResource;
 use Filagora\PluginsSecurity\Enums\ScanSeverity;
@@ -10,6 +11,7 @@ use Filagora\PluginsSecurity\Enums\ScanStatus;
 use Filagora\PluginsSecurity\Notifications\SecurityNotification;
 use Illuminate\Notifications\AnonymousNotifiable;
 use Illuminate\Notifications\Messages\MailMessage;
+use Illuminate\Support\HtmlString;
 
 /**
  * The plugin security mail with lara-forum's wording and layout, in place of the package's. The
@@ -80,7 +82,7 @@ class SecurityMailNotification extends SecurityNotification
         return $this->fromSupportAddress(new MailMessage)
             ->subject(__('notifications.plugin.email.scan_completed.subject', $replace))
             ->greeting(__('notifications.plugin.email.scan_completed.title'))
-            ->line(__('notifications.plugin.email.scan_completed.intro', $replace))
+            ->line(MailText::line('notifications.plugin.email.scan_completed.intro', $replace))
             ->line($outcome)
             ->line($statusLine)
             ->action(__('notifications.plugin.email.scan_completed.action'), route('plugins.show', $plugin));
@@ -95,7 +97,7 @@ class SecurityMailNotification extends SecurityNotification
         $message = $this->fromSupportAddress(new MailMessage)
             ->subject("Security hold on {$pluginName} {$version}")
             ->greeting('Security hold')
-            ->line("Release {$version} of {$pluginName} has been temporarily removed from public view because an automated security scan reported {$severity} finding.")
+            ->line($this->safe('Release %s of %s has been temporarily removed from public view because an automated security scan reported %s finding.', $version, $pluginName, $severity))
             ->line('A moderator will review the scan. No action is needed from you yet — if the finding is a false positive it will be cleared, otherwise a moderator will contact you.')
             ->action('View the plugin', route('plugins.show', $this->release->plugin));
 
@@ -114,7 +116,7 @@ class SecurityMailNotification extends SecurityNotification
         return $this->fromSupportAddress(new MailMessage)
             ->subject("Security hold lifted on {$pluginName} {$version}")
             ->greeting('Security hold lifted')
-            ->line("Release {$version} of {$pluginName} has passed review and is public again.")
+            ->line($this->safe('Release %s of %s has passed review and is public again.', $version, $pluginName))
             ->action('View the plugin', route('plugins.show', $this->release->plugin));
     }
 
@@ -128,7 +130,7 @@ class SecurityMailNotification extends SecurityNotification
         return $this->fromSupportAddress(new MailMessage)
             ->subject(sprintf('[Security] %s %s — %s finding%s', $pluginName, $version, $severity, $quarantined ? ' (quarantined)' : ''))
             ->greeting('Security scan finding')
-            ->line("Plugin: {$pluginName} (release {$version})")
+            ->line($this->safe('Plugin: %s (release %s)', $pluginName, $version))
             ->line("Highest severity: {$severity}")
             ->line('Findings: '.($this->counts() !== '' ? $this->counts() : 'none recorded'))
             ->line($quarantined
@@ -147,14 +149,14 @@ class SecurityMailNotification extends SecurityNotification
         return $this->fromSupportAddress(new MailMessage)
             ->subject(sprintf('[Security] %s %s — scan did not finish%s', $pluginName, $version, $quarantined ? ' (quarantined)' : ''))
             ->greeting('Security scan did not finish')
-            ->line("Plugin: {$pluginName} (release {$version})")
+            ->line($this->safe('Plugin: %s (release %s)', $pluginName, $version))
             ->line('The scan of this new upload did not finish, so it has not been fully checked.')
             ->line(match (true) {
                 $quarantined => 'The release has been quarantined and is hidden from the public until cleared.',
                 $status === PluginStatus::ACTIVE => 'The release is public. Review it, and quarantine it by hand if needed.',
                 default => 'The release is not public yet. Check it before approving it.',
             })
-            ->line('Reason: '.$this->plainError())
+            ->line($this->safe('Reason: %s', $this->plainError()))
             ->action('Review the release', PluginReleaseResource::getUrl('edit', ['record' => $this->release]));
     }
 
@@ -170,10 +172,10 @@ class SecurityMailNotification extends SecurityNotification
         $message = (new MailMessage)
             ->subject(sprintf('[AI review] %s %s - %s', $pluginName, $version, $failed ? 'failed' : 'finished'))
             ->greeting('Your AI review has finished')
-            ->line("Plugin: {$pluginName} (release {$version})");
+            ->line($this->safe('Plugin: %s (release %s)', $pluginName, $version));
 
         if ($failed) {
-            $message->line('The review could not be completed. Reason: '.$this->plainError());
+            $message->line($this->safe('The review could not be completed. Reason: %s', $this->plainError()));
         } else {
             $message
                 ->line('Highest severity: '.($this->scan?->severity()->label() ?? ScanSeverity::NONE->label()))
@@ -182,6 +184,14 @@ class SecurityMailNotification extends SecurityNotification
         }
 
         return $message->action('Open the release', PluginReleaseResource::getUrl('edit', ['record' => $this->release]));
+    }
+
+    /**
+     * A line with each value put in as text: a plugin name or version cannot add a link or image.
+     */
+    private function safe(string $format, string ...$values): HtmlString
+    {
+        return new HtmlString(sprintf($format, ...array_map(static fn (string $value): string => (string) MailText::plain($value), $values)));
     }
 
     private function counts(): string

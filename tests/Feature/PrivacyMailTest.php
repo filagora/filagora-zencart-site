@@ -13,6 +13,7 @@ use Filagora\Compliance\Models\PrivacyRequest;
 use Filagora\Compliance\Notifications\PrivacyRequestSubmittedNotification;
 use Filagora\Core\Settings\SettingsRegistry;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Support\Facades\Notification;
 use Tests\TestCase;
 
@@ -38,7 +39,7 @@ class PrivacyMailTest extends TestCase
             return $mail->kind === PrivacyMailNotification::SUBMITTED_USER
                 && $message->subject === 'We received your privacy request'
                 && $message->actionUrl === route('profile.show', ['tab' => 'privacy'])
-                && in_array('Your privacy request has been received and queued for review.', $message->introLines, true);
+                && in_array('Your privacy request has been received and queued for review.', $this->lines($message), true);
         });
         Notification::assertSentOnDemand(PrivacyMailNotification::class, fn (PrivacyMailNotification $mail, array $channels, object $notifiable): bool => $mail->kind === PrivacyMailNotification::SUBMITTED_STAFF
             && $notifiable->routes['mail'] === 'dsar@example.test'
@@ -53,8 +54,8 @@ class PrivacyMailTest extends TestCase
         $mail = (new PrivacyMailNotification(PrivacyMailNotification::STATUS_UPDATED, $request, PrivacyRequestStatus::IN_REVIEW, PrivacyRequestStatus::FULFILLED))->toMail($user);
 
         $this->assertSame('Privacy request status updated', $mail->subject);
-        $this->assertContains('From: IN REVIEW', $mail->introLines);
-        $this->assertContains('To: FULFILLED', $mail->introLines);
+        $this->assertContains('From: IN REVIEW', $this->lines($mail));
+        $this->assertContains('To: FULFILLED', $this->lines($mail));
         $this->assertSame('Download Your Data Export', $mail->actionText);
         $this->assertStringContainsString('signature=', $mail->actionUrl);
     }
@@ -69,7 +70,7 @@ class PrivacyMailTest extends TestCase
 
         Notification::assertSentTo($user, PrivacyMailNotification::class, fn (PrivacyMailNotification $mail): bool => $mail->kind === PrivacyMailNotification::STATUS_UPDATED);
         Notification::assertSentTo($user, PrivacyMailNotification::class, fn (PrivacyMailNotification $mail): bool => $mail->kind === PrivacyMailNotification::STAFF_REPLY
-            && in_array('We need one more detail.', $mail->toMail($user)->introLines, true));
+            && in_array('We need one more detail.', $this->lines($mail->toMail($user)), true));
     }
 
     /**
@@ -82,5 +83,15 @@ class PrivacyMailTest extends TestCase
         $request = PrivacyRequest::query()->forceCreate($attributes + ['user_id' => $user->id, 'type' => PrivacyRequestType::ACCESS->value, 'status' => PrivacyRequestStatus::RECEIVED->value, 'requested_at' => now()]);
 
         return [$request, $user];
+    }
+
+    /**
+     * The mail's lines as a reader sees them: member text is put in as entities.
+     *
+     * @return list<string>
+     */
+    private function lines(MailMessage $mail): array
+    {
+        return array_map(fn ($line): string => html_entity_decode((string) $line), $mail->introLines);
     }
 }

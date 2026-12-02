@@ -3,9 +3,9 @@
 
 {{ __('notifications.plugin.email.approved.intro') }}
 
-**{{ __('notifications.plugin.email.approved.plugin_label') }}** {{ \App\Support\MailText::plain($pluginName) }}
+**{{ __('notifications.plugin.email.approved.plugin_label') }}** {{ \Filagora\Core\Support\MailText::plain($pluginName) }}
 
-**{{ __('notifications.plugin.email.approved.id_label') }}** {{ \App\Support\MailText::plain($pluginId) }}
+**{{ __('notifications.plugin.email.approved.id_label') }}** {{ \Filagora\Core\Support\MailText::plain($pluginId) }}
 
 <x-mail::button :url="$actionUrl">
 {{ __('notifications.plugin.email.approved.action') }}

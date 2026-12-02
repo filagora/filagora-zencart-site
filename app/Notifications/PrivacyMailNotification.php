@@ -6,6 +6,7 @@ use App\Notifications\Concerns\RespectsEmailChoice;
 use Filagora\Compliance\Enums\PrivacyRequestStatus;
 use Filagora\Compliance\Enums\PrivacyRequestType;
 use Filagora\Compliance\Models\PrivacyRequest;
+use Filagora\Core\Support\MailText;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Notifications\Messages\MailMessage;
@@ -56,17 +57,17 @@ class PrivacyMailNotification extends Notification implements ShouldQueue
 
         $mail = (new MailMessage)
             ->subject(__("notifications.privacy.subjects.{$this->kind}"))
-            ->line(__("{$key}.intro"))
-            ->line(__("{$key}.request_id", ['id' => $this->request->getKey()]))
-            ->line(__("{$key}.type", ['type' => $type]));
+            ->line(MailText::line("{$key}.intro"))
+            ->line(MailText::line("{$key}.request_id", ['id' => $this->request->getKey()]))
+            ->line(MailText::line("{$key}.type", ['type' => $type]));
 
         return match ($this->kind) {
             self::SUBMITTED_USER => $mail->action(__("{$key}.action"), route('profile.show', ['tab' => 'privacy'])),
             self::SUBMITTED_STAFF => $mail
-                ->line(__("{$key}.user", ['user' => $this->request->user?->email ?? 'unknown']))
+                ->line(MailText::line("{$key}.user", ['user' => $this->request->user?->email ?? 'unknown']))
                 ->action(__("{$key}.action"), route('filament.dashboard.resources.privacy-requests.view', ['record' => $this->request->getKey()])),
             self::STAFF_REPLY => $mail
-                ->line(__("{$key}.message", ['message' => $this->message]))
+                ->line(MailText::line("{$key}.message", ['message' => $this->message]))
                 ->action(__("{$key}.action"), route('profile.show', ['tab' => 'privacy'])),
             default => $this->statusUpdated($mail, $key),
         };
@@ -75,8 +76,8 @@ class PrivacyMailNotification extends Notification implements ShouldQueue
     private function statusUpdated(MailMessage $mail, string $key): MailMessage
     {
         $mail
-            ->line(__("{$key}.from", ['status' => $this->statusLabel($this->from)]))
-            ->line(__("{$key}.to", ['status' => $this->statusLabel($this->to)]));
+            ->line(MailText::line("{$key}.from", ['status' => $this->statusLabel($this->from)]))
+            ->line(MailText::line("{$key}.to", ['status' => $this->statusLabel($this->to)]));
 
         if ($this->isFinishedExport()) {
             $minutes = max(1, (int) config('filagora-compliance.exports.download_link_minutes', 10080));
@@ -84,8 +85,8 @@ class PrivacyMailNotification extends Notification implements ShouldQueue
 
             return $mail
                 ->action(__("{$key}.download_action"), $url)
-                ->line(__("{$key}.download_expires", ['minutes' => $minutes]))
-                ->line(__("{$key}.history_hint"));
+                ->line(MailText::line("{$key}.download_expires", ['minutes' => $minutes]))
+                ->line(MailText::line("{$key}.history_hint"));
         }
 
         return $mail->action(__("{$key}.action"), route('profile.show', ['tab' => 'privacy']));
