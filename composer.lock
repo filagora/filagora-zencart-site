@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "d5bbbb6ecd0c3451baf4377c504f5ef4",
+    "content-hash": "821ef4da608133a5bd33badfb48c1d3d",
     "packages": [
         {
             "name": "anourvalar/eloquent-serialize",
@@ -1747,16 +1747,16 @@
         },
         {
             "name": "filagora/filagora-core",
-            "version": "v0.2.7",
+            "version": "v0.2.8",
             "source": {
                 "type": "git",
                 "url": "https://github.com/filagora/filagora-core.git",
-                "reference": "86936d7b550c18bbb1b8caa4847539da4d9c7e43"
+                "reference": "7bd046720b4cb1f724fc1a7b3a1a9b8020bdcb12"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/filagora/filagora-core/zipball/86936d7b550c18bbb1b8caa4847539da4d9c7e43",
-                "reference": "86936d7b550c18bbb1b8caa4847539da4d9c7e43",
+                "url": "https://api.github.com/repos/filagora/filagora-core/zipball/7bd046720b4cb1f724fc1a7b3a1a9b8020bdcb12",
+                "reference": "7bd046720b4cb1f724fc1a7b3a1a9b8020bdcb12",
                 "shasum": ""
             },
             "require": {
@@ -1797,10 +1797,10 @@
             ],
             "support": {
                 "issues": "https://github.com/filagora/filagora-core/issues",
-                "source": "https://github.com/filagora/filagora-core/tree/v0.2.7"
+                "source": "https://github.com/filagora/filagora-core/tree/v0.2.8"
             },
-            "time": "2026-11-15T12:43:13+00:00",
-            "published-time": "2026-11-15T12:43:39+00:00"
+            "time": "2026-12-02T18:38:19+00:00",
+            "published-time": "2026-12-02T18:41:09+00:00"
         },
         {
             "name": "filagora/filagora-entitlements",
@@ -1919,20 +1919,20 @@
         },
         {
             "name": "filagora/filagora-forums",
-            "version": "v0.6.12",
+            "version": "v0.6.13",
             "source": {
                 "type": "git",
                 "url": "https://github.com/filagora/filagora-forums.git",
-                "reference": "5154428ff2bc7cba7c0b10d9ab50c766f3320820"
+                "reference": "3e638fa53679c9ab7d868e816786e63040ed7652"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/filagora/filagora-forums/zipball/5154428ff2bc7cba7c0b10d9ab50c766f3320820",
-                "reference": "5154428ff2bc7cba7c0b10d9ab50c766f3320820",
+                "url": "https://api.github.com/repos/filagora/filagora-forums/zipball/3e638fa53679c9ab7d868e816786e63040ed7652",
+                "reference": "3e638fa53679c9ab7d868e816786e63040ed7652",
                 "shasum": ""
             },
             "require": {
-                "filagora/filagora-core": "^0.2.3",
+                "filagora/filagora-core": "^0.2.8",
                 "filament/filament": "^5.0",
                 "php": "^8.4"
             },
@@ -1977,23 +1977,23 @@
             ],
             "support": {
                 "issues": "https://github.com/filagora/filagora-forums/issues",
-                "source": "https://github.com/filagora/filagora-forums/tree/v0.6.12"
+                "source": "https://github.com/filagora/filagora-forums/tree/v0.6.13"
             },
-            "time": "2026-11-18T20:05:29+00:00",
-            "published-time": "2026-11-18T20:05:47+00:00"
+            "time": "2026-12-02T19:32:47+00:00",
+            "published-time": "2026-12-02T19:33:06+00:00"
         },
         {
             "name": "filagora/filagora-logs",
-            "version": "v0.3.3",
+            "version": "v0.3.4",
             "source": {
                 "type": "git",
                 "url": "https://github.com/filagora/filagora-logs.git",
-                "reference": "84247dda0226a79d82925adf47f294be9ba4332e"
+                "reference": "683a5afb9455fa1406796f8d3177278e52d66b3d"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/filagora/filagora-logs/zipball/84247dda0226a79d82925adf47f294be9ba4332e",
-                "reference": "84247dda0226a79d82925adf47f294be9ba4332e",
+                "url": "https://api.github.com/repos/filagora/filagora-logs/zipball/683a5afb9455fa1406796f8d3177278e52d66b3d",
+                "reference": "683a5afb9455fa1406796f8d3177278e52d66b3d",
                 "shasum": ""
             },
             "require": {
@@ -2039,10 +2039,10 @@
             ],
             "support": {
                 "issues": "https://github.com/filagora/filagora-logs/issues",
-                "source": "https://github.com/filagora/filagora-logs/tree/v0.3.3"
+                "source": "https://github.com/filagora/filagora-logs/tree/v0.3.4"
             },
-            "time": "2026-11-14T10:32:51+00:00",
-            "published-time": "2026-11-14T10:37:42+00:00"
+            "time": "2026-12-02T19:07:51+00:00",
+            "published-time": "2026-12-02T19:13:48+00:00"
         },
         {
             "name": "filagora/filagora-memberships",
@@ -2111,20 +2111,20 @@
         },
         {
             "name": "filagora/filagora-messages",
-            "version": "v0.3.3",
+            "version": "v0.3.4",
             "source": {
                 "type": "git",
                 "url": "https://github.com/filagora/filagora-messages.git",
-                "reference": "15a50db55b390e9d305f023ff70919c4501c5ea5"
+                "reference": "a42568265a3b288b2ec0a522847f6870a2dfc9dd"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/filagora/filagora-messages/zipball/15a50db55b390e9d305f023ff70919c4501c5ea5",
-                "reference": "15a50db55b390e9d305f023ff70919c4501c5ea5",
+                "url": "https://api.github.com/repos/filagora/filagora-messages/zipball/a42568265a3b288b2ec0a522847f6870a2dfc9dd",
+                "reference": "a42568265a3b288b2ec0a522847f6870a2dfc9dd",
                 "shasum": ""
             },
             "require": {
-                "filagora/filagora-core": "^0.2.1",
+                "filagora/filagora-core": "^0.2.8",
                 "filament/filament": "^5.0",
                 "php": "^8.4"
             },
@@ -2166,10 +2166,10 @@
             ],
             "support": {
                 "issues": "https://github.com/filagora/filagora-messages/issues",
-                "source": "https://github.com/filagora/filagora-messages/tree/v0.3.3"
+                "source": "https://github.com/filagora/filagora-messages/tree/v0.3.4"
             },
-            "time": "2026-11-14T10:32:35+00:00",
-            "published-time": "2026-11-14T10:37:25+00:00"
+            "time": "2026-12-02T19:32:36+00:00",
+            "published-time": "2026-12-02T19:32:53+00:00"
         },
         {
             "name": "filagora/filagora-newsletters",
@@ -2362,21 +2362,21 @@
         },
         {
             "name": "filagora/filagora-plugins-security",
-            "version": "v0.1.10",
+            "version": "v0.1.11",
             "source": {
                 "type": "git",
                 "url": "https://github.com/filagora/filagora-plugins-security.git",
-                "reference": "2c644e3e08ce92ad3d17dc9b7ececbea4cbfd0a5"
+                "reference": "54f0ccba19d38bcde06870cb7407b564fb740da5"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/filagora/filagora-plugins-security/zipball/2c644e3e08ce92ad3d17dc9b7ececbea4cbfd0a5",
-                "reference": "2c644e3e08ce92ad3d17dc9b7ececbea4cbfd0a5",
+                "url": "https://api.github.com/repos/filagora/filagora-plugins-security/zipball/54f0ccba19d38bcde06870cb7407b564fb740da5",
+                "reference": "54f0ccba19d38bcde06870cb7407b564fb740da5",
                 "shasum": ""
             },
             "require": {
                 "ext-zip": "*",
-                "filagora/filagora-core": "^0.2.2",
+                "filagora/filagora-core": "^0.2.8",
                 "filagora/filagora-plugins": ">=0.6.2 <1.0",
                 "filament/filament": "^5.0",
                 "php": "^8.4"
@@ -2417,10 +2417,10 @@
             ],
             "support": {
                 "issues": "https://github.com/filagora/filagora-plugins-security/issues",
-                "source": "https://github.com/filagora/filagora-plugins-security/tree/v0.1.10"
+                "source": "https://github.com/filagora/filagora-plugins-security/tree/v0.1.11"
             },
-            "time": "2026-11-30T17:12:09+00:00",
-            "published-time": "2026-11-30T17:12:24+00:00"
+            "time": "2026-12-02T19:32:59+00:00",
+            "published-time": "2026-12-02T19:33:18+00:00"
         },
         {
             "name": "filagora/filagora-push",
