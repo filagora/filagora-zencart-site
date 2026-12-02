@@ -3,10 +3,10 @@
 
 {{ __('notifications.plugin.email.rejected.intro') }}
 
-**{{ __('notifications.plugin.email.rejected.plugin_label') }}** {{ \App\Support\MailText::plain($pluginName) }}
+**{{ __('notifications.plugin.email.rejected.plugin_label') }}** {{ \Filagora\Core\Support\MailText::plain($pluginName) }}
 
 **{{ __('notifications.plugin.email.rejected.moderator_note_label') }}**  
-{{ \App\Support\MailText::plain($moderatorNote) }}
+{{ \Filagora\Core\Support\MailText::plain($moderatorNote) }}
 
 <x-mail::button :url="$actionUrl">
 {{ __('notifications.plugin.email.rejected.action') }}

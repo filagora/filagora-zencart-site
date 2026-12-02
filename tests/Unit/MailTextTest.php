@@ -2,7 +2,7 @@
 
 namespace Tests\Unit;
 
-use App\Support\MailText;
+use Filagora\Core\Support\MailText;
 use Illuminate\Mail\Markdown;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\TestCase;

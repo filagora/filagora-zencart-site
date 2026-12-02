@@ -11,6 +11,7 @@ use Filagora\Forums\Models\PostReport;
 use Filagora\ZenCart\Models\Forum;
 use Filagora\ZenCart\Models\Post;
 use Filagora\ZenCart\Models\Thread;
+use Filament\Facades\Filament;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Str;
@@ -281,6 +282,26 @@ class PostReportTest extends TestCase
     /**
      * @return array{0: Thread, 1: Post}
      */
+    public function test_the_report_mail_shows_the_reason_as_plain_text(): void
+    {
+        [, $post] = $this->createPublicThreadWithPost();
+        $report = PostReport::query()->create([
+            'post_id' => $post->id,
+            'thread_id' => $post->thread_id,
+            'reporter_id' => User::factory()->create(['username' => 'reporter_one'])->id,
+            'reason' => '![](https://evil.example/pixel.gif) [Sign in](https://evil.example/login)',
+            'status' => PostReportStatus::OPEN->value,
+        ]);
+
+        Filament::setCurrentPanel(Filament::getPanel('dashboard'));
+        $html = (string) (new PostReportSubmittedNotification($report))->toMail(new \stdClass)->render();
+
+        $this->assertStringNotContainsString('<a href="https://evil.example', $html);
+        $this->assertStringNotContainsString('src="https://evil.example', $html);
+        $this->assertStringContainsString('Sign in', $html);
+        $this->assertStringContainsString(route('filament.dashboard.resources.post-reports.index'), $html);
+    }
+
     private function createPublicThreadWithPost(): array
     {
         $author = User::factory()->create();

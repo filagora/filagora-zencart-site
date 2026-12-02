@@ -17,6 +17,7 @@ use Filagora\Plugins\Notifications\PluginNotification;
 use Filagora\ZenCart\Models\Plugin;
 use Filagora\ZenCart\Models\PluginRelease;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Support\Facades\Notification;
 use Symfony\Component\Mime\Email;
 use Tests\TestCase;
@@ -123,11 +124,11 @@ class PluginMailTest extends TestCase
         $reviewed = (new PluginReportMailNotification($report, PluginReportMailNotification::STATUS_UPDATED))->toMail($reporter);
 
         $this->assertSame('New plugin report submitted', $submitted->subject);
-        $this->assertContains('Reporter: the_reporter', $submitted->introLines);
-        $this->assertContains('Reason: It phones home.', $submitted->introLines);
+        $this->assertContains('Reporter: the_reporter', $this->lines($submitted));
+        $this->assertContains('Reason: It phones home.', $this->lines($submitted));
         $this->assertSame('Your plugin report has been updated', $reviewed->subject);
         $this->assertSame(route('plugins.show', $plugin), $reviewed->actionUrl);
-        $this->assertTrue(collect($reviewed->introLines)->contains(fn (string $line): bool => str_contains($line, 'Removed the call.')));
+        $this->assertTrue(collect($this->lines($reviewed))->contains(fn (string $line): bool => str_contains($line, 'Removed the call.')));
     }
 
     /**
@@ -150,5 +151,37 @@ class PluginMailTest extends TestCase
         ]);
 
         return [$plugin, $release, $owner];
+    }
+
+    public function test_a_report_mail_shows_the_reason_and_plugin_name_as_plain_text(): void
+    {
+        [$plugin, $release, $owner] = $this->pluginWithRelease();
+        $plugin->forceFill(['name' => 'Cool [update now](https://evil.example/login)'])->save();
+        $report = PluginReport::query()->forceCreate([
+            'plugin_id' => $plugin->id,
+            'plugin_release_id' => $release->id,
+            'reporter_id' => User::factory()->create()->id,
+            'reason' => '![](https://evil.example/pixel.gif) [Sign in](https://evil.example/login)',
+            'status' => 'reviewed',
+            'resolution_note' => '[Sign in](https://evil.example/login)',
+        ]);
+
+        foreach ([PluginReportMailNotification::SUBMITTED, PluginReportMailNotification::STATUS_UPDATED] as $type) {
+            $html = (string) (new PluginReportMailNotification($report->fresh(), $type))->toMail($owner)->render();
+
+            $this->assertStringNotContainsString('<a href="https://evil.example', $html);
+            $this->assertStringNotContainsString('src="https://evil.example', $html);
+            $this->assertStringContainsString('Sign in', $html);
+        }
+    }
+
+    /**
+     * The mail's lines as a reader sees them: member text is put in as entities.
+     *
+     * @return list<string>
+     */
+    private function lines(MailMessage $mail): array
+    {
+        return array_map(fn ($line): string => html_entity_decode((string) $line), $mail->introLines);
     }
 }

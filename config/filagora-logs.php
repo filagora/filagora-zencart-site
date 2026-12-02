@@ -6,6 +6,7 @@ use App\Notifications\PostReportSubmittedNotification;
 use App\Notifications\PrivacyMailNotification;
 use Filagora\Messages\Notifications\MessageReceivedNotification;
 use Filagora\Newsletters\Notifications\ConfirmSubscription;
+use Filament\Auth\Notifications\ResetPassword as FilamentResetPassword;
 use Filament\Auth\Notifications\VerifyEmail as FilamentVerifyEmail;
 use Illuminate\Auth\Notifications\ResetPassword;
 use Illuminate\Auth\Notifications\VerifyEmail;
@@ -21,6 +22,7 @@ return [
         'never_store' => [
             ResetPassword::class,
             VerifyEmail::class,
+            FilamentResetPassword::class,
             FilamentVerifyEmail::class,
             ConfirmSubscription::class,
             PrivacyMailNotification::class,

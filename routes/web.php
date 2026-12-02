@@ -99,10 +99,10 @@ Route::middleware('frontend.verified')->group(function (): void {
     Route::get('/forums/{forum}/threads/new', [ThreadPostingController::class, 'newThreadForm'])->name('threads.create.form');
     Route::post('/forums/{forum}/subscribe', [ForumController::class, 'subscribeToForum'])->name('forums.subscribe');
     Route::post('/forums/{forum}/unsubscribe', [ForumController::class, 'unsubscribeFromForum'])->name('forums.unsubscribe');
-    Route::post('/forums/{forum}/threads', [ThreadPostingController::class, 'storeThread'])->name('threads.create');
-    Route::post('/threads/{thread}/reply', [ThreadPostingController::class, 'reply'])->name('threads.reply');
+    Route::post('/forums/{forum}/threads', [ThreadPostingController::class, 'storeThread'])->middleware('throttle:forum-posting')->name('threads.create');
+    Route::post('/threads/{thread}/reply', [ThreadPostingController::class, 'reply'])->middleware('throttle:forum-posting')->name('threads.reply');
     Route::get('/posts/{post}/edit', [ThreadPostingController::class, 'editPostForm'])->name('posts.edit');
-    Route::put('/posts/{post}', [ThreadPostingController::class, 'updatePost'])->name('posts.update');
+    Route::put('/posts/{post}', [ThreadPostingController::class, 'updatePost'])->middleware('throttle:post-edit')->name('posts.update');
     Route::post('/threads/{thread}/subscribe', [ThreadPostingController::class, 'subscribe'])->name('threads.subscribe');
     Route::post('/threads/{thread}/unsubscribe', [ThreadPostingController::class, 'unsubscribe'])->name('threads.unsubscribe');
 
@@ -127,13 +127,13 @@ Route::middleware('frontend.verified')->group(function (): void {
     Route::get('/messages', [MessageController::class, 'index'])->name('messages.index');
     Route::get('/messages/compose', [MessageController::class, 'compose'])->name('messages.compose');
     Route::get('/messages/users/search', [MessageController::class, 'searchUsers'])->middleware('throttle:message-user-search')->name('messages.users.search');
-    Route::post('/messages', [MessageController::class, 'store'])->name('messages.store');
+    Route::post('/messages', [MessageController::class, 'store'])->middleware('throttle:private-message')->name('messages.store');
     Route::post('/messages/bulk', [MessageController::class, 'bulk'])->name('messages.bulk');
     Route::post('/messages/trash/empty', [MessageController::class, 'emptyTrash'])->name('messages.trash.empty');
     Route::post('/messages/folders', [MessageController::class, 'createFolder'])->name('messages.folders.store');
     Route::post('/messages/folders/{folder}/delete', [MessageController::class, 'deleteFolder'])->name('messages.folders.delete');
     Route::get('/messages/{conversation}', [MessageController::class, 'show'])->name('messages.show');
-    Route::post('/messages/{conversation}/reply', [MessageController::class, 'reply'])->name('messages.reply');
+    Route::post('/messages/{conversation}/reply', [MessageController::class, 'reply'])->middleware('throttle:private-message')->name('messages.reply');
     Route::post('/messages/{conversation}/move', [MessageController::class, 'move'])->name('messages.move');
 
     Route::middleware('throttle:notifications')->group(function (): void {
@@ -203,7 +203,7 @@ Route::middleware('frontend.verified')->group(function (): void {
     Route::post('/markdown/preview', MarkdownPreviewController::class)->middleware('throttle:markdown-preview')->name('markdown.preview');
     Route::post('/post-attachments/inline-upload', [PostAttachmentController::class, 'storeInline'])->name('post.attachments.inline-upload');
 
-    Route::post('/posts/{post}/report', [PostInteractionController::class, 'reportPost'])->name('posts.report');
+    Route::post('/posts/{post}/report', [PostInteractionController::class, 'reportPost'])->middleware('throttle:post-report')->name('posts.report');
     Route::post('/posts/{post}/reactions/toggle', [PostInteractionController::class, 'toggleReaction'])->name('posts.reactions.toggle');
 
     Route::get('/threads/{thread}/poll/new', [PollController::class, 'createForm'])->name('threads.poll.create');

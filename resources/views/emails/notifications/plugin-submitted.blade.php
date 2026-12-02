@@ -1,10 +1,10 @@
 <x-mail::message>
 # {{ __('notifications.plugin.email.submitted.title') }}
 
-{{ \App\Support\MailText::plain($autoPublished ? __('notifications.plugin.email.submitted.intro_auto_published') : __('notifications.plugin.email.submitted.intro')) }}
+{{ \Filagora\Core\Support\MailText::plain($autoPublished ? __('notifications.plugin.email.submitted.intro_auto_published') : __('notifications.plugin.email.submitted.intro')) }}
 
-**{{ __('notifications.plugin.email.submitted.plugin_label') }}** {{ \App\Support\MailText::plain($pluginName) }}  
-**{{ __('notifications.plugin.email.submitted.initial_release_label') }}** v{{ \App\Support\MailText::plain($releaseVersion) }}  
+**{{ __('notifications.plugin.email.submitted.plugin_label') }}** {{ \Filagora\Core\Support\MailText::plain($pluginName) }}  
+**{{ __('notifications.plugin.email.submitted.initial_release_label') }}** v{{ \Filagora\Core\Support\MailText::plain($releaseVersion) }}  
 **{{ __('notifications.plugin.email.scan.label') }}** {{ __('notifications.plugin.email.scan.queued') }}
 
 <x-mail::button :url="$actionUrl">

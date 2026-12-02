@@ -391,6 +391,29 @@ class AppServiceProvider extends ServiceProvider
             ];
         });
 
+        // Posts, private messages and reports each reach other people (a mention, a message or a
+        // report is mailed), so an account cannot send them without limit.
+        foreach ([
+            'forum-posting' => [10, 100, null],
+            'post-edit' => [20, 200, null],
+            'private-message' => [5, 30, 100],
+            'post-report' => [5, 20, null],
+        ] as $name => [$perMinute, $perHour, $perDay]) {
+            RateLimiter::for($name, function (Request $request) use ($name, $perMinute, $perHour, $perDay): array {
+                $key = $request->user()?->id !== null ? 'user:'.$request->user()->id : 'ip:'.$request->ip();
+                $limits = [
+                    Limit::perMinute($perMinute)->by($name.':minute:'.$key),
+                    Limit::perHour($perHour)->by($name.':hour:'.$key),
+                ];
+
+                if ($perDay !== null) {
+                    $limits[] = Limit::perDay($perDay)->by($name.':day:'.$key);
+                }
+
+                return $limits;
+            });
+        }
+
         RateLimiter::for('privacy-request-submit', function (Request $request): array {
             $key = $request->user()?->id !== null ? 'user:'.$request->user()->id : 'ip:'.$request->ip();
 
