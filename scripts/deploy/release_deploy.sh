@@ -124,6 +124,27 @@ assert_group_can_write() {
   fi
 }
 
+assert_group_cannot_write() {
+  local path="$1"
+  if find "$path" -maxdepth 0 -perm /g=w,o=w | grep -q .; then
+    echo "Path must not be writable by anyone but its owner: ${path}" >&2
+    exit 1
+  fi
+}
+
+# The code cache is run by the deploy user (every artisan call includes bootstrap/cache/*.php), so nothing but the
+# deploy user may write there, not even the web group: a file dropped in it would run as the deploy user. The web
+# group only reads it, and nobody else does.
+lock_code_cache() {
+  local path="$1"
+  local group_name="$2"
+
+  mkdir -p "${path}"
+  run_privileged chgrp -R "${group_name}" "${path}"
+  find "${path}" -type d -exec chmod 2750 {} +
+  find "${path}" -type f -exec chmod 640 {} +
+}
+
 apply_group_permissions_if_owned() {
   local base_path="$1"
   local group_name="$2"
@@ -139,14 +160,18 @@ apply_group_permissions_if_owned() {
   # so a benign permission notice silently blocked releases. Swallow it here;
   # the privileged pass still runs unguarded and assert_group_can_write still
   # fails the deploy if the tree really is not group-writable afterwards.
-  find "${base_path}" -user "${current_user}" -type d -exec chmod 775 {} + 2>/dev/null || true
-  find "${base_path}" -user "${current_user}" -type f -exec chmod 664 {} + 2>/dev/null || true
+  find "${base_path}" -user "${current_user}" -type d -exec chmod 770 {} + 2>/dev/null || true
+  find "${base_path}" -user "${current_user}" -type f -exec chmod 660 {} + 2>/dev/null || true
   find "${base_path}" -user "${current_user}" -exec chgrp "${group_name}" {} + 2>/dev/null || true
 }
 
 normalize_runtime_permissions() {
   local path="$1"
   local group_name="$2"
+  # Private by default: the web group and the deploy user, nobody else. Only public assets (public/js, public/css)
+  # pass the world-readable modes, because the web server may not be in the group.
+  local dir_mode="${3:-2770}"
+  local file_mode="${4:-660}"
 
   mkdir -p "${path}"
   apply_group_permissions_if_owned "${path}" "${group_name}"
@@ -156,8 +181,8 @@ normalize_runtime_permissions() {
   # shared/storage — attachments, one session file per visitor, the file
   # cache — so it was spawning a process per file and burning a CPU core for
   # minutes on a two-core host mid-deploy.
-  run_privileged find "${path}" -type d -exec chmod 2775 {} +
-  run_privileged find "${path}" -type f -exec chmod 664 {} +
+  run_privileged find "${path}" -type d -exec chmod "${dir_mode}" {} +
+  run_privileged find "${path}" -type f -exec chmod "${file_mode}" {} +
 
   if command -v setfacl >/dev/null 2>&1; then
     run_privileged setfacl -R -m "g:${group_name}:rwx" "${path}"
@@ -499,6 +524,8 @@ if [ -e "${NEW_RELEASE_DIR}" ]; then
 fi
 
 cleanup() {
+  # A failed deploy must not leave the resolved .env readable by other local accounts.
+  find "${NEW_RELEASE_DIR}/bootstrap/cache" -type f -name '*.php' -exec chmod 640 {} + 2>/dev/null || true
   rm -f "${STAGING_LINK}"
   rm -f "${ARTIFACT_PATH}" "${ARTIFACT_SHA256_PATH}"
 }
@@ -547,12 +574,11 @@ ln -sfn "${SHARED_STORAGE_DIR}" "${NEW_RELEASE_DIR}/storage"
 
 mkdir -p "${NEW_RELEASE_DIR}/bootstrap/cache"
 
-find "${NEW_RELEASE_DIR}/bootstrap/cache" -type d -exec chmod 775 {} +
-find "${NEW_RELEASE_DIR}/bootstrap/cache" -type f -exec chmod 664 {} +
 normalize_runtime_permissions "${SHARED_STORAGE_DIR}" "${DEPLOY_WEB_GROUP}"
-normalize_runtime_permissions "${NEW_RELEASE_DIR}/bootstrap/cache" "${DEPLOY_WEB_GROUP}"
+# Before the first artisan call below, which includes this directory's files as the deploy user.
+lock_code_cache "${NEW_RELEASE_DIR}/bootstrap/cache" "${DEPLOY_WEB_GROUP}"
 
-assert_group_can_write "${NEW_RELEASE_DIR}/bootstrap/cache" "${DEPLOY_WEB_GROUP}"
+assert_group_cannot_write "${NEW_RELEASE_DIR}/bootstrap/cache"
 assert_group_can_write "${SHARED_STORAGE_DIR}" "${DEPLOY_WEB_GROUP}"
 assert_default_group_acl "${SHARED_STORAGE_DIR}/framework/cache/data" "${DEPLOY_WEB_GROUP}"
 
@@ -596,6 +622,8 @@ fi
 check_environment_file
 
 php artisan config:cache
+# config.php holds every resolved secret in .env: close it at once, not only after the switch below.
+find "${NEW_RELEASE_DIR}/bootstrap/cache" -type f -name '*.php' -exec chmod 640 {} +
 php artisan route:cache
 php artisan view:cache
 php artisan event:cache
@@ -624,17 +652,17 @@ if [ "${DEPLOY_RUN_SEARCH_REINDEX}" = "1" ]; then
 fi
 
 chmod 755 "${CURRENT_LINK}/artisan"
-normalize_runtime_permissions "${CURRENT_LINK}/bootstrap/cache" "${DEPLOY_WEB_GROUP}"
+lock_code_cache "${CURRENT_LINK}/bootstrap/cache" "${DEPLOY_WEB_GROUP}"
 
 if [ -d "${CURRENT_LINK}/public/js" ]; then
-  normalize_runtime_permissions "${CURRENT_LINK}/public/js" "${DEPLOY_WEB_GROUP}"
+  normalize_runtime_permissions "${CURRENT_LINK}/public/js" "${DEPLOY_WEB_GROUP}" 2775 664
 fi
 
 if [ -d "${CURRENT_LINK}/public/css" ]; then
-  normalize_runtime_permissions "${CURRENT_LINK}/public/css" "${DEPLOY_WEB_GROUP}"
+  normalize_runtime_permissions "${CURRENT_LINK}/public/css" "${DEPLOY_WEB_GROUP}" 2775 664
 fi
 
-assert_group_can_write "${CURRENT_LINK}/bootstrap/cache" "${DEPLOY_WEB_GROUP}"
+assert_group_cannot_write "${CURRENT_LINK}/bootstrap/cache"
 
 cd "$DEPLOY_BASE_PATH/current"
 

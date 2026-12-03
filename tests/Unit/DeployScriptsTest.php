@@ -206,4 +206,129 @@ class DeployScriptsTest extends TestCase
 
         $this->assertSame(0, $process->getExitCode(), $process->getErrorOutput());
     }
+
+    /**
+     * A tree like a release: a code cache with a secret-bearing config file, and the shared storage.
+     *
+     * @return array{string, string, string} the root, a fake bin directory whose sudo runs its arguments, and the current group
+     */
+    private function permissionTree(): array
+    {
+        $root = sys_get_temp_dir().'/deploy-perms-'.bin2hex(random_bytes(6));
+        mkdir($root.'/cache', 0777, true);
+        mkdir($root.'/storage/app/private', 0777, true);
+        file_put_contents($root.'/cache/config.php', '<?php return [];');
+        file_put_contents($root.'/storage/app/private/file.txt', 'x');
+        chmod($root.'/cache', 0777);
+        chmod($root.'/cache/config.php', 0666);
+        chmod($root.'/storage/app/private/file.txt', 0666);
+
+        $bin = $this->fakeBin('sudo', 'if [ "${1:-}" = "-n" ]; then shift; fi; exec "$@"');
+        $group = trim((string) shell_exec('id -gn'));
+
+        return [$root, $bin, $group];
+    }
+
+    private function modeOf(string $path): string
+    {
+        return substr(sprintf('%o', fileperms($path)), -3);
+    }
+
+    public function test_the_code_cache_is_readable_by_the_web_group_and_writable_by_nobody_else(): void
+    {
+        [$root, $bin, $group] = $this->permissionTree();
+        $path = $bin.':'.getenv('PATH');
+
+        $lock = $this->runShellFunction('\(run_privileged\|lock_code_cache\)', 'lock_code_cache '.escapeshellarg($root.'/cache').' '.escapeshellarg($group), $path);
+        $this->assertSame(0, $lock->getExitCode(), $lock->getErrorOutput());
+        $this->assertSame('750', $this->modeOf($root.'/cache'));
+        $this->assertSame('640', $this->modeOf($root.'/cache/config.php'));
+
+        $script = dirname(__DIR__, 2).'/scripts/deploy/release_deploy.sh';
+        $check = new Process(['bash', '-c', 'set -euo pipefail; source <(sed -n "/^assert_group_cannot_write()/,/^}/p" '.escapeshellarg($script).'); assert_group_cannot_write '.escapeshellarg($root.'/cache')]);
+        $check->run();
+        $this->assertSame(0, $check->getExitCode(), $check->getErrorOutput());
+
+        chmod($root.'/cache', 0770);
+        $check->run();
+        $this->assertSame(1, $check->getExitCode());
+    }
+
+    public function test_storage_is_private_and_public_assets_stay_readable(): void
+    {
+        [$root, $bin, $group] = $this->permissionTree();
+        $path = $bin.':'.getenv('PATH');
+
+        $private = $this->runShellFunction('\(run_privileged\|apply_group_permissions_if_owned\|normalize_runtime_permissions\)', 'normalize_runtime_permissions '.escapeshellarg($root.'/storage').' '.escapeshellarg($group), $path);
+        $this->assertSame(0, $private->getExitCode(), $private->getErrorOutput());
+        $this->assertSame('770', $this->modeOf($root.'/storage/app/private'));
+        $this->assertSame('660', $this->modeOf($root.'/storage/app/private/file.txt'));
+
+        $public = $this->runShellFunction('\(run_privileged\|apply_group_permissions_if_owned\|normalize_runtime_permissions\)', 'normalize_runtime_permissions '.escapeshellarg($root.'/storage').' '.escapeshellarg($group).' 2775 664', $path);
+        $this->assertSame(0, $public->getExitCode(), $public->getErrorOutput());
+        $this->assertSame('664', $this->modeOf($root.'/storage/app/private/file.txt'));
+    }
+
+    public function test_the_code_cache_is_locked_before_artisan_runs_and_the_config_is_closed_at_once(): void
+    {
+        $script = (string) file_get_contents(dirname(__DIR__, 2).'/scripts/deploy/release_deploy.sh');
+
+        $lock = strpos($script, 'lock_code_cache "${NEW_RELEASE_DIR}/bootstrap/cache"');
+        $firstArtisan = strpos($script, 'php artisan optimize:clear');
+        $configCache = strpos($script, 'php artisan config:cache');
+        $closed = strpos($script, "chmod 640 {} +\nphp artisan route:cache");
+
+        $this->assertNotFalse($lock);
+        $this->assertLessThan($firstArtisan, $lock);
+        $this->assertNotFalse($closed);
+        $this->assertGreaterThan($configCache, $closed);
+        $this->assertStringNotContainsString('normalize_runtime_permissions "${NEW_RELEASE_DIR}/bootstrap/cache"', $script);
+        $this->assertStringNotContainsString('normalize_runtime_permissions "${CURRENT_LINK}/bootstrap/cache"', $script);
+        $this->assertStringContainsString("chmod 640 {} + 2>/dev/null || true\n  rm -f \"\${STAGING_LINK}\"", $script);
+    }
+
+    /**
+     * @return array<string, array{string}>
+     */
+    public static function workflows(): array
+    {
+        return [
+            'deploy' => ['.github/workflows/deploy.yml'],
+            'ci' => ['.github/workflows/ci.yml'],
+        ];
+    }
+
+    #[DataProvider('workflows')]
+    public function test_every_action_is_pinned(string $workflow): void
+    {
+        $text = (string) file_get_contents(dirname(__DIR__, 2).'/'.$workflow);
+
+        preg_match_all('/^\s*(?:-\s+)?uses:\s*(\S+)/m', $text, $found);
+
+        $this->assertNotEmpty($found[1]);
+
+        foreach ($found[1] as $reference) {
+            // The shared workflows are pinned by a tag of filagora-shared that its tag ruleset keeps from moving.
+            $pattern = str_starts_with($reference, 'filagora/filagora-shared/') ? '/@workflows-v\d+$/' : '/@[0-9a-f]{40}$/';
+
+            $this->assertMatchesRegularExpression($pattern, $reference, $reference.' is not pinned');
+        }
+    }
+
+    public function test_the_package_job_does_not_run_install_scripts(): void
+    {
+        $workflow = (string) file_get_contents(dirname(__DIR__, 2).'/.github/workflows/deploy.yml');
+
+        $this->assertStringContainsString('npm ci --ignore-scripts', $workflow);
+        $this->assertDoesNotMatchRegularExpression('/npm ci\s*$/m', $workflow);
+    }
+
+    public function test_dependabot_watches_the_actions_and_the_front_end_packages(): void
+    {
+        $config = (string) file_get_contents(dirname(__DIR__, 2).'/.github/dependabot.yml');
+
+        foreach (['composer', 'github-actions', 'npm'] as $ecosystem) {
+            $this->assertStringContainsString('package-ecosystem: '.$ecosystem, $config);
+        }
+    }
 }

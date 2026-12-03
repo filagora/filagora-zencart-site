@@ -33,9 +33,9 @@ jobs:
       DB_USERNAME: root
       DB_PASSWORD: root
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
 
-      - uses: shivammathur/setup-php@v2
+      - uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # v2
         with:
           php-version: '8.4'
           extensions: mbstring, intl, pdo_mysql, zip
@@ -61,7 +61,7 @@ jobs:
         run: vendor/bin/pest --ci
 
   leak-scan:
-    uses: filagora/filagora-shared/.github/workflows/leak-scan.yml@master
+    uses: filagora/filagora-shared/.github/workflows/leak-scan.yml@workflows-v1
     with:
       allowed-emails: |
         security@zen-cart.com

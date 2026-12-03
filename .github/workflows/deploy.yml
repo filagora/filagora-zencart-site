@@ -48,17 +48,17 @@ jobs:
 
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
 
       - name: Setup PHP
-        uses: shivammathur/setup-php@v2
+        uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # v2
         with:
           php-version: '8.4'
           coverage: none
           tools: composer:2
 
       - name: Setup Node
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: '22'
 
@@ -66,7 +66,7 @@ jobs:
         run: composer install --no-interaction --no-dev --prefer-dist --optimize-autoloader --no-plugins --no-scripts
 
       - name: Install Node dependencies
-        run: npm ci
+        run: npm ci --ignore-scripts
 
       - name: Build production assets
         run: npm run build
@@ -108,7 +108,7 @@ jobs:
 
       - name: Upload release artifact
         id: upload_release
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: release-artifact
           path: |
@@ -136,10 +136,10 @@ jobs:
           test -n "${DEPLOY_PATH:-}" || { echo "Missing secret: DEPLOY_PATH"; exit 1; }
 
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
 
       - name: Download release artifact
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
         with:
           name: release-artifact
           path: build-artifacts
@@ -249,7 +249,7 @@ jobs:
           test -n "${RELEASE_ID:-}" || { echo "workflow_dispatch input 'release_id' is required for rollback"; exit 1; }
 
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
 
       - name: Roll back locally on runner host
         env:
