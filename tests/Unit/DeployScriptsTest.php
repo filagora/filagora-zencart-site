@@ -158,6 +158,7 @@ class DeployScriptsTest extends TestCase
         $names = [
             'DEPLOY_PATH', 'DEPLOY_SHARED_ENV_PATH', 'DEPLOY_EXPECTED_HOSTNAME', 'DEPLOY_FORBIDDEN_ADDRESSES',
             'DEPLOY_SMOKE_URLS', 'DEPLOY_SMOKE_RESOLVE', 'DEPLOY_SCHEDULER_SERVICE', 'DEPLOY_QUEUE_WORKER_SERVICES',
+            'DEPLOY_NIGHTWATCH_SERVICE',
         ];
 
         return array_combine($names, array_map(fn (string $name): array => [$name], $names));
