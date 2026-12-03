@@ -443,6 +443,8 @@ DEPLOY_WEB_SERVICE="${DEPLOY_WEB_SERVICE:-nginx}"
 DEPLOY_SCHEDULER_SERVICE="${DEPLOY_SCHEDULER_SERVICE:-}"
 DEPLOY_MIN_FREE_MB="${DEPLOY_MIN_FREE_MB:-1024}"
 DEPLOY_QUEUE_WORKER_SERVICES="${DEPLOY_QUEUE_WORKER_SERVICES:-}"
+# The systemd unit running `nightwatch:agent`; empty skips the restart.
+DEPLOY_NIGHTWATCH_SERVICE="${DEPLOY_NIGHTWATCH_SERVICE:-}"
 # What `site:check-env` does with the shared .env before the switch: `off` skips it, `warn` prints the
 # keys that need attention and carries on, `strict` fails the deploy on them.
 DEPLOY_ENV_CHECK="${DEPLOY_ENV_CHECK:-warn}"
@@ -699,6 +701,12 @@ run_privileged systemctl reload "${DEPLOY_WEB_SERVICE}"
 # nothing here.
 if [ -n "${DEPLOY_SCHEDULER_SERVICE}" ] && systemctl cat "${DEPLOY_SCHEDULER_SERVICE}" >/dev/null 2>&1; then
   run_privileged systemctl restart "${DEPLOY_SCHEDULER_SERVICE}"
+fi
+
+# The Nightwatch agent is a long-running process that loads the code once, so it keeps running the previous
+# release until it is restarted. Skip silently when there is no such unit.
+if [ -n "${DEPLOY_NIGHTWATCH_SERVICE}" ] && systemctl cat "${DEPLOY_NIGHTWATCH_SERVICE}" >/dev/null 2>&1; then
+  run_privileged systemctl restart "${DEPLOY_NIGHTWATCH_SERVICE}"
 fi
 
 # Before anything is pruned, so a failed deploy still has its previous release to go back to. Only the code

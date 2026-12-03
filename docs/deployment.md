@@ -44,6 +44,7 @@ environment; Actions masks secrets there, and nothing else. Never move one of th
 | `DEPLOY_PATH` | none, required | the directory above |
 | `DEPLOY_SHARED_ENV_PATH` | `<DEPLOY_PATH>/shared/.env` | the environment file |
 | `DEPLOY_SCHEDULER_SERVICE` | empty | systemd unit running `schedule:work`; restarted if set |
+| `DEPLOY_NIGHTWATCH_SERVICE` | empty | systemd unit running `nightwatch:agent`; restarted if set |
 | `DEPLOY_QUEUE_WORKER_SERVICES` | empty | comma-separated units; must be active after the deploy |
 | `DEPLOY_EXPECTED_HOSTNAME` | empty | refuse to run unless `hostname` equals this |
 | `DEPLOY_FORBIDDEN_ADDRESSES` | empty | comma-separated addresses; refuse to run if the host has any of them (a copy of production keeps its hostname, so use this to keep it from deploying to the real host) |
@@ -84,7 +85,7 @@ Two inputs are chosen per run: `run_adopt` and `run_search_reindex`.
    pull request (none does), and install [the runner guard](#the-runner-guard) before the runner takes a job.
 2. **Passwordless sudo for the deploy user**, limited to what the scripts run: `chgrp`, `chmod`, `find`,
    `setfacl` and `rm` on paths under `DEPLOY_PATH`, and `systemctl reload` of the PHP-FPM and web services (and
-   `restart` of the scheduler unit, if one is set). The script stops with a clear message if `sudo -n` is refused.
+   `restart` of the scheduler and Nightwatch units, if set). The script stops with a clear message if `sudo -n` is refused.
 3. **The `production` environment.** In *Settings, Environments* create `production`, add required reviewers (so
    a deploy waits for an approval), restrict it to the `master` branch, and set the secrets and variables in the tables above.
 4. **The server.** Create `DEPLOY_PATH/shared/.env` (see below), the PHP-FPM pool and the nginx server block that
