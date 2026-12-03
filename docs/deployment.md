@@ -59,7 +59,7 @@ Settings that say nothing about the host.
 | `DEPLOY_EXPECTED_APP_ENV` | `production` | refuse to deploy if the file's `APP_ENV` differs (`any` to skip) |
 | `DEPLOY_PHP_FPM_SERVICE` | `php8.4-fpm` | reloaded after the switch |
 | `DEPLOY_WEB_SERVICE` | `nginx` | reloaded after the switch |
-| `DEPLOY_WEB_GROUP` | `www-data` | group that must be able to write storage and the bootstrap cache |
+| `DEPLOY_WEB_GROUP` | `www-data` | group that can write storage (kept private: no access for anyone else) and read the bootstrap cache, which only the deploy user may write |
 | `DEPLOY_KEEP_RELEASES` | `5` | releases kept after a deploy |
 | `DEPLOY_SEARCH_REINDEX_ARGS` | `--sync-settings` | arguments for `filagora:search:reindex` |
 | `DEPLOY_ENV_CHECK` | `warn` | `site:check-env` on the shared `.env` before the switch: `off` skips it, `warn` prints what needs attention, `strict` fails the deploy on it |

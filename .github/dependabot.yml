@@ -28,3 +28,28 @@ updates:
         update-types:
           - minor
           - patch
+
+  # Actions are pinned to a commit, so a new release arrives as a pull request that shows the new commit.
+  # Nothing takes a newer action on its own, which is the point: the Package job builds the release that runs live.
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      actions:
+        patterns:
+          - '*'
+
+  # The front-end build also goes into the release. Install scripts are off in the Package job, so an
+  # update here changes only what the build compiles.
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      front-end:
+        patterns:
+          - '*'
+        update-types:
+          - minor
+          - patch
