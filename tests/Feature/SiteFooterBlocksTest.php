@@ -73,6 +73,16 @@ class SiteFooterBlocksTest extends TestCase
         $this->get(route('about'))->assertOk()->assertSee('Find us on Github', false);
     }
 
+    public function test_the_stylesheet_keeps_the_utility_classes_only_the_footer_blocks_use(): void
+    {
+        // The blocks' HTML lives in the database, so the build finds these classes only in the safelist.
+        $css = (string) file_get_contents(resource_path('css/app.css'));
+
+        foreach (['xl:col-span-4', 'max-w-[420px]', 'max-w-[620px]', 'w-[148px]', 'h-auto'] as $class) {
+            $this->assertStringContainsString($class, $css, "The footer block class {$class} is not in the stylesheet safelist");
+        }
+    }
+
     private function footerBlock(string $slug, string $html, bool $published = true): void
     {
         CmsBlock::query()->updateOrCreate(['slug' => $slug], [

@@ -12,6 +12,10 @@
 @source '../**/*.blade.php';
 @source '../**/*.js';
 
+/* The footer's Github and Newsletter sections are reusable CMS blocks, so their HTML lives in the
+   database where the build cannot see it. These are the utility classes that HTML uses. */
+@source inline("xl:col-span-4 mt-3 mt-5 mt-6 max-w-[420px] max-w-[620px] max-w-full text-[0.98rem] leading-7 inline-flex rounded-2xl px-3.5 py-3 h-auto w-[148px] !px-6 !py-3 !text-sm");
+
 @theme {
     --font-sans: 'DM Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
         'Segoe UI Symbol', 'Noto Color Emoji';
