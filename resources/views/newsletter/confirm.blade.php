@@ -17,8 +17,10 @@
                     </form>
                 @else
                     <h1 class="text-4xl font-black text-[#0f2133]">This link is no longer valid</h1>
-                    <p class="mt-4 text-[1rem] leading-7 text-[#4b5968]">It may have been used already or replaced by a newer one, or the subscription has changed since. You can sign up again.</p>
-                    <a href="{{ route('newsletter.show') }}" class="ui-btn-primary mt-6">Newsletter Signup</a>
+                    <p class="mt-4 text-[1rem] leading-7 text-[#4b5968]">It may have been used already or replaced by a newer one, or the subscription has changed since.@if(app(\Filagora\Newsletters\Services\Subscribers::class)->signupsOpen()) You can sign up again.@endif</p>
+                    @if(app(\Filagora\Newsletters\Services\Subscribers::class)->signupsOpen())
+                        <a href="{{ route('newsletter.show') }}" class="ui-btn-primary mt-6">Newsletter Signup</a>
+                    @endif
                 @endif
             </div>
         </div>

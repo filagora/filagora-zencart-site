@@ -456,6 +456,7 @@ Profile
                 <button type="submit" class="{{ $primaryButtonClass }}">Save Settings</button>
             </form>
 
+            @if(app(\Filagora\Newsletters\Services\Subscribers::class)->signupsOpen() || $newsletterSubscribed)
             <form method="post" action="{{ route('profile.newsletter.update') }}" class="{{ $formClass }} mt-8 border-t border-[#d8dce2] pt-6">
                 @csrf
                 <div>
@@ -494,6 +495,7 @@ Profile
 
                 <button type="submit" class="{{ $primaryButtonClass }}">Save Newsletter Consent</button>
             </form>
+            @endif
 
             <section
                 class="{{ $formClass }} mt-8 border-t border-[#d8dce2] pt-6"

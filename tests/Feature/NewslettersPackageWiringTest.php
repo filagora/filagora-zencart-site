@@ -28,6 +28,7 @@ class NewslettersPackageWiringTest extends TestCase
     public function test_the_package_serves_the_public_routes_with_the_sites_own_pages(): void
     {
         $this->assertSame('newsletter.show', config('filagora-newsletters.routes.views.show'));
+        config(['filagora-newsletters.routes.signup' => true]);
         $this->get(route('newsletter.show'))->assertOk()->assertSee('Zen Cart updates by email.');
     }
 

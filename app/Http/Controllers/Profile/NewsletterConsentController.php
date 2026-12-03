@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Profile;
 
 use App\Http\Controllers\Controller;
 use App\Models\User;
+use Filagora\Newsletters\Enums\NewsletterSubscriberStatus;
 use Filagora\Newsletters\Services\Subscribers;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -26,6 +27,13 @@ class NewsletterConsentController extends Controller
         ]);
 
         if ((bool) $validated['newsletter_subscribed']) {
+            if (! $this->subscribers->signupsOpen()) {
+                // Someone already on the list may stay; no one new joins while signups are closed.
+                return $this->subscribers->forUser($user)?->status === NewsletterSubscriberStatus::Subscribed
+                    ? redirect()->back()->with('profile_status', __('profile.flash.newsletter_subscribed'))
+                    : redirect()->back()->withErrors(['newsletter_subscribed' => __('profile.flash.newsletter_closed')], 'newsletter');
+            }
+
             $this->subscribers->subscribeFromProfile($user, $request->ip(), (string) $request->userAgent());
 
             return redirect()->back()->with('profile_status', __('profile.flash.newsletter_subscribed'));
