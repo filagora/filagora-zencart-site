@@ -40,6 +40,7 @@ use App\Support\CmsPageAppearanceSupport;
 use App\Support\FormattedContentRenderer;
 use App\Support\ForumsIndexCache;
 use App\Support\ForumStaffPreview;
+use App\Support\NightwatchAgentWarning;
 use App\View\Composers\ChromeComposer;
 use App\View\Composers\ForumPagesComposer;
 use App\View\Composers\HeaderComposer;
@@ -158,6 +159,9 @@ class AppServiceProvider extends ServiceProvider
         if (! class_exists('App\\Jobs\\SendNewsletterCampaignEmail', false)) {
             class_alias(SendCampaignEmail::class, 'App\\Jobs\\SendNewsletterCampaignEmail');
         }
+
+        // Resolved lazily: the Honeybadger client is not built until something reports.
+        $this->app->afterResolving('honeybadger', NightwatchAgentWarning::register(...));
 
         $this->configureDatabaseStatementTimeout();
         $this->throttleLivewireAuthSubmissions();
