@@ -45,6 +45,8 @@ class ForumIndex
         $forumIds = [];
         $groupRows = [];
         $seesEntitlementForum = false;
+        // Whether the viewer holds paid access, for each paid forum they can see; see cacheScope().
+        $paidAccess = [];
 
         foreach ($groups as $group) {
             $visibleForums = [];
@@ -57,6 +59,12 @@ class ForumIndex
                 $forumIds[] = (int) $forum->id;
                 $visibleForums[] = $forum;
                 $seesEntitlementForum = $seesEntitlementForum || $forum->visibility === ForumVisibility::ENTITLEMENT_ONLY;
+
+                if ($forum->visibility === ForumVisibility::PAID_ONLY) {
+                    $paidAccess[] = true;
+                } elseif ($forum->visibility === ForumVisibility::PAID_OR_AUTHOR) {
+                    $paidAccess[] = ! $this->access->seesOnlyOwnThreads($forum, $user);
+                }
             }
 
             if ($visibleForums !== []) {
@@ -64,7 +72,7 @@ class ForumIndex
             }
         }
 
-        [$forumMeta, $totals] = $this->metaFor($forumIds, $user, $this->cacheScope($user, $authoredForumIds, $seesEntitlementForum));
+        [$forumMeta, $totals] = $this->metaFor($forumIds, $user, $this->cacheScope($user, $authoredForumIds, $seesEntitlementForum, $paidAccess));
 
         $totals['groups'] = count($groupRows);
         $totals['forums'] = count($forumIds);
@@ -74,12 +82,17 @@ class ForumIndex
 
     /**
      * The kind of viewer this one shares a cached page with; null when what they see is theirs
-     * alone (forums they authored in, or one they see only through an entitlement) and must be
-     * worked out each time.
+     * alone (forums they authored in, or one they see only through an entitlement, or paid access
+     * to some of the paid forums and not others) and must be worked out each time.
+     *
+     * Paid access is what ForumAccess says it is for the forums this viewer can see, not the
+     * membership flag: a person paid through an expiry date or a forum's own entitlement has no
+     * active membership row, and must not fill the page that members without access are then served.
      *
      * @param  list<int>  $authoredForumIds
+     * @param  list<bool>  $paidAccess  Paid access to each paid forum the viewer can see.
      */
-    private function cacheScope(?User $user, array $authoredForumIds, bool $seesEntitlementForum): ?string
+    private function cacheScope(?User $user, array $authoredForumIds, bool $seesEntitlementForum, array $paidAccess): ?string
     {
         if (! $user instanceof User) {
             return ForumsIndexCache::SCOPE_GUEST;
@@ -93,9 +106,11 @@ class ForumIndex
             return null;
         }
 
-        return $user->hasActiveMembership()
-            ? ForumsIndexCache::SCOPE_MEMBER
-            : ForumsIndexCache::SCOPE_REGISTERED;
+        if ($paidAccess === [] || ! in_array(true, $paidAccess, true)) {
+            return ForumsIndexCache::SCOPE_REGISTERED;
+        }
+
+        return in_array(false, $paidAccess, true) ? null : ForumsIndexCache::SCOPE_MEMBER;
     }
 
     /**

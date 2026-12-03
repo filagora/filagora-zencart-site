@@ -3,9 +3,13 @@
 namespace Tests\Feature;
 
 use App\Models\User;
+use App\Notifications\BugReportUpdatedNotification;
 use App\Notifications\ForumThreadCreatedNotification;
 use App\Notifications\ThreadDigestNotification;
 use App\Notifications\ThreadUpdatedNotification;
+use Filagora\ForumBugReports\Enums\BugReportStatus;
+use Filagora\ForumBugReports\Models\BugReport;
+use Filagora\Forums\Enums\ContentModerationStatus;
 use Filagora\Forums\Enums\DeliveryMode;
 use Filagora\Forums\Enums\ForumPostingPolicy;
 use Filagora\Forums\Enums\ForumVisibility;
@@ -92,6 +96,31 @@ class LockedDownThreadNotificationsTest extends TestCase
         $reader = User::factory()->create();
 
         $this->assertSame(['mail'], (new ThreadUpdatedNotification($thread, $post))->via($reader));
+    }
+
+    public function test_a_reply_removed_or_held_for_approval_after_it_was_queued_is_not_mailed(): void
+    {
+        [$thread, , $post] = $this->thread(ForumVisibility::PUBLIC);
+        $reader = User::factory()->create();
+        $notification = fn () => new ThreadUpdatedNotification($thread, $post->refresh());
+
+        $this->assertSame(['mail'], $notification()->via($reader));
+
+        $post->update(['is_deleted' => true]);
+        $this->assertSame([], $notification()->via($reader));
+
+        $post->update(['is_deleted' => false, 'moderation_status' => ContentModerationStatus::PENDING]);
+        $this->assertSame([], $notification()->via($reader));
+    }
+
+    public function test_a_bug_report_update_reaches_only_followers_who_can_still_read_the_thread(): void
+    {
+        [$thread, $author] = $this->thread(ForumVisibility::STAFF_AUTHOR_ONLY);
+        $bugReport = BugReport::query()->create(['thread_id' => $thread->id, 'reported_by_id' => $author->id, 'status' => BugReportStatus::REPORTED]);
+        $bystander = User::factory()->create();
+
+        $this->assertSame([], (new BugReportUpdatedNotification($bugReport, ['Status: confirmed']))->via($bystander));
+        $this->assertNotSame([], (new BugReportUpdatedNotification($bugReport, ['Status: confirmed']))->via($author));
     }
 
     public function test_opening_a_notification_for_an_unreadable_thread_does_not_follow_the_link(): void
