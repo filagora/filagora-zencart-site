@@ -185,6 +185,24 @@ class ForumsIndexCacheTest extends TestCase
         $this->assertNull(Cache::get($memberKey));
     }
 
+    public function test_a_member_paid_through_an_expiry_date_does_not_fill_the_page_unpaid_members_are_served(): void
+    {
+        $group = ForumGroup::query()->create(['name' => 'Commercial', 'slug' => 'commercial-shared', 'is_active' => true]);
+        $forum = $this->createForum($group, 'Commercial Help Wanted', ForumVisibility::PAID_OR_AUTHOR);
+        $author = User::factory()->create();
+        $thread = Thread::query()->create(['forum_id' => $forum->id, 'author_id' => $author->id, 'title' => 'Private customer request', 'slug' => 'private-customer-request-shared']);
+        $post = Post::query()->create(['thread_id' => $thread->id, 'author_id' => $author->id, 'body' => 'Private request details']);
+        $forum->forceFill(['thread_count' => 1, 'post_count' => 1, 'last_post_id' => $post->id, 'last_post_thread_id' => $thread->id, 'last_post_author_id' => $author->id, 'last_post_at' => now()])->save();
+
+        // Paid through the user's expiry date, with no membership row: the paid-access check says yes.
+        $paid = User::factory()->create([(string) config('filagora-zencart.user_attributes.membership_expires_at') => now()->addDays(10)]);
+        $unpaid = User::factory()->create();
+
+        $this->actingAs($paid)->get('/forums')->assertOk()->assertSee('Private customer request');
+
+        $this->actingAs($unpaid)->get('/forums')->assertOk()->assertDontSee('Private customer request');
+    }
+
     private function createForum(ForumGroup $group, string $name, ForumVisibility $visibility): Forum
     {
         return Forum::query()->create([

@@ -4,6 +4,7 @@ namespace App\Notifications;
 
 use App\Models\User;
 use App\Notifications\Channels\CoalescingDatabaseChannel;
+use App\Notifications\Concerns\GatesOnThreadAccess;
 use Filagora\ForumBugReports\Models\BugReport;
 use Filagora\Notifications\Enums\NotificationChannel;
 use Filagora\Notifications\Services\Preferences;
@@ -21,7 +22,7 @@ use Illuminate\Notifications\Notification;
  */
 class BugReportUpdatedNotification extends Notification implements ShouldQueue
 {
-    use Queueable;
+    use GatesOnThreadAccess, Queueable;
 
     /**
      * @param  list<string>  $changes  What changed, one line each.
@@ -37,6 +38,11 @@ class BugReportUpdatedNotification extends Notification implements ShouldQueue
      */
     public function via(object $notifiable): array
     {
+        // Someone who can no longer read the thread gets neither its title nor the change notes, by mail or bell.
+        if (! $this->recipientCanReadThread($notifiable, $this->bugReport->thread)) {
+            return [];
+        }
+
         $preferences = app(Preferences::class);
         $channels = [];
 

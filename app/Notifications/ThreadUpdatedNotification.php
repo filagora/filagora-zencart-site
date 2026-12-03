@@ -44,6 +44,12 @@ class ThreadUpdatedNotification extends Notification implements ShouldQueue
             return [];
         }
 
+        // The reply as it stands when the worker sends, not as it was queued: one a moderator removed or
+        // sent back for approval in between must not be mailed, with its text, to anyone.
+        if ($this->post->is_deleted || ! $this->post->isApproved()) {
+            return [];
+        }
+
         if (! $notifiable instanceof User) {
             return ['mail'];
         }
