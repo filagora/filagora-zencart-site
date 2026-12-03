@@ -8,6 +8,7 @@ use Filagora\Memberships\Models\BillingEventLog;
 use Filagora\Memberships\Models\MembershipPlan;
 use Filagora\Memberships\Models\UserMembership;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\Client\Factory;
 use Illuminate\Support\Facades\Http;
 use Tests\TestCase;
 
@@ -69,6 +70,24 @@ class PayPalWebhookParityTest extends TestCase
         $this->postJson('/paypal/webhook', $this->activated('WH-FORGED'), self::HEADERS)->assertStatus(400);
 
         $this->assertSame(MembershipStatus::PENDING->value, $membership->refresh()->status);
+        $this->assertSame(0, BillingEventLog::query()->count(), 'A delivery PayPal does not vouch for is not recorded.');
+    }
+
+    public function test_a_forged_delivery_reusing_a_processed_event_id_leaves_its_record_alone(): void
+    {
+        $this->fakePayPal('SUCCESS');
+        $this->pendingMembership();
+        $this->postJson('/paypal/webhook', $this->activated('WH-EVENT-1'), self::HEADERS)->assertOk();
+        $before = BillingEventLog::query()->sole()->getAttributes();
+
+        // A fresh fake: the earlier stubs would answer first.
+        Http::swap(new Factory);
+        $this->fakePayPal('FAILURE');
+        $forged = ['id' => 'WH-EVENT-1', 'event_type' => 'FORGED', 'resource' => ['id' => 'I-PAYPAL123', 'junk' => str_repeat('x', 20000)]];
+
+        $this->postJson('/paypal/webhook', $forged, self::HEADERS)->assertStatus(400);
+
+        $this->assertSame($before, BillingEventLog::query()->sole()->getAttributes());
     }
 
     private function fakePayPal(string $verification): void
@@ -76,6 +95,7 @@ class PayPalWebhookParityTest extends TestCase
         Http::fake([
             'https://api-m.sandbox.paypal.com/v1/oauth2/token' => Http::response(['access_token' => 'T', 'expires_in' => 3600]),
             'https://api-m.sandbox.paypal.com/v1/notifications/verify-webhook-signature' => Http::response(['verification_status' => $verification]),
+            'https://api-m.sandbox.paypal.com/v1/billing/subscriptions/I-PAYPAL123' => Http::response($this->activated('unused')['resource']),
         ]);
     }
 

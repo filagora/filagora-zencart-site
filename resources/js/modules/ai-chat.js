@@ -90,7 +90,11 @@ import { getCsrfToken, readEventStream, renderMarkdown } from '../lib/chat-markd
             });
 
             if (!response.ok || !response.body) {
-                assistantBody.textContent = 'Something went wrong sending that message.';
+                // A limit reached comes back as JSON with a message fit to show.
+                const refusal = response.status === 429 ? await response.json().catch(() => null) : null;
+                assistantBody.textContent = typeof refusal?.message === 'string' && refusal.message !== ''
+                    ? refusal.message
+                    : 'Something went wrong sending that message.';
                 return;
             }
 

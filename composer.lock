@@ -1491,16 +1491,16 @@
         },
         {
             "name": "filagora/filagora-ai",
-            "version": "v0.1.9",
+            "version": "v0.1.10",
             "source": {
                 "type": "git",
                 "url": "https://github.com/filagora/filagora-ai.git",
-                "reference": "c6e01704281b17643ab1141f6c27fce403e51d61"
+                "reference": "58685c5f942fd8fcbda7ab68d224f0596658ade1"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/filagora/filagora-ai/zipball/c6e01704281b17643ab1141f6c27fce403e51d61",
-                "reference": "c6e01704281b17643ab1141f6c27fce403e51d61",
+                "url": "https://api.github.com/repos/filagora/filagora-ai/zipball/58685c5f942fd8fcbda7ab68d224f0596658ade1",
+                "reference": "58685c5f942fd8fcbda7ab68d224f0596658ade1",
                 "shasum": ""
             },
             "require": {
@@ -1547,9 +1547,10 @@
             ],
             "support": {
                 "issues": "https://github.com/filagora/filagora-ai/issues",
-                "source": "https://github.com/filagora/filagora-ai/tree/v0.1.9"
+                "source": "https://github.com/filagora/filagora-ai/tree/v0.1.10"
             },
-            "time": "2026-11-29T21:48:02+00:00"
+            "time": "2026-12-03T01:31:16+00:00",
+            "published-time": "2026-12-03T01:31:32+00:00"
         },
         {
             "name": "filagora/filagora-ai-forums",
@@ -2046,16 +2047,16 @@
         },
         {
             "name": "filagora/filagora-memberships",
-            "version": "v0.1.5",
+            "version": "v0.1.6",
             "source": {
                 "type": "git",
                 "url": "https://github.com/filagora/filagora-memberships.git",
-                "reference": "a85e3ce44d7f97ddbfdd86a655d0288c2629e6c8"
+                "reference": "b08f9660cd5923017825354dd94d5395c25aab99"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/filagora/filagora-memberships/zipball/a85e3ce44d7f97ddbfdd86a655d0288c2629e6c8",
-                "reference": "a85e3ce44d7f97ddbfdd86a655d0288c2629e6c8",
+                "url": "https://api.github.com/repos/filagora/filagora-memberships/zipball/b08f9660cd5923017825354dd94d5395c25aab99",
+                "reference": "b08f9660cd5923017825354dd94d5395c25aab99",
                 "shasum": ""
             },
             "require": {
@@ -2104,10 +2105,10 @@
             ],
             "support": {
                 "issues": "https://github.com/filagora/filagora-memberships/issues",
-                "source": "https://github.com/filagora/filagora-memberships/tree/v0.1.5"
+                "source": "https://github.com/filagora/filagora-memberships/tree/v0.1.6"
             },
-            "time": "2026-11-27T20:50:18+00:00",
-            "published-time": "2026-11-27T20:50:32+00:00"
+            "time": "2026-12-03T01:31:10+00:00",
+            "published-time": "2026-12-03T01:31:27+00:00"
         },
         {
             "name": "filagora/filagora-messages",

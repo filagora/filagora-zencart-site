@@ -5,18 +5,28 @@ import MarkdownIt from 'markdown-it';
 // shown as inert text, and markdown-it refuses javascript: links itself.
 const markdown = new MarkdownIt({ html: false, linkify: false, breaks: true });
 
+// Images are off. An answer shaped by retrieved text (a forum post that made it into the model's
+// context) could otherwise point an image at an outside address with something the reader can see
+// in the query, and the browser would send it there without a click. A would-be image shows as a
+// plain link instead.
+markdown.disable('image');
+
 const defaultLinkOpen = markdown.renderer.rules.link_open
     || ((tokens, idx, options, env, self) => self.renderToken(tokens, idx, options));
 markdown.renderer.rules.link_open = (tokens, idx, options, env, self) => {
     tokens[idx].attrSet('target', '_blank');
     tokens[idx].attrSet('rel', 'noopener noreferrer');
+    // The destination shows on hover, so a link cannot hide where it goes behind its words.
+    tokens[idx].attrSet('title', tokens[idx].attrGet('href') || '');
 
     return defaultLinkOpen(tokens, idx, options, env, self);
 };
 
+export const markdownToHtml = (text) => markdown.render(text);
+
 export const renderMarkdown = (container, text) => {
     container.classList.remove('whitespace-pre-wrap');
-    container.innerHTML = markdown.render(text);
+    container.innerHTML = markdownToHtml(text);
 };
 
 export const getCsrfToken = () => {

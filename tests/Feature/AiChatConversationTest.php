@@ -6,6 +6,7 @@ use App\Models\User;
 use Filagora\Ai\Contracts\ChatProvider;
 use Filagora\Ai\Enums\AiChatMessageRole;
 use Filagora\Ai\Models\AiChatConversation;
+use Filagora\Ai\Models\AiChatUsage;
 use Filagora\Ai\Services\ChatRetrieval;
 use Filagora\Entitlements\Models\UserEntitlementGrant;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -130,6 +131,42 @@ class AiChatConversationTest extends TestCase
         $conversation = AiChatConversation::query()->where('user_id', $user->id)->firstOrFail();
         $this->assertSame(120, mb_strlen($conversation->title));
         $this->assertSame(2, $conversation->messages()->count());
+    }
+
+    public function test_a_person_over_the_hourly_limit_is_refused_before_anything_is_sent_to_the_provider(): void
+    {
+        config(['filagora-ai.chat.limits.per_hour' => 2, 'filagora-ai.chat.limits.per_day' => 0]);
+        $provider = new FakeChatProvider(['Answer']);
+        $this->app->instance(ChatProvider::class, $provider);
+        $user = $this->entitledUser();
+
+        $this->actingAs($user)->post(route('ai-chat.store'), ['message' => 'One'])->assertOk()->streamedContent();
+        $conversation = AiChatConversation::query()->where('user_id', $user->id)->firstOrFail();
+        $this->actingAs($user)->post(route('ai-chat.messages.store', $conversation), ['message' => 'Two'])->assertOk()->streamedContent();
+
+        $this->actingAs($user)->postJson(route('ai-chat.messages.store', $conversation), ['message' => 'Three'])
+            ->assertStatus(429)
+            ->assertJsonPath('message', __('filagora-ai::messages.chat_limits.hour'));
+        $this->actingAs($user)->postJson(route('ai-chat.store'), ['message' => 'Four'])->assertStatus(429);
+
+        $this->assertSame(2, $provider->calls);
+        $this->assertSame(2, $conversation->messages()->where('role', AiChatMessageRole::USER->value)->count());
+        $this->assertSame(1, AiChatConversation::query()->where('user_id', $user->id)->count());
+    }
+
+    public function test_a_person_who_has_spent_their_allowance_is_refused(): void
+    {
+        config(['filagora-ai.chat.allowance_usd' => 1.00, 'filagora-ai.chat.limits.per_hour' => 0, 'filagora-ai.chat.limits.per_day' => 0]);
+        $this->app->instance(ChatProvider::class, $provider = new FakeChatProvider(['Answer']));
+        $user = $this->entitledUser();
+        AiChatUsage::query()->create(['user_id' => $user->id, 'provider' => 'fake', 'model' => 'm', 'context' => 'ai_chat_reply', 'estimated_cost_usd' => 1.20, 'cost_basis' => 'tokens', 'succeeded' => true]);
+
+        $this->actingAs($user)->postJson(route('ai-chat.store'), ['message' => 'More'])
+            ->assertStatus(429)
+            ->assertJsonPath('message', __('filagora-ai::messages.chat_limits.allowance'));
+
+        $this->assertSame(0, $provider->calls);
+        $this->assertSame(0, AiChatConversation::query()->count());
     }
 
     public function test_deleting_a_conversation_removes_its_messages(): void

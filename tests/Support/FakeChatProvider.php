@@ -13,6 +13,9 @@ use RuntimeException;
  */
 class FakeChatProvider implements ChatProvider
 {
+    /** How many times a reply was asked for. */
+    public int $calls = 0;
+
     /**
      * @param  list<string>  $deltas
      */
@@ -33,6 +36,8 @@ class FakeChatProvider implements ChatProvider
 
     public function streamReply(array $messages, ?string $context = null, ?int $userId = null): Generator
     {
+        $this->calls++;
+
         if ($this->shouldFail) {
             throw new RuntimeException('fake provider failure');
         }

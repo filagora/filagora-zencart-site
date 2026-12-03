@@ -29,6 +29,7 @@ class ScheduleTest extends TestCase
             'stale push subscriptions' => ['filagora:push:prune-stale', '35 2 * * *'],
             'notification history' => ['notifications:prune', '40 2 * * *'],
             'trashed conversations' => ['filagora:messages:purge-trashed', '20 2 * * *'],
+            'membership reconciliation' => ['filagora:memberships:reconcile', '10 2 * * *'],
             'queue job records' => ['filament-jobs-monitor:prune', '50 2 * * *'],
             'failed jobs' => ['queue:prune-failed --hours=168', '55 2 * * *'],
             'database backup' => ['backup:run', '30 1 * * *'],

@@ -3,11 +3,13 @@
 namespace App\Http\Controllers;
 
 use App\Models\User;
+use Filagora\Ai\Exceptions\ChatLimitReached;
 use Filagora\Ai\Http\ChatReplyStream;
 use Filagora\Ai\Models\AiChatConversation;
 use Filagora\Ai\Services\AiChatService;
 use Filagora\Ai\Support\Abilities;
 use Illuminate\Database\Eloquent\Collection as EloquentCollection;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
@@ -46,12 +48,16 @@ class AiChatController extends Controller
         ]);
     }
 
-    public function store(Request $request): StreamedResponse
+    public function store(Request $request): StreamedResponse|JsonResponse
     {
         $user = $this->requireAiChatAccess();
         abort_unless($user->can('create', AiChatConversation::class), 403);
 
         $message = $this->validatedMessage($request);
+
+        if (($refusal = $this->refusal($user)) !== null) {
+            return $refusal;
+        }
 
         $conversation = $this->aiChatService->startConversation($user, $message);
         $this->aiChatService->recordUserMessage($conversation, $message);
@@ -59,12 +65,16 @@ class AiChatController extends Controller
         return $this->streamReply($conversation, $user, $message);
     }
 
-    public function sendMessage(Request $request, AiChatConversation $conversation): StreamedResponse
+    public function sendMessage(Request $request, AiChatConversation $conversation): StreamedResponse|JsonResponse
     {
         $user = $this->requireAiChatAccess();
         abort_unless($user->can('update', $conversation), 403);
 
         $message = $this->validatedMessage($request);
+
+        if (($refusal = $this->refusal($user)) !== null) {
+            return $refusal;
+        }
 
         $this->aiChatService->recordUserMessage($conversation, $message);
 
@@ -79,6 +89,21 @@ class AiChatController extends Controller
         $conversation->delete();
 
         return redirect()->route('ai-chat.index');
+    }
+
+    /**
+     * A refusal to answer, when this person has asked as much as the chat allows. Checked before the
+     * message is kept, so a refused question leaves nothing behind and nothing is sent to the provider.
+     */
+    private function refusal(User $user): ?JsonResponse
+    {
+        try {
+            $this->aiChatService->assertWithinLimits($user);
+        } catch (ChatLimitReached $limit) {
+            return response()->json(['message' => $limit->getMessage(), 'limit' => $limit->limit], 429);
+        }
+
+        return null;
     }
 
     private function streamReply(AiChatConversation $conversation, User $user, string $message): StreamedResponse
