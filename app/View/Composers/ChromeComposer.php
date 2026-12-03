@@ -119,7 +119,6 @@ class ChromeComposer
             'footerLegalMenuTitle' => $this->cms->navigationTitle('footer_legal'),
             'footerGithubBlockHtml' => $githubHtml,
             'footerNewsletterBlockHtml' => is_array($newsletterBlock?->data) ? (string) ($newsletterBlock->data['html'] ?? '') : '',
-            'footerGithubLogoUrl' => $githubLogoUrl,
             'homeIntroImageUrl' => $homeIntroImage?->publicUrl(),
             'homeIntroImageAlt' => $homeIntroImage?->alt_text,
             'homeIntroImageWidth' => $homeIntroImage?->width(),

@@ -9,18 +9,6 @@
         <div class="grid gap-8 md:grid-cols-2 xl:grid-cols-12">
             @if(($footerGithubBlockHtml ?? '') !== '')
                 {!! $footerGithubBlockHtml !!}
-            @else
-                <section class="xl:col-span-4">
-                    <h3 class="ui-footer-heading">Github</h3>
-                    <p class="mt-3 max-w-[420px] text-[0.98rem] leading-7 text-[color:var(--color-site-muted)]">
-                        Zen Cart is in constant development. Please join us on Github and find the latest code there!
-                    </p>
-                    @if(($footerGithubLogoUrl ?? '') !== '')
-                        <a class="ui-shell-panel mt-6 inline-flex rounded-2xl px-3.5 py-3" href="https://github.com/zencart/zencart" target="_blank" rel="noopener noreferrer">
-                            <img class="h-auto w-[148px] max-w-full" src="{{ $footerGithubLogoUrl }}" alt="Zen Cart on Github">
-                        </a>
-                    @endif
-                </section>
             @endif
 
             <section class="xl:col-span-2">
@@ -63,19 +51,6 @@
 
             @if(($footerNewsletterBlockHtml ?? '') !== '')
                 {!! $footerNewsletterBlockHtml !!}
-            @else
-                <section class="xl:col-span-4">
-                    <h3 class="ui-footer-heading">Newsletter</h3>
-                    <p class="mt-3 max-w-[620px] text-[0.98rem] leading-7 text-[color:var(--color-site-muted)]">
-                        When you sign up, you will receive a newsletter approximately every 2 months with news and updates about Zen Cart. We will not sell your email address or use it for any other purpose.
-                    </p>
-                    <a
-                        class="ui-btn-secondary mt-5 !px-6 !py-3 !text-sm"
-                        href="{{ route('newsletter.show') }}"
-                    >
-                        Click here to subscribe
-                    </a>
-                </section>
             @endif
         </div>
     </div>
