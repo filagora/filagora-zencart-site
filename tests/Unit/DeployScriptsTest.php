@@ -157,7 +157,7 @@ class DeployScriptsTest extends TestCase
     {
         $names = [
             'DEPLOY_PATH', 'DEPLOY_SHARED_ENV_PATH', 'DEPLOY_EXPECTED_HOSTNAME', 'DEPLOY_FORBIDDEN_ADDRESSES',
-            'DEPLOY_SMOKE_URLS', 'DEPLOY_SMOKE_RESOLVE', 'DEPLOY_SCHEDULER_SERVICE', 'DEPLOY_QUEUE_WORKER_SERVICES',
+            'DEPLOY_SMOKE_URLS', 'DEPLOY_SMOKE_RESOLVE', 'DEPLOY_SCHEDULER_SERVICE', 'DEPLOY_QUEUE_WORKER_SERVICES', 'DEPLOY_PRIVILEGED_HELPER',
             'DEPLOY_NIGHTWATCH_SERVICE',
         ];
 
@@ -332,5 +332,112 @@ class DeployScriptsTest extends TestCase
         foreach (['composer', 'github-actions', 'npm'] as $ecosystem) {
             $this->assertStringContainsString('package-ecosystem: '.$ecosystem, $config);
         }
+    }
+
+    /**
+     * A site as the helper sees it: a deploy path with a current and an older release, and its settings file.
+     *
+     * @return array{string, string, string} the deploy path, the settings file and the current group
+     */
+    private function helperSite(): array
+    {
+        $root = sys_get_temp_dir().'/helper-site-'.bin2hex(random_bytes(6));
+        mkdir($root.'/shared/storage/app', 0777, true);
+        mkdir($root.'/releases/r1/bootstrap/cache', 0777, true);
+        mkdir($root.'/releases/r1/public/js', 0777, true);
+        mkdir($root.'/releases/r2/bootstrap/cache', 0777, true);
+        file_put_contents($root.'/releases/r1/bootstrap/cache/config.php', '<?php return [];');
+        file_put_contents($root.'/shared/storage/app/file.txt', 'x');
+        symlink($root.'/releases/r2', $root.'/current');
+        $group = trim((string) shell_exec('id -gn'));
+        file_put_contents($root.'.conf', "DEPLOY_PATH={$root}\nDEPLOY_WEB_GROUP={$group}\n");
+
+        return [$root, $root.'.conf', $group];
+    }
+
+    /**
+     * @param  list<string>  $arguments
+     */
+    private function helper(string $conf, array $arguments): Process
+    {
+        $process = new Process([dirname(__DIR__, 2).'/scripts/deploy/host/filagora-deploy-helper', ...$arguments], null, ['FILAGORA_DEPLOY_CONF' => $conf]);
+        $process->setTimeout(30);
+        $process->run();
+
+        return $process;
+    }
+
+    public function test_the_helper_sets_modes_only_on_the_paths_it_is_for(): void
+    {
+        [$root, $conf] = $this->helperSite();
+
+        $this->assertSame(0, $this->helper($conf, ['permissions', 'code-cache', $root.'/releases/r1/bootstrap/cache'])->getExitCode());
+        $this->assertSame('750', $this->modeOf($root.'/releases/r1/bootstrap/cache'));
+        $this->assertSame('640', $this->modeOf($root.'/releases/r1/bootstrap/cache/config.php'));
+
+        $this->assertSame(0, $this->helper($conf, ['permissions', 'private', $root.'/shared/storage'])->getExitCode());
+        $this->assertSame('0', substr($this->modeOf($root.'/shared/storage/app/file.txt'), -1));
+
+        $this->assertSame(0, $this->helper($conf, ['permissions', 'public', $root.'/releases/r1/public/js'])->getExitCode());
+        $this->assertSame('5', substr($this->modeOf($root.'/releases/r1/public/js'), -1));
+    }
+
+    public function test_the_helper_refuses_a_path_or_a_set_it_is_not_for(): void
+    {
+        [$root, $conf] = $this->helperSite();
+        $outside = sys_get_temp_dir().'/helper-outside-'.bin2hex(random_bytes(6));
+        mkdir($outside);
+        chmod($outside, 0755);
+        symlink($outside, $root.'/shared/storage/escape');
+
+        $refused = [
+            ['permissions', 'private', $outside],
+            ['permissions', 'private', $root.'/releases/r1/bootstrap/cache'],
+            ['permissions', 'code-cache', $root.'/shared/storage'],
+            ['permissions', 'code-cache', $root.'/shared/storage/../releases/r1/bootstrap/cache x'],
+            ['permissions', 'private', $root.'/shared/storage/escape'],
+            ['permissions', 'private', $root.'/shared/storage/../../'],
+            ['permissions', 'anything', $root.'/shared/storage'],
+            ['prune', $outside],
+            ['prune', $root.'/releases/../shared'],
+            ['prune', $root.'/releases/r2'],
+            ['prune', $root.'/releases'],
+            ['rm', '-rf', '/'],
+            [],
+        ];
+
+        foreach ($refused as $arguments) {
+            $this->assertSame(1, $this->helper($conf, $arguments)->getExitCode(), implode(' ', $arguments));
+        }
+
+        $this->assertSame('755', $this->modeOf($outside), 'a symlink in storage was followed');
+        $this->assertDirectoryExists($root.'/releases/r2');
+        $this->assertDirectoryExists($root.'/shared');
+    }
+
+    public function test_the_helper_prunes_an_old_release_and_never_the_current_one(): void
+    {
+        [$root, $conf] = $this->helperSite();
+
+        $this->assertSame(0, $this->helper($conf, ['prune', $root.'/releases/r1'])->getExitCode());
+        $this->assertDirectoryDoesNotExist($root.'/releases/r1');
+        $this->assertSame(1, $this->helper($conf, ['prune', $root.'/releases/r2'])->getExitCode());
+        $this->assertDirectoryExists($root.'/releases/r2');
+    }
+
+    public function test_the_deploy_goes_through_the_helper_when_it_is_set(): void
+    {
+        [$root, $conf, $group] = $this->helperSite();
+        $log = $root.'.calls';
+        $helper = $this->fakeBin('helper', 'echo "$@" >> '.escapeshellarg($log));
+        $path = $this->fakeBin('sudo', 'if [ "${1:-}" = "-n" ]; then shift; fi; exec "$@"').':'.getenv('PATH');
+        $env = ['DEPLOY_PRIVILEGED_HELPER' => $helper.'/helper'];
+
+        $this->runShellFunction('\\(run_privileged\\|lock_code_cache\\)', 'lock_code_cache '.escapeshellarg($root.'/releases/r1/bootstrap/cache').' '.escapeshellarg($group), $path, $env);
+        $this->runShellFunction('\\(run_privileged\\|apply_group_permissions_if_owned\\|normalize_runtime_permissions\\)', 'normalize_runtime_permissions '.escapeshellarg($root.'/shared/storage').' '.escapeshellarg($group), $path, $env);
+
+        $calls = (string) file_get_contents($log);
+        $this->assertStringContainsString('permissions code-cache '.$root.'/releases/r1/bootstrap/cache', $calls);
+        $this->assertStringContainsString('permissions private '.$root.'/shared/storage', $calls);
     }
 }
