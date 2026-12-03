@@ -140,6 +140,12 @@ lock_code_cache() {
   local group_name="$2"
 
   mkdir -p "${path}"
+
+  if [ -n "${DEPLOY_PRIVILEGED_HELPER:-}" ]; then
+    run_privileged "${DEPLOY_PRIVILEGED_HELPER}" permissions code-cache "${path}"
+    return
+  fi
+
   run_privileged chgrp -R "${group_name}" "${path}"
   find "${path}" -type d -exec chmod 2750 {} +
   find "${path}" -type f -exec chmod 640 {} +
@@ -175,6 +181,18 @@ normalize_runtime_permissions() {
 
   mkdir -p "${path}"
   apply_group_permissions_if_owned "${path}" "${group_name}"
+
+  # With the host's helper installed (docs/deployment.md, "Narrow sudo rules") the deploy user is allowed that one
+  # program as root instead of chgrp, find and setfacl, which are each a way to run anything.
+  if [ -n "${DEPLOY_PRIVILEGED_HELPER:-}" ]; then
+    if [ "${dir_mode}" = 2775 ]; then
+      run_privileged "${DEPLOY_PRIVILEGED_HELPER}" permissions public "${path}"
+    else
+      run_privileged "${DEPLOY_PRIVILEGED_HELPER}" permissions private "${path}"
+    fi
+    return
+  fi
+
   run_privileged chgrp -R "${group_name}" "${path}"
   # "{} +" batches paths into as few chmod invocations as the argument limit
   # allows. With "{} \;" find forks one chmod per file, and this runs over
@@ -445,6 +463,7 @@ DEPLOY_MIN_FREE_MB="${DEPLOY_MIN_FREE_MB:-1024}"
 DEPLOY_QUEUE_WORKER_SERVICES="${DEPLOY_QUEUE_WORKER_SERVICES:-}"
 # The systemd unit running `nightwatch:agent`; empty skips the restart.
 DEPLOY_NIGHTWATCH_SERVICE="${DEPLOY_NIGHTWATCH_SERVICE:-}"
+DEPLOY_PRIVILEGED_HELPER="${DEPLOY_PRIVILEGED_HELPER:-}"
 # What `site:check-env` does with the shared .env before the switch: `off` skips it, `warn` prints the
 # keys that need attention and carries on, `strict` fails the deploy on them.
 DEPLOY_ENV_CHECK="${DEPLOY_ENV_CHECK:-warn}"
@@ -763,7 +782,11 @@ if [ "${#releases[@]}" -gt "${DEPLOY_KEEP_RELEASES}" ]; then
       # the prune step, after the new release is already live, so pruning
       # silently never recovers on its own. Route through the same privileged
       # path the rest of the script already uses for ownership repair.
-      run_privileged rm -rf "${release_path}"
+      if [ -n "${DEPLOY_PRIVILEGED_HELPER:-}" ]; then
+        run_privileged "${DEPLOY_PRIVILEGED_HELPER}" prune "${release_path}"
+      else
+        run_privileged rm -rf "${release_path}"
+      fi
     fi
   done
 fi

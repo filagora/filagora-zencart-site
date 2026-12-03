@@ -45,6 +45,7 @@ environment; Actions masks secrets there, and nothing else. Never move one of th
 | `DEPLOY_SHARED_ENV_PATH` | `<DEPLOY_PATH>/shared/.env` | the environment file |
 | `DEPLOY_SCHEDULER_SERVICE` | empty | systemd unit running `schedule:work`; restarted if set |
 | `DEPLOY_NIGHTWATCH_SERVICE` | empty | systemd unit running `nightwatch:agent`; restarted if set |
+| `DEPLOY_PRIVILEGED_HELPER` | empty | path of the root-owned helper the deploy user may run with sudo (see *One-time setup*); empty uses `chgrp`, `find`, `setfacl` and `rm` directly |
 | `DEPLOY_QUEUE_WORKER_SERVICES` | empty | comma-separated units; must be active after the deploy |
 | `DEPLOY_EXPECTED_HOSTNAME` | empty | refuse to run unless `hostname` equals this |
 | `DEPLOY_FORBIDDEN_ADDRESSES` | empty | comma-separated addresses; refuse to run if the host has any of them (a copy of production keeps its hostname, so use this to keep it from deploying to the real host) |
@@ -83,11 +84,25 @@ Two inputs are chosen per run: `run_adopt` and `run_search_reindex`.
    Because the repository is public, also keep *Settings, Actions, General, Fork pull request workflows* on
    "Require approval for all external contributors", leave the runner's labels off any workflow that runs on a
    pull request (none does), and install [the runner guard](#the-runner-guard) before the runner takes a job.
-2. **Passwordless sudo for the deploy user**, limited to what the scripts run: `chgrp`, `chmod`, `find`,
-   `setfacl` and `rm` on paths under `DEPLOY_PATH`, and `systemctl reload` of the PHP-FPM and web services (and
-   `restart` of the scheduler and Nightwatch units, if set). The script stops with a clear message if `sudo -n` is refused.
+2. **Passwordless sudo for the deploy user**, limited to the helper and the service commands. Do not allow
+   `chgrp`, `find`, `setfacl` or `rm` themselves: `find -exec` is a root shell, and `rm -rf <dir>/*` in sudoers
+   matches `../` too, so each is a way to run or delete anything as root. Install the helper
+   [`scripts/deploy/host/filagora-deploy-helper`](../scripts/deploy/host/filagora-deploy-helper) once, by hand, as root
+   (not from a release, which the deploy user can change), and give it its two settings:
+
+       sudo install -o root -g root -m 0755 scripts/deploy/host/filagora-deploy-helper /usr/local/sbin/filagora-deploy-helper
+       printf 'DEPLOY_PATH=<DEPLOY_PATH>\nDEPLOY_WEB_GROUP=<web group>\n' | sudo tee /etc/filagora-deploy.conf
+       sudo chown root:root /etc/filagora-deploy.conf && sudo chmod 0644 /etc/filagora-deploy.conf
+
+   Set the secret `DEPLOY_PRIVILEGED_HELPER` to `/usr/local/sbin/filagora-deploy-helper`. The helper sets modes and
+   the web group on `shared/storage` and a release's `bootstrap/cache`, `public/js` and `public/css`, and prunes an
+   old release, and nothing else: it refuses other paths, symlinks and the current release. Then the sudoers entry is
+   only that program and the service commands (`systemctl reload` of the PHP-FPM and web services, `restart` of the
+   scheduler and Nightwatch units, if set). Without the secret the scripts fall back to the older direct commands, so
+   switch the secret on, deploy once, and only then remove the old sudoers rules. The script stops with a clear
+   message if `sudo -n` is refused.
 3. **The `production` environment.** In *Settings, Environments* create `production`, add required reviewers (so
-   a deploy waits for an approval), restrict it to the `master` branch, and set the secrets and variables in the tables above.
+   a deploy waits for a second person's approval; without them one stolen token can ship code), restrict it to the `master` branch, and set the secrets and variables in the tables above.
 4. **The server.** Create `DEPLOY_PATH/shared/.env` (see below), the PHP-FPM pool and the nginx server block that
    serves `DEPLOY_PATH/current/public`, and the systemd units for the scheduler and queue workers if you use them.
 5. **Protect `master`** (required reviews and status checks), since a deploy runs whatever is on it.

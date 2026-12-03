@@ -1,0 +1,107 @@
+#!/usr/bin/env bash
+# The only thing the deploy user may run as root.
+#
+# Installed once on the host, owned by root and not writable by anyone else, outside the repository and every
+# release (for example /usr/local/sbin/filagora-deploy-helper). sudoers then allows this one program instead of
+# chgrp, find, setfacl and rm, each of which can be turned into a root shell or into deleting any file.
+#
+# It reads two settings from a root-owned file, /etc/filagora-deploy.conf:
+#
+#   DEPLOY_PATH=/path/to/the/site        # the directory holding releases/, shared/ and current
+#   DEPLOY_WEB_GROUP=www-data            # the group of the web server and PHP-FPM
+#
+# and does two things, only under DEPLOY_PATH:
+#
+#   permissions <private|public|code-cache> <path>
+#       private     shared/storage                    web group read and write, nobody else   (2770, 660, ACL)
+#       public      releases/<id>/public/js and /css  web group read and write, others read   (2775, 664, ACL)
+#       code-cache  releases/<id>/bootstrap/cache     web group read only, nobody else        (2750, 640)
+#   prune <path>
+#       removes releases/<id>, never the current release.
+#
+# Whatever the caller passes is checked here, because the caller is the account this program protects against.
+set -euo pipefail
+
+conf=/etc/filagora-deploy.conf
+# A non-root caller gains nothing from choosing the file, and the tests need to.
+if [ "$(id -u)" -ne 0 ]; then
+  conf="${FILAGORA_DEPLOY_CONF:-${conf}}"
+fi
+
+fail() {
+  echo "filagora-deploy-helper: $*" >&2
+  exit 1
+}
+
+[ -r "${conf}" ] || fail "cannot read ${conf}"
+DEPLOY_PATH=""
+DEPLOY_WEB_GROUP=""
+# shellcheck disable=SC1090
+. "${conf}"
+[ -n "${DEPLOY_PATH}" ] && [ -n "${DEPLOY_WEB_GROUP}" ] || fail "${conf} must set DEPLOY_PATH and DEPLOY_WEB_GROUP"
+
+root="$(realpath -e -- "${DEPLOY_PATH}")" || fail "DEPLOY_PATH does not exist"
+getent group "${DEPLOY_WEB_GROUP}" >/dev/null || fail "unknown group ${DEPLOY_WEB_GROUP}"
+
+# Plain characters only: a release or path with anything odd in it is not one this deploy made.
+safe_path() {
+  case "$1" in
+    *[!A-Za-z0-9_./-]* | '') return 1 ;;
+  esac
+}
+
+permissions() {
+  local set="$1" given="$2" real dir_mode file_mode acl=0
+
+  safe_path "${given}" || fail "unusual characters in the path"
+  [ ! -L "${given}" ] || fail "the path is a symlink"
+  real="$(realpath -e -- "${given}")" || fail "no such path"
+
+  case "${set}" in
+    private)
+      [[ "${real}" == "${root}/shared/storage" || "${real}" == "${root}/shared/storage/"* ]] || fail "private applies to shared/storage only"
+      dir_mode=2770 file_mode=660 acl=1
+      ;;
+    public)
+      [[ "${real}" =~ ^${root}/releases/[A-Za-z0-9_.-]+/public/(js|css)$ ]] || fail "public applies to a release's public/js and public/css only"
+      dir_mode=2775 file_mode=664 acl=1
+      ;;
+    code-cache)
+      [[ "${real}" =~ ^${root}/releases/[A-Za-z0-9_.-]+/bootstrap/cache$ ]] || fail "code-cache applies to a release's bootstrap/cache only"
+      dir_mode=2750 file_mode=640
+      ;;
+    *) fail "unknown set ${set}" ;;
+  esac
+
+  chgrp -h -R -P -- "${DEPLOY_WEB_GROUP}" "${real}"
+  find -P "${real}" -xdev -type d -exec chmod "${dir_mode}" {} +
+  find -P "${real}" -xdev -type f -exec chmod "${file_mode}" {} +
+
+  if [ "${acl}" = 1 ] && command -v setfacl >/dev/null 2>&1; then
+    setfacl -R -P -m "g:${DEPLOY_WEB_GROUP}:rwx" "${real}"
+    setfacl -R -P -d -m "g:${DEPLOY_WEB_GROUP}:rwx" "${real}"
+  fi
+}
+
+prune() {
+  local given="$1" name target current
+
+  safe_path "${given}" || fail "unusual characters in the path"
+  name="$(basename -- "${given}")"
+  [[ "${name}" =~ ^[A-Za-z0-9_.-]+$ ]] && [ "${name}" != "." ] && [ "${name}" != ".." ] || fail "not a release name"
+  [ "$(dirname -- "${given}")" = "${root}/releases" ] || [ "$(dirname -- "${given}")" = "${DEPLOY_PATH}/releases" ] || fail "not directly under releases/"
+
+  target="${root}/releases/${name}"
+  [ -d "${target}" ] && [ ! -L "${target}" ] || fail "not a release directory"
+
+  current="$(readlink -f -- "${root}/current" 2>/dev/null || true)"
+  [ "${current}" != "${target}" ] || fail "that is the current release"
+
+  rm -rf --one-file-system -- "${target}"
+}
+
+case "${1:-}" in
+  permissions) [ "$#" -eq 3 ] || fail "usage: permissions <set> <path>"; permissions "$2" "$3" ;;
+  prune) [ "$#" -eq 2 ] || fail "usage: prune <path>"; prune "$2" ;;
+  *) fail "usage: permissions <set> <path> | prune <path>" ;;
+esac
