@@ -18,6 +18,14 @@ class NewsletterSignupTest extends TestCase
 {
     use RefreshDatabase, SeedsSitePages;
 
+    /** The site has signups closed; these tests are of the signup pages as they work once reopened. */
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        config(['filagora-newsletters.routes.signup' => true]);
+    }
+
     public function test_newsletter_signup_creates_pending_subscriber_and_sends_confirmation_notification(): void
     {
         Notification::fake();

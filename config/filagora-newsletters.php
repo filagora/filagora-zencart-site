@@ -22,6 +22,12 @@ return [
     // site's own, in its layout.
     'routes' => [
         'enabled' => true,
+
+        // No newsletter is being sent for now, so no new signups are taken. The signup page sends
+        // visitors home and the profile offers no opt-in; the signed confirm, unsubscribe and click
+        // links keep working. Set back to true to start newsletters again.
+        'signup' => false,
+        'closed_redirect' => '/',
         'prefix' => 'newsletter',
         'middleware' => ['web'],
         'signup_per_minute' => 5,

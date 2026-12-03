@@ -20,6 +20,7 @@ return [
         'in_app_preferences_updated' => 'Notification bell preferences updated.',
         'newsletter_subscribed' => 'Newsletter subscription updated.',
         'newsletter_unsubscribed' => 'Newsletter subscription removed.',
+        'newsletter_closed' => 'The newsletter is not taking new subscriptions at the moment.',
         'avatar_updated' => 'Avatar updated.',
         'avatar_removed' => 'Avatar removed.',
     ],

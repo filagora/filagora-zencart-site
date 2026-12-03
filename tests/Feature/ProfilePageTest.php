@@ -754,6 +754,8 @@ class ProfilePageTest extends TestCase
 
     public function test_authenticated_user_can_manage_newsletter_consent_from_profile(): void
     {
+        config(['filagora-newsletters.routes.signup' => true]);
+
         $user = $this->makeAcknowledgedUser([
             'email' => 'Subscriber@Example.test',
             'name' => 'Subscriber Name',

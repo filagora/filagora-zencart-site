@@ -10,7 +10,9 @@
             <div class="rounded-2xl border border-[#e6dccb] bg-white p-8 text-center shadow-[0_14px_28px_rgba(15,33,51,0.06)]">
                 <h1 class="text-4xl font-black text-[#0f2133]">You are unsubscribed.</h1>
                 <p class="mt-4 text-[1rem] leading-7 text-[#4b5968]">This email address will no longer receive the Zen Cart newsletter.</p>
-                <a href="{{ route('newsletter.show') }}" class="ui-btn-primary mt-6">Newsletter Signup</a>
+                @if(app(\Filagora\Newsletters\Services\Subscribers::class)->signupsOpen())
+                    <a href="{{ route('newsletter.show') }}" class="ui-btn-primary mt-6">Newsletter Signup</a>
+                @endif
             </div>
         </div>
     </section>
