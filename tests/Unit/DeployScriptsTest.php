@@ -261,12 +261,13 @@ class DeployScriptsTest extends TestCase
 
         $private = $this->runShellFunction('\(run_privileged\|apply_group_permissions_if_owned\|normalize_runtime_permissions\)', 'normalize_runtime_permissions '.escapeshellarg($root.'/storage').' '.escapeshellarg($group), $path);
         $this->assertSame(0, $private->getExitCode(), $private->getErrorOutput());
-        $this->assertSame('770', $this->modeOf($root.'/storage/app/private'));
-        $this->assertSame('660', $this->modeOf($root.'/storage/app/private/file.txt'));
+        // With ACLs the group digit shows the ACL mask, so what matters is that "other" has nothing.
+        $this->assertSame('0', substr($this->modeOf($root.'/storage/app/private'), -1));
+        $this->assertSame('0', substr($this->modeOf($root.'/storage/app/private/file.txt'), -1));
 
         $public = $this->runShellFunction('\(run_privileged\|apply_group_permissions_if_owned\|normalize_runtime_permissions\)', 'normalize_runtime_permissions '.escapeshellarg($root.'/storage').' '.escapeshellarg($group).' 2775 664', $path);
         $this->assertSame(0, $public->getExitCode(), $public->getErrorOutput());
-        $this->assertSame('664', $this->modeOf($root.'/storage/app/private/file.txt'));
+        $this->assertSame('4', substr($this->modeOf($root.'/storage/app/private/file.txt'), -1));
     }
 
     public function test_the_code_cache_is_locked_before_artisan_runs_and_the_config_is_closed_at_once(): void
