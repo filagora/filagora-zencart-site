@@ -136,13 +136,15 @@ class ThreadViewCountTest extends TestCase
         }
     }
 
-    public function test_thread_show_page_displays_view_count(): void
+    public function test_thread_show_page_counts_the_view_without_showing_it_in_the_header(): void
     {
         $thread = $this->createPublicThread(['view_count' => 41]);
 
         $this->get(route('threads.show', $thread))
             ->assertOk()
-            ->assertSee('Views: 42');
+            ->assertDontSee('Views:');
+
+        $this->assertSame(42, $thread->fresh()->view_count);
     }
 
     public function test_thread_list_displays_view_count(): void
