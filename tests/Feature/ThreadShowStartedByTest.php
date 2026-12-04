@@ -3,7 +3,6 @@
 namespace Tests\Feature;
 
 use App\Models\User;
-use App\Support\LocalTime;
 use Filagora\Forums\Enums\ForumVisibility;
 use Filagora\Forums\Models\ForumGroup;
 use Filagora\ZenCart\Models\Forum;
@@ -16,18 +15,24 @@ class ThreadShowStartedByTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_thread_header_says_who_started_the_thread_and_when(): void
+    public function test_thread_header_has_no_started_by_or_results_line_and_groups_the_buttons(): void
     {
         $author = User::factory()->create(['username' => 'IDEASLady']);
         $thread = $this->threadBy($author);
 
         $html = $this->get(route('threads.show', $thread))->assertOk()->getContent();
 
-        $this->assertStringContainsString('Started by', $html);
-        $this->assertMatchesRegularExpression(
-            '#Started by\s*<a [^>]*href="'.preg_quote(route('members.show', ['user' => $author->id]), '#').'"[^>]*>IDEASLady</a>\s*on\s*'.preg_quote(LocalTime::format($thread->created_at), '#').'#',
-            $html
-        );
+        $this->assertStringNotContainsString('Started by', $html);
+        $this->assertStringNotContainsString('Views:', $html);
+        $this->assertDoesNotMatchRegularExpression('/Results\s+\d+ to \d+ of/', $html);
+
+        $header = substr($html, $start = strpos($html, '<header class="mb-4'), strpos($html, '</header>') - $start);
+        $reply = strpos($header, '>Reply<');
+        $subscribe = strpos($header, '>Subscribe<');
+
+        $this->assertNotFalse($reply);
+        $this->assertNotFalse($subscribe);
+        $this->assertLessThan($subscribe, $reply, 'Subscribe sits beside Reply');
     }
 
     public function test_posts_leave_room_for_the_sticky_header_when_jumped_to(): void

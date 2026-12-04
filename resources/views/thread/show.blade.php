@@ -56,22 +56,30 @@
                         <span class="{{ $threadPinBadgeClass }}">Rejected</span>
                     @endif
                 </div>
-                @php
-                    $threadStarter = $thread->author;
-                    $threadStarterLink = $threadStarter
-                        ? '<a class="font-semibold hover:underline focus-visible:underline" href="' . e(route('members.show', ['user' => $threadStarter->id])) . '">' . e($threadStarter->username ?? $threadStarter->name ?? 'Unknown') . '</a>'
-                        : e(__('forum.thread.unknown_author'));
-                @endphp
-                <p class="mt-1 text-xs text-[#5c6570]">
-                    {!! __('forum.thread.started_by', ['author' => $threadStarterLink, 'date' => e(\App\Support\LocalTime::format($thread->created_at))]) !!}
-                    &middot; Views: {{ number_format((int) $thread->view_count) }}
-                </p>
             </div>
             <div class="inline-flex flex-wrap items-center gap-2">
                 @if($canReply)
                     <a href="#reply" class="{{ $threadPrimaryActionClass }}" data-thread-reply>Reply</a>
                 @elseif(!auth()->check())
                     <button type="button" class="{{ $threadPrimaryActionClass }}" data-auth-modal-url="/login">Reply</button>
+                @endif
+                @if($canManageSubscriptions)
+                    @if($isSubscribed ?? false)
+                        <form method="post" action="{{ route('threads.unsubscribe', $thread) }}">
+                            @csrf
+                            <button type="submit" class="{{ $threadActionButtonClass }}">Unsubscribe</button>
+                        </form>
+                    @else
+                        <form method="post" action="{{ route('threads.subscribe', $thread) }}">
+                            @csrf
+                            <button type="submit" class="{{ $threadActionButtonClass }}">Subscribe</button>
+                        </form>
+                    @endif
+                @elseif(!auth()->check())
+                    <button type="button" class="{{ $threadActionButtonClass }}" data-auth-modal-url="/login">Subscribe</button>
+                @endif
+                @if($canUseThreadAssist ?? false)
+                    <button type="button" class="{{ $threadActionButtonClass }}" data-thread-assist-open>AI assist</button>
                 @endif
                 @if($canModerateThread ?? false)
                     <details class="relative" data-mod-menu>
@@ -129,31 +137,6 @@
                             <button type="button" class="{{ $menuItemClass }}" data-select-posts-toggle>{{ __('forum.relocate.select.enter') }}&hellip;</button>
                         </div>
                     </details>
-                @endif
-            </div>
-        </div>
-        <div class="mt-3 flex flex-col items-start justify-between gap-2 border-t border-[#d8d1c8] pt-3 md:flex-row md:items-center">
-            <div class="text-sm text-[#5c6570]">
-                Results {{ number_format($posts->firstItem() ?? 0) }} to {{ number_format($posts->lastItem() ?? 0) }} of {{ number_format($postCount) }}
-            </div>
-            <div class="inline-flex items-center gap-2">
-                @if($canManageSubscriptions)
-                    @if($isSubscribed ?? false)
-                        <form method="post" action="{{ route('threads.unsubscribe', $thread) }}">
-                            @csrf
-                            <button type="submit" class="{{ $threadActionButtonClass }}">Unsubscribe</button>
-                        </form>
-                    @else
-                        <form method="post" action="{{ route('threads.subscribe', $thread) }}">
-                            @csrf
-                            <button type="submit" class="{{ $threadActionButtonClass }}">Subscribe</button>
-                        </form>
-                    @endif
-                @elseif(!auth()->check())
-                    <button type="button" class="{{ $threadActionButtonClass }}" data-auth-modal-url="/login">Subscribe</button>
-                @endif
-                @if($canUseThreadAssist ?? false)
-                    <button type="button" class="{{ $threadActionButtonClass }}" data-thread-assist-open>AI assist</button>
                 @endif
             </div>
         </div>
