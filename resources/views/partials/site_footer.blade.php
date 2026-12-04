@@ -9,6 +9,10 @@
         <div class="grid gap-8 md:grid-cols-2 xl:grid-cols-12">
             @if(($footerGithubBlockHtml ?? '') !== '')
                 {!! $footerGithubBlockHtml !!}
+            @elseif(($footerGithubBlock ?? null) !== null)
+                <section class="xl:col-span-4">
+                    @include('cms.partials.block', ['block' => $footerGithubBlock])
+                </section>
             @endif
 
             <section class="xl:col-span-2">
@@ -51,6 +55,10 @@
 
             @if(($footerNewsletterBlockHtml ?? '') !== '')
                 {!! $footerNewsletterBlockHtml !!}
+            @elseif(($footerNewsletterBlock ?? null) !== null)
+                <section class="xl:col-span-4">
+                    @include('cms.partials.block', ['block' => $footerNewsletterBlock])
+                </section>
             @endif
         </div>
     </div>

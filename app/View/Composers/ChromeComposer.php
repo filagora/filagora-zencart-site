@@ -85,6 +85,19 @@ class ChromeComposer
     }
 
     /**
+     * A footer slot holds Raw HTML as a rule, drawn as it is. A block of any other type (an Image, say)
+     * has no `html`, so the page draws it as it would draw it in a page.
+     */
+    private function footerBlockOfOtherType(mixed $block): mixed
+    {
+        if ($block === null || $block->type === 'raw_html') {
+            return null;
+        }
+
+        return $block;
+    }
+
+    /**
      * @return array<string, mixed>
      */
     private function build(Request $request, mixed $user, bool $impersonating): array
@@ -118,7 +131,9 @@ class ChromeComposer
             'footerUsefulMenuTitle' => $this->cms->navigationTitle('footer_useful'),
             'footerLegalMenuTitle' => $this->cms->navigationTitle('footer_legal'),
             'footerGithubBlockHtml' => $githubHtml,
+            'footerGithubBlock' => $this->footerBlockOfOtherType($githubBlock),
             'footerNewsletterBlockHtml' => is_array($newsletterBlock?->data) ? (string) ($newsletterBlock->data['html'] ?? '') : '',
+            'footerNewsletterBlock' => $this->footerBlockOfOtherType($newsletterBlock),
             'homeIntroImageUrl' => $homeIntroImage?->publicUrl(),
             'homeIntroImageAlt' => $homeIntroImage?->alt_text,
             'homeIntroImageWidth' => $homeIntroImage?->width(),
