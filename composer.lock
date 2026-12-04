@@ -1654,8 +1654,7 @@
                 "issues": "https://github.com/filagora/filagora-cms/issues",
                 "source": "https://github.com/filagora/filagora-cms/tree/v0.4.11"
             },
-            "time": "2026-12-04T19:00:30+00:00",
-            "published-time": "2026-12-04T19:02:10+00:00"
+            "time": "2026-12-04T19:00:30+00:00"
         },
         {
             "name": "filagora/filagora-compliance",
@@ -15245,5 +15244,5 @@
         "php": "^8.4"
     },
     "platform-dev": {},
-    "plugin-api-version": "2.11.0"
+    "plugin-api-version": "2.9.0"
 }
