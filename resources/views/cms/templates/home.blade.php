@@ -1,6 +1,6 @@
 @extends('layouts.main')
 
-@section('title', $page->seo_title ?: $page->title)
+@section('title', $page->seo_title ?: $page->displayTitle())
 @section('meta_description', \App\Support\MetaDescription::forPage($page))
 @section('main_class', '')
 

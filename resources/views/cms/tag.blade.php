@@ -12,7 +12,7 @@
             @forelse($pages as $page)
                 <li>
                     <a href="{{ route('cms.pages.show', ['slug' => $page->slug]) }}" class="font-semibold text-[#8f3f1f] hover:text-[#6f2f16]">
-                        {{ $page->title }}
+                        {{ $page->displayTitle() }}
                     </a>
                 </li>
             @empty
