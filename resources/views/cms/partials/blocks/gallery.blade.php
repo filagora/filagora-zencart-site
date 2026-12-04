@@ -12,7 +12,7 @@
             @endphp
             @if($url !== '')
                 <figure>
-                    <img src="{{ $url }}" alt="{{ $alt }}" class="w-full rounded-lg border border-[#d8d1c8]">
+                    <img src="{{ $url }}" alt="{{ $alt }}" class="aspect-[4/3] w-full rounded-lg border border-[#d8d1c8] bg-white object-contain">
                     @if($caption !== '')
                         <figcaption class="mt-2 text-sm text-[#5c4a3d]">@cmsMarkdownInline($caption)</figcaption>
                     @endif
