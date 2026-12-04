@@ -10,7 +10,6 @@
             <meta name="vapid-public-key" content="{{ config('webpush.vapid.public_key') }}">
         @endif
     @endauth
-    <meta name="author" content="">
     @php
         // A page that has no description of its own (or sets an empty one, as a CMS
         // page without an SEO description does) falls back to the site default.
