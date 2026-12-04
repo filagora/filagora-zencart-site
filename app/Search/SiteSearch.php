@@ -294,14 +294,14 @@ class SiteSearch
         $tokens = Relevance::tokens($query);
 
         return $this->pages->pages($query, 1, self::PRELOAD_LIMIT, MatchingStrategy::Last)->getCollection()
-            ->sortByDesc(fn ($page): int => Relevance::score((string) $page->title, $tokens, 12)
+            ->sortByDesc(fn ($page): int => Relevance::score($page->displayTitle(), $tokens, 12)
                 + Relevance::score((string) ($page->excerpt ?? ''), $tokens, 5)
                 + Relevance::score((string) ($page->seo_title ?? ''), $tokens, 4)
                 + Relevance::score((string) ($page->seo_description ?? ''), $tokens, 3)
                 + Relevance::score($this->blockText->forPage($page), $tokens, 2))
             ->take(self::SECTION_RESULT_LIMIT)
             ->map(fn ($page): array => [
-                'title' => (string) $page->title,
+                'title' => $page->displayTitle(),
                 'url' => route('cms.pages.show', ['slug' => $page->slug]),
                 'note' => Str::limit((string) ($page->excerpt ?? $page->seo_description ?? ''), 180),
             ])->values()->all();

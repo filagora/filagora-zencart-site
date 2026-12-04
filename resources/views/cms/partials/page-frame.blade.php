@@ -10,7 +10,9 @@
 
 <section class="cms-page-shell">
     <div @class($frameClasses)>
-        <h1 class="text-3xl font-black text-[#20170f]">{{ $page->title }}</h1>
+        @if(filled($page->page_heading))
+            <h1 class="text-3xl font-black text-[#20170f]">{{ $page->page_heading }}</h1>
+        @endif
 
         @if($page->excerpt)
             <p class="mt-4 leading-relaxed text-[#5c4a3d]">{{ $page->excerpt }}</p>

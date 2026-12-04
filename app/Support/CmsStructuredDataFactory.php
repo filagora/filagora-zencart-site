@@ -55,11 +55,11 @@ class CmsStructuredDataFactory
 
     private function headlineFor(CmsPage $page): string
     {
-        return trim((string) ($page->seo_title ?: $page->title));
+        return trim((string) ($page->seo_title ?: $page->displayTitle()));
     }
 
     private function descriptionFor(CmsPage $page): string
     {
-        return trim((string) ($page->seo_description ?: $page->excerpt ?: $page->title));
+        return trim((string) ($page->seo_description ?: $page->excerpt ?: $page->displayTitle()));
     }
 }

@@ -1,6 +1,6 @@
 @extends('layouts.main')
 
-@section('title', $page->seo_title ?: $page->title)
+@section('title', $page->seo_title ?: $page->displayTitle())
 @section('meta_description', \App\Support\MetaDescription::forPage($page))
 @section('main_class', '')
 @section('back_to_top', '1')
@@ -11,7 +11,7 @@
     @empty
         <section class="cms-page-shell">
             <div class="cms-page-frame">
-                <h1 class="text-3xl font-black text-[#20170f]">{{ $page->title }}</h1>
+                <h1 class="text-3xl font-black text-[#20170f]">{{ $page->displayTitle() }}</h1>
                 <p class="mt-4 text-[#5c4a3d]">No content blocks yet.</p>
             </div>
         </section>

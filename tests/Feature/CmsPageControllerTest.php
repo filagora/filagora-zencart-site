@@ -448,6 +448,7 @@ class CmsPageControllerTest extends TestCase
             [
                 'custom_route' => '/privacy',
                 'title' => 'Privacy From CMS',
+                'page_heading' => 'Privacy From CMS',
                 'status' => CmsPageStatus::PUBLISHED,
                 'published_at' => now()->subMinute(),
                 'seo_title' => 'Managed Privacy Title',
@@ -1435,6 +1436,7 @@ class CmsPageControllerTest extends TestCase
             [
                 'custom_route' => '/cookie-policy',
                 'title' => 'Cookie Policy From CMS',
+                'page_heading' => 'Cookie Policy From CMS',
                 'status' => CmsPageStatus::PUBLISHED,
                 'published_at' => now()->subMinute(),
             ]
@@ -1508,6 +1510,7 @@ class CmsPageControllerTest extends TestCase
         $this->assertArrayHasExactKeys($payload, [
             'id',
             'legacy_vbulletin_content_id',
+            'page_heading',
             'slug',
             'custom_route',
             'title',
@@ -1564,6 +1567,7 @@ class CmsPageControllerTest extends TestCase
         $this->assertArrayHasExactKeys($payload, [
             'id',
             'legacy_vbulletin_content_id',
+            'page_heading',
             'slug',
             'custom_route',
             'title',
