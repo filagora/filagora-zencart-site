@@ -73,6 +73,37 @@ class SiteFooterBlocksTest extends TestCase
         $this->get(route('about'))->assertOk()->assertSee('Find us on Github', false);
     }
 
+    public function test_a_newsletter_block_of_another_type_is_drawn_in_its_section(): void
+    {
+        CmsBlock::query()->updateOrCreate(['slug' => 'footer_newsletter'], [
+            'type' => 'image',
+            'name' => null,
+            'sort_order' => 0,
+            'data' => ['url' => 'https://example.test/box.webp', 'alt' => 'Boxed Zen Cart', 'size' => 'small', 'align' => 'center'],
+            'is_reusable' => true,
+            'is_published' => true,
+        ]);
+
+        $this->get(route('about'))
+            ->assertOk()
+            ->assertSee('alt="Boxed Zen Cart"', false)
+            ->assertSee('https://example.test/box.webp', false);
+    }
+
+    public function test_a_github_block_of_another_type_is_drawn_in_its_section(): void
+    {
+        CmsBlock::query()->updateOrCreate(['slug' => 'footer_github'], [
+            'type' => 'image',
+            'name' => null,
+            'sort_order' => 0,
+            'data' => ['url' => 'https://example.test/gh.webp', 'alt' => 'Github mark'],
+            'is_reusable' => true,
+            'is_published' => true,
+        ]);
+
+        $this->get(route('about'))->assertOk()->assertSee('alt="Github mark"', false);
+    }
+
     public function test_the_stylesheet_keeps_the_utility_classes_only_the_footer_blocks_use(): void
     {
         // The blocks' HTML lives in the database, so the build finds these classes only in the safelist.
