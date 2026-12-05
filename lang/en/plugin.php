@@ -4,6 +4,7 @@ return [
     'flash' => [
         'initial_release_live' => 'Your plugin and initial release are now live.',
         'initial_release_pending_review' => 'Your plugin and initial release have been submitted and are pending review.',
+        'support_thread_not_created' => 'Your plugin was submitted, but its support thread could not be created: :reason',
         'release_live' => 'Your release is now live.',
         'release_pending_review' => 'Your release has been submitted and is pending review.',
         'release_zc_versions_updated' => 'Compatible Zen Cart versions updated.',

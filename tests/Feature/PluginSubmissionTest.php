@@ -345,6 +345,62 @@ class PluginSubmissionTest extends TestCase
         $this->assertSame('Blank Title Plugin', Thread::query()->whereKey($threadId)->value('title'));
     }
 
+    public function test_a_refused_submission_does_not_create_a_support_thread(): void
+    {
+        Storage::fake('public');
+        [$user, $type, $supportForum] = $this->pluginSubmitFixtures('refused-no-thread');
+
+        // The zip's version folder says 2.0.0, the form says 1.0.0: the release is refused.
+        $refusedPayload = [
+            'name' => 'Refused First Plugin',
+            'plugin_type_id' => $type->id,
+            'support_thread_mode' => 'create',
+            'support_thread_forum_id' => $supportForum->id,
+            'release_version' => '1.0.0',
+            'release_encapsulated' => 'yes',
+        ];
+
+        $this->actingAs($user)->post(route('plugins.store'), $refusedPayload + [
+            'release_zip_file' => $this->makeManifestUploadedFile('zc_plugins/RefusedWidget/v2.0.0/manifest.php', 0),
+        ])->assertSessionHasErrors();
+
+        $this->assertSame(0, Plugin::query()->where('name', 'Refused First Plugin')->count());
+        $this->assertSame(0, Thread::query()->where('forum_id', $supportForum->id)->count());
+
+        // Fixing the version and sending it again creates the one thread, linked to the plugin.
+        $this->actingAs($user)->post(route('plugins.store'), array_merge($refusedPayload, ['release_version' => '2.0.0']) + [
+            'release_zip_file' => $this->makeManifestUploadedFile('zc_plugins/RefusedWidget/v2.0.0/manifest.php', 0),
+        ])->assertRedirect(route('plugins.index'));
+
+        $plugin = Plugin::query()->where('name', 'Refused First Plugin')->firstOrFail();
+        $this->assertSame(1, Thread::query()->where('forum_id', $supportForum->id)->count());
+        $this->assertNotNull($plugin->forum_thread_id);
+    }
+
+    public function test_an_accepted_plugin_is_not_lost_when_its_support_thread_cannot_be_created(): void
+    {
+        Storage::fake('public');
+        [$user, $type, $supportForum] = $this->pluginSubmitFixtures('thread-denied');
+        $supportForum->forceFill(['is_read_only' => true])->save();
+
+        $response = $this->actingAs($user)->post(route('plugins.store'), [
+            'name' => 'Thread Denied Plugin',
+            'plugin_type_id' => $type->id,
+            'support_thread_mode' => 'create',
+            'support_thread_forum_id' => $supportForum->id,
+            'release_version' => '1.0.0',
+            'release_zip_file' => $this->validZip('thread-denied-plugin.zip'),
+            'release_encapsulated' => 'unknown',
+        ]);
+
+        // The plugin went in, so the member is not sent back to the form to submit it a second time.
+        $response->assertRedirect(route('plugins.index'));
+        $response->assertSessionHasNoErrors();
+        $this->assertSame(1, Plugin::query()->where('name', 'Thread Denied Plugin')->count());
+        $this->assertNull(Plugin::query()->where('name', 'Thread Denied Plugin')->value('forum_thread_id'));
+        $response->assertSessionHas('plugin_error');
+    }
+
     public function test_double_submitting_plugin_with_support_thread_does_not_create_duplicate_support_thread(): void
     {
         Storage::fake('public');

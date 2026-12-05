@@ -161,9 +161,11 @@ class PluginSubmissionController extends Controller
             ],
         );
 
+        // A thread to create waits until the release is accepted, so a refused submission leaves no
+        // thread behind and the corrected one does not make a second (#157).
         $threadId = match ($mode) {
             'url' => $this->threadIdFromUrl((string) $validated['support_thread_url'], $user),
-            'create' => $this->createSupportThread($user, $validated),
+            'create' => null,
             default => filled($validated['forum_thread_id'] ?? null) ? (int) $validated['forum_thread_id'] : null,
         };
 
@@ -179,11 +181,24 @@ class PluginSubmissionController extends Controller
             $this->refuse($refused, ['version' => 'release_version', 'zip_file' => 'release_zip_file', 'release' => 'release_zip_file']);
         }
 
-        return redirect()
+        $redirect = redirect()
             ->route('plugins.index')
             ->with('plugin_success', $release->status === PluginStatus::ACTIVE
                 ? __('plugin.flash.initial_release_live')
                 : __('plugin.flash.initial_release_pending_review'));
+
+        if ($mode === 'create') {
+            try {
+                $release->plugin->update(['forum_thread_id' => $this->createSupportThread($user, $validated)]);
+            } catch (ValidationException $unavailable) {
+                // The plugin is in. Sending the member back to the form would only get it submitted twice.
+                $redirect->with('plugin_error', __('plugin.flash.support_thread_not_created', [
+                    'reason' => (string) collect($unavailable->errors())->flatten()->first(),
+                ]));
+            }
+        }
+
+        return $redirect;
     }
 
     public function newRelease(Request $request, Plugin $plugin): View|RedirectResponse
