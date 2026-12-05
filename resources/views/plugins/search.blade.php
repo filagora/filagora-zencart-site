@@ -64,7 +64,11 @@
                         <div class="flex flex-wrap items-start justify-between gap-2">
                             <div class="min-w-0">
                                 <a href="{{ route('plugins.show', $plugin->slug) }}" class="text-lg font-semibold {{ $pluginLinkClass }}">{{ $plugin->name }}</a>
+                                @php($ownerName = $plugin->owner?->username ?: $plugin->owner?->name)
                                 <p class="mt-0.5 text-xs text-[#5c6570]">
+                                    @if(filled($ownerName))
+                                        by {{ $ownerName }} &middot;
+                                    @endif
                                     {{ $plugin->type?->name ?? 'Uncategorised' }}
                                     @if($latestReleaseAt)
                                         &middot; latest release {{ $latestReleaseAt->format('d M Y') }}

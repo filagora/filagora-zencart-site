@@ -156,7 +156,7 @@ class PluginSearcher
             return;
         }
 
-        $plugins->loadMissing('type:id,name,slug');
+        $plugins->loadMissing(['type:id,name,slug', 'owner:id,username,name']);
         $pluginIds = $plugins->pluck('id')->all();
         $pluginModel = Models::class('plugin');
         $releaseModel = Models::class('release');
