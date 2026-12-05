@@ -21,9 +21,8 @@
             <p class="ui-page-subtitle mt-2">Create a new discussion in "{{ $decodedForumName }}".</p>
         </header>
 
-        <div class="mb-6">
-            @include('forum.partials.search_bar')
-        </div>
+        {{-- The forum search is left out here (#106); the shortcut links stay. --}}
+        @include('forum.partials.header_nav')
 
         @if($threadRequiresApproval)
             <div class="mb-3 rounded-surface border border-[#f1b6bc] bg-[#fff1f2] px-3 py-2 text-sm text-[#9f2230]" role="status" aria-live="polite">
