@@ -820,6 +820,60 @@ class ForumsIndexTest extends TestCase
             ->assertDontSee('Pending Queue Thread');
     }
 
+    public function test_forum_moderation_queue_stays_open_after_an_action_from_it(): void
+    {
+        $group = ForumGroup::query()->create([
+            'name' => 'General',
+            'slug' => 'general-queue-stays-open',
+            'is_active' => true,
+        ]);
+
+        $forum = $this->createForum($group, 'Queued Forum', ForumVisibility::PUBLIC);
+        $author = User::factory()->create();
+        $thread = Thread::query()->create([
+            'forum_id' => $forum->id,
+            'author_id' => $author->id,
+            'title' => 'Pending Queue Thread',
+            'slug' => 'pending-queue-thread-stays-open',
+            'moderation_status' => ContentModerationStatus::PENDING,
+        ]);
+        $post = Post::query()->create([
+            'thread_id' => $thread->id,
+            'author_id' => $author->id,
+            'body' => 'Pending starter',
+            'moderation_status' => ContentModerationStatus::PENDING,
+        ]);
+
+        $moderator = User::factory()->create();
+        $this->makeForumModerator($moderator);
+        $this->grantCanonicalOperatorEntitlements($moderator, 'forum_moderator');
+
+        // Closed on an ordinary visit, as before.
+        $first = $this->actingAs($moderator)->get('/forums')->assertOk();
+        $this->assertDoesNotMatchRegularExpression('/<details[^>]*data-forum-moderation-bar[^>]*\sopen[\s>]/', $first->getContent());
+
+        // Every action in the queue sends the moderator back to the same page with the queue marked open.
+        $first->assertSee('name="return_to" value="/forums?modq=1"', false)
+            ->assertSee('data-return-to="/forums?modq=1"', false);
+
+        // Back on that page the queue is open, so the moderator can carry on with the next item.
+        $second = $this->actingAs($moderator)->get('/forums?modq=1')->assertOk();
+        $this->assertMatchesRegularExpression('/<details[^>]*data-forum-moderation-bar[^>]*\sopen[\s>]/', $second->getContent());
+
+        // And the action itself returns there, for a post and for a thread.
+        $this->actingAs($moderator)->post(route('posts.moderate', $post), [
+            'action' => 'reject_permanently',
+            'reason' => 'Spam.',
+            'return_to' => '/forums?modq=1',
+        ])->assertRedirect('/forums?modq=1');
+
+        $this->actingAs($moderator)->post(route('threads.moderate', $thread), [
+            'action' => 'reject_permanently',
+            'reason' => 'Spam.',
+            'return_to' => '/forums?modq=1',
+        ])->assertRedirect('/forums?modq=1');
+    }
+
     public function test_staff_preview_mode_hides_forum_moderation_queue(): void
     {
         $group = ForumGroup::query()->create([

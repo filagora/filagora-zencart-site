@@ -1,8 +1,11 @@
 @if($canModerateQueue ?? false)
 @php
     $decodeLegacyText = static fn (?string $value): string => \App\Support\LegacyTextDecoder::decode($value);
+    // An action in the queue returns to this page with the queue still open (#110), so a
+    // moderator can go on to the next item without opening it again.
+    $queueReturn = \Illuminate\Support\Str::after(request()->fullUrlWithQuery(['modq' => 1]), request()->getSchemeAndHttpHost());
 @endphp
-    <details class="overflow-hidden border-b border-[#d4a900] bg-[#f5d547] text-[#243342]" data-forum-moderation-bar>
+    <details class="overflow-hidden border-b border-[#d4a900] bg-[#f5d547] text-[#243342]" data-forum-moderation-bar @if(request()->boolean('modq')) open @endif>
         <summary class="flex cursor-pointer list-none flex-wrap items-center justify-between gap-2 px-6 py-3 text-[#243342] md:px-10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#8f3f1f] [&::-webkit-details-marker]:hidden">
             <strong>Forum Moderation Queue</strong>
             <small class="text-xs text-[#3d3200]">
@@ -34,11 +37,12 @@
                         <form method="post" action="{{ route('threads.moderate', $pendingThread) }}">
                             @csrf
                             <input type="hidden" name="action" value="approve">
-                            <input type="hidden" name="return_to" value="{{ request()->getRequestUri() }}">
+                            <input type="hidden" name="return_to" value="{{ $queueReturn }}">
                             <button type="submit" class="inline-flex items-center border border-[#d8dce2] bg-white px-3 py-2 text-sm font-semibold text-[#0f2133] transition hover:border-[#b9a68d] hover:text-[#8f3f1f] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#8f3f1f]">Approve Thread</button>
                         </form>
                         @include('forum.partials.thread_delete_button', [
                             'thread' => $pendingThread,
+                            'returnTo' => $queueReturn,
                             'label' => __('forum.thread_delete.reject_open'),
                             'buttonClass' => 'inline-flex items-center border border-[#8f3f1f] bg-white px-3 py-2 text-sm font-semibold text-[#8f3f1f] transition hover:bg-[#f7e8df] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#8f3f1f]',
                         ])
@@ -73,13 +77,13 @@
                         <form method="post" action="{{ route('posts.moderate', $pendingPost) }}">
                             @csrf
                             <input type="hidden" name="action" value="approve">
-                            <input type="hidden" name="return_to" value="{{ request()->getRequestUri() }}">
+                            <input type="hidden" name="return_to" value="{{ $queueReturn }}">
                             <button type="submit" class="inline-flex items-center border border-[#d8dce2] bg-white px-3 py-2 text-sm font-semibold text-[#0f2133] transition hover:border-[#b9a68d] hover:text-[#8f3f1f] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#8f3f1f]">Approve Post</button>
                         </form>
                         <form method="post" action="{{ route('posts.moderate', $pendingPost) }}" class="flex-1 min-w-[240px] grid gap-2">
                             @csrf
                             <input type="hidden" name="action" value="reject">
-                            <input type="hidden" name="return_to" value="{{ request()->getRequestUri() }}">
+                            <input type="hidden" name="return_to" value="{{ $queueReturn }}">
                             <textarea name="reason" rows="2" class="w-full border border-[#d8dce2] bg-white px-3 py-2 text-sm text-[#0f2133] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#8f3f1f]" placeholder="Optional rejection reason"></textarea>
                             @include('forum.partials.ban_author_fields', ['authorName' => $postAuthor, 'collapsed' => true])
                             <button type="submit" class="inline-flex items-center border border-[#8f3f1f] bg-[#8f3f1f] px-3 py-2 text-sm font-semibold text-white transition hover:border-[#7f3219] hover:bg-[#7f3219] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#8f3f1f]">Reject Post</button>
@@ -87,7 +91,7 @@
                         <form method="post" action="{{ route('posts.moderate', $pendingPost) }}" class="flex-1 min-w-[240px] grid gap-2" onsubmit="return confirm('Reject this post permanently? It will no longer appear in the moderation queue.');">
                             @csrf
                             <input type="hidden" name="action" value="reject_permanently">
-                            <input type="hidden" name="return_to" value="{{ request()->getRequestUri() }}">
+                            <input type="hidden" name="return_to" value="{{ $queueReturn }}">
                             <textarea name="reason" rows="2" class="w-full border border-[#d8dce2] bg-white px-3 py-2 text-sm text-[#0f2133] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#8f3f1f]" placeholder="Optional rejection reason"></textarea>
                             @include('forum.partials.ban_author_fields', ['authorName' => $postAuthor, 'collapsed' => true])
                             <button type="submit" class="inline-flex items-center border border-[#8f3f1f] bg-white px-3 py-2 text-sm font-semibold text-[#8f3f1f] transition hover:bg-[#f7e8df] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#8f3f1f]">Reject Permanently</button>
@@ -126,7 +130,7 @@
                     </div>
                     <form method="post" action="{{ route('moderation.reports.resolve', $firstReportId) }}" class="grid gap-3 border-t border-[#eceae5] pt-3" data-report-resolve-form onsubmit="return confirm('Resolve this report? Every open report on this reply is closed.');">
                         @csrf
-                        <input type="hidden" name="return_to" value="{{ request()->getRequestUri() }}">
+                        <input type="hidden" name="return_to" value="{{ $queueReturn }}">
 
                         <fieldset class="grid gap-1.5">
                             <legend class="text-sm font-semibold text-[#304458]">Outcome</legend>
