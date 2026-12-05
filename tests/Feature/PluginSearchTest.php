@@ -61,6 +61,35 @@ class PluginSearchTest extends TestCase
             ->assertDontSee('Legacy Match Plugin');
     }
 
+    public function test_plugin_search_results_show_each_plugins_author(): void
+    {
+        $type = $this->createType();
+
+        [$first] = $this->createPluginWithRelease($type, ['name' => 'Llms Generator']);
+        [$second] = $this->createPluginWithRelease($type, ['name' => 'Llms Generator Two']);
+        $first->owner->forceFill(['username' => 'author_one', 'name' => 'Author One Real Name'])->save();
+        $second->owner->forceFill(['username' => null, 'name' => 'Author Two Real Name'])->save();
+
+        $page = $this->get(route('plugins.search', ['q' => 'Llms Generator']))->assertOk();
+
+        $page->assertSee('by author_one', false);
+        $page->assertDontSee('Author One Real Name');
+        $page->assertSee('by Author Two Real Name', false);
+    }
+
+    public function test_plugin_search_results_never_show_an_authors_email(): void
+    {
+        $type = $this->createType();
+
+        [$plugin] = $this->createPluginWithRelease($type, ['name' => 'Email Privacy Plugin']);
+        $plugin->owner->forceFill(['username' => null, 'name' => '', 'email' => 'private-owner@example.test'])->save();
+
+        $this->get(route('plugins.search', ['q' => 'Email Privacy Plugin']))
+            ->assertOk()
+            ->assertSee('Email Privacy Plugin')
+            ->assertDontSee('private-owner@example.test');
+    }
+
     public function test_plugin_search_results_show_compatible_zen_cart_versions(): void
     {
         $type = $this->createType();
