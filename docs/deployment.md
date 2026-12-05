@@ -1,4 +1,9 @@
-# Deploying the site
+---
+title: Deploying the site
+weight: 10
+description: How a release reaches a server with the manual Deploy workflow, and the guards against deploying to the wrong host.
+doc_type: reference
+---
 
 How a release reaches a server. Nothing here names a real host: every server detail is a secret of the
 GitHub `production` environment, so the same files serve any install of this site, and are a worked example
@@ -87,7 +92,7 @@ Two inputs are chosen per run: `run_adopt` and `run_search_reindex`.
 2. **Passwordless sudo for the deploy user**, limited to the helper and the service commands. Do not allow
    `chgrp`, `find`, `setfacl` or `rm` themselves: `find -exec` is a root shell, and `rm -rf <dir>/*` in sudoers
    matches `../` too, so each is a way to run or delete anything as root. Install the helper
-   [`scripts/deploy/host/filagora-deploy-helper`](../scripts/deploy/host/filagora-deploy-helper) once, by hand, as root
+   [`scripts/deploy/host/filagora-deploy-helper`](https://github.com/filagora/filagora-zencart-site/blob/master/scripts/deploy/host/filagora-deploy-helper) once, by hand, as root
    (not from a release, which the deploy user can change), and give it its two settings:
 
        sudo install -o root -g root -m 0755 scripts/deploy/host/filagora-deploy-helper /usr/local/sbin/filagora-deploy-helper
