@@ -23,7 +23,7 @@ The site grew from the generic [`filagora-demo`](https://github.com/filagora/fil
 
 ## Tests and CI
 
-The suite is Pest, run on a real MariaDB with `ddev exec php artisan test`. CI runs Pint, the migrations, `filagora:doctor` and the suite.
+The suite is Pest, run on a real MariaDB with `ddev exec php artisan test`. CI runs Pint, the migrations, `filagora:doctor` and the suite. A pull request that changes only documentation (`docs/`, any `.md` file or `LICENSE`) skips the suite; the required check is skipped, not failed, so it still merges. A newer push cancels the older run on the same pull request.
 
 ## Related
 
