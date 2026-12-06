@@ -5,7 +5,7 @@ description: Link local checkouts of the Filagora packages into the site so a pa
 doc_type: how-to
 ---
 
-You change a package and see the result in the site without releasing it, by using local checkouts instead of the Packagist versions.
+You change a package and see the result in the site before a maintainer has released it, by using local checkouts instead of the Packagist versions.
 
 ## Before you start
 
@@ -22,7 +22,7 @@ You change a package and see the result in the site without releasing it, by usi
    ```
 
    It restarts DDEV, adds a path repository for each checkout to `composer.json`, and installs them as symlinks, so `vendor/filagora/*` points at your clones. Edit a package and reload the site.
-3. Commit the package changes in the package's own repository, not in the site. The site only sees a package's changes once it has a tagged release and the constraint in `composer.json` is raised.
+3. Commit the package changes in the package's own repository, not in the site. Maintainers release packages, so don't tag a release yourself. The site only sees a package's changes once a maintainer has released them and raised the constraint in `composer.json`.
 4. Unlink before you commit anything in the site:
 
    ```bash
