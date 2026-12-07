@@ -240,18 +240,24 @@ summary,
         @apply mt-0;
     }
 
+    /* The page heading's size and weight, so an h1 looks the same wherever it is typed. */
+    .cms-rich-content h1 {
+        @apply mt-10 text-3xl font-black;
+        color: #20170f;
+    }
+
     .cms-rich-content h2 {
-        @apply mt-10 text-2xl font-black tracking-[-0.03em] sm:text-3xl;
+        @apply mt-10 text-xl font-black tracking-[-0.03em] sm:text-2xl;
         color: #1f1813;
     }
 
     .cms-rich-content h3 {
-        @apply mt-8 text-xl font-bold tracking-[-0.02em] sm:text-2xl;
+        @apply mt-8 text-lg font-bold tracking-[-0.02em] sm:text-xl;
         color: #251d16;
     }
 
     .cms-rich-content h4 {
-        @apply mt-6 text-lg font-bold;
+        @apply mt-6 text-base font-bold sm:text-lg;
         color: #2a211a;
     }
 
