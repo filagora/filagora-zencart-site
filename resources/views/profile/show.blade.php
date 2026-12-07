@@ -24,7 +24,6 @@ Profile
         $avatarBag = $errors->getBag('avatar');
         $twoFactorBag = $errors->getBag('twoFactor');
         $allowPrivateMessages = (bool) old('allow_private_messages', $authUser?->allow_private_messages ?? true);
-        $searchIconEnabled = (bool) old('search_icon_enabled', $authUser?->search_icon_enabled ?? false);
         $showArchivedPluginReleases = (bool) old('show_archived_plugin_releases', $authUser?->show_archived_plugin_releases ?? false);
         $prefersRichEditor = (bool) old('prefers_rich_editor', $authUser?->prefers_rich_editor ?? true);
         $autoSubscribeOnPost = (bool) old('auto_subscribe_on_post', $authUser?->auto_subscribe_on_post ?? false);
@@ -305,24 +304,6 @@ Profile
                 </label>
                 @if($settingsBag->has('allow_private_messages'))
                     <p id="profile-settings-pm-error" class="{{ $errorClass }}">{{ $settingsBag->first('allow_private_messages') }}</p>
-                @endif
-
-                <label class="{{ $fieldClass }}">
-                    <span class="{{ $labelClass }}">Header Search Icon (required)</span>
-                    <select
-                        class="{{ $inputClass }}"
-                        name="search_icon_enabled"
-                        required
-                        aria-required="true"
-                        aria-describedby="profile-settings-required-help{{ $settingsBag->has('search_icon_enabled') ? ' profile-settings-search-icon-error' : '' }}"
-                        @if($settingsBag->has('search_icon_enabled')) aria-invalid="true" @endif
-                    >
-                        <option value="0" @selected(!$searchIconEnabled)>Show the search bar in the header</option>
-                        <option value="1" @selected($searchIconEnabled)>Collapse search behind an icon instead</option>
-                    </select>
-                </label>
-                @if($settingsBag->has('search_icon_enabled'))
-                    <p id="profile-settings-search-icon-error" class="{{ $errorClass }}">{{ $settingsBag->first('search_icon_enabled') }}</p>
                 @endif
 
                 <label class="{{ $fieldClass }}">

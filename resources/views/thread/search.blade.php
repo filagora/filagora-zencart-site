@@ -1,5 +1,6 @@
 @extends('layouts.main')
 
+@section('guest_intro', '1')
 @section('title', __('forum.search.thread_page_title', ['thread' => \App\Support\LegacyTextDecoder::decode((string) $thread->title)]))
 @section('main_class', 'bg-white')
 @section('back_to_top', '1')
@@ -13,7 +14,6 @@
     @endphp
 
     <div class="mx-auto max-w-[1320px] px-6 py-8 md:px-10">
-    @include('partials.site_guest_intro')
 
         <div class="mt-3">
             @include('forum.partials.search_bar', [

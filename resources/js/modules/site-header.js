@@ -67,12 +67,8 @@
         // the panel (the search strip, a separate row) isn't adjacent to the
         // trigger (an icon in the main row) the way <summary>/content need
         // to be, and the panel contains an <input> that clicking/typing in
-        // would otherwise race against <details>' own auto-close. Elements
-        // are looked up independently rather than via a shared wrapper -
-        // both are simply absent unless the viewing user has turned on the
-        // "Header Search Icon" preference (users.search_icon_enabled,
-        // profile settings tab) or is previewing it for this session via
-        // ?search_icon_toggle=1 (see ApplySearchIconToggleOverride).
+        // would otherwise race against <details>' own auto-close. On the
+        // search results page the panel is marked to stay open.
         const searchToggleTrigger = document.querySelector('[data-search-toggle-trigger]');
         const searchTogglePanel = document.querySelector('[data-search-toggle-panel]');
 
@@ -91,7 +87,7 @@
         };
 
         const closeSearchToggle = () => {
-            if (!(searchTogglePanel instanceof HTMLElement) || !(searchToggleTrigger instanceof HTMLElement)) {
+            if (!(searchTogglePanel instanceof HTMLElement) || !(searchToggleTrigger instanceof HTMLElement) || 'searchToggleKeepOpen' in searchTogglePanel.dataset) {
                 return;
             }
             searchTogglePanel.hidden = true;

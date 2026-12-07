@@ -68,6 +68,18 @@ class ForumHeaderNavigationTest extends TestCase
             ->assertSee("Today's Posts");
     }
 
+    public function test_the_quick_links_are_pill_buttons(): void
+    {
+        CmsNavigation::query()->updateOrCreate(
+            ['name' => 'forum_header'],
+            ['items' => [['label' => 'Last 24 Hours', 'url' => '/forums/today', 'target' => '_self']]]
+        );
+
+        $html = (string) $this->get(route('forums.show', $this->createForum()))->assertOk()->getContent();
+
+        $this->assertMatchesRegularExpression('#<a[^>]*class="[^"]*rounded-pill[^"]*"[^>]*>Last 24 Hours</a>#s', $html);
+    }
+
     public function test_forum_header_forum_participant_links_render_for_verified_users(): void
     {
         DefaultEntitlementGrant::query()->create([

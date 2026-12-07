@@ -515,7 +515,8 @@ class ThreadModerationTest extends TestCase
         $threadResponse->assertOk();
         $threadResponse->assertSee('Pinned');
         $threadResponse->assertSee('Locked');
-        $threadResponse->assertSee('This thread is locked. New replies are disabled.');
+        // The label under the title says it; there is no second notice.
+        $threadResponse->assertDontSee('This thread is locked.');
     }
 
     public function test_plain_reject_is_no_longer_a_thread_moderation_action(): void

@@ -1,5 +1,6 @@
 @extends('layouts.main')
 
+@section('guest_intro', '1')
 @section('title', \App\Support\LegacyTextDecoder::decode($thread->title))
 @section('main_class', 'bg-white')
 @section('back_to_top', '1')
@@ -34,7 +35,6 @@
     @endphp
 
     <div class="mx-auto max-w-[1320px] px-6 py-8 md:px-10">
-    @include('partials.site_guest_intro')
     @include('forum.partials.unverified_banner')
 
     @include('forum.partials.breadcrumb', ['forum' => $thread->forum, 'forumUrl' => app(\App\Forum\ThreadListings::class)->forumUrlFor($thread, request()), 'current' => $decodedThreadTitle])
@@ -190,11 +190,6 @@
     @if($replyRequiresApproval && $thread->isApproved())
         <div class="{{ $threadErrorClass }}" role="status" aria-live="polite">
             <strong>Replies are moderated in this thread.</strong> New replies are reviewed by staff before they appear publicly.
-        </div>
-    @endif
-    @if($thread->is_locked)
-        <div class="{{ $threadErrorClass }}" role="status" aria-live="polite">
-            This thread is locked. New replies are disabled.
         </div>
     @endif
     @if(!$thread->isApproved())

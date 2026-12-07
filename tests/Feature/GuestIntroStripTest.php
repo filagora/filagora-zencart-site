@@ -43,6 +43,8 @@ class GuestIntroStripTest extends TestCase
         ]);
 
         return [
+            'forum index' => route('forums.index'),
+            'site search' => route('search.index', ['q' => 'release']),
             'forum' => route('forums.show', $forum),
             'thread' => route('threads.show', $thread),
             'forum search' => route('forums.search', ['q' => 'release']),
@@ -58,6 +60,16 @@ class GuestIntroStripTest extends TestCase
     {
         foreach ($this->guestBrowsingUrls() as $label => $url) {
             $this->get($url)->assertOk()->assertSee(self::STRIP_TEXT, false, "Strip missing on {$label}");
+        }
+    }
+
+    public function test_the_intro_strip_sits_above_the_site_header_once(): void
+    {
+        foreach ($this->guestBrowsingUrls() as $label => $url) {
+            $html = (string) $this->get($url)->getContent();
+
+            $this->assertSame(1, substr_count($html, self::STRIP_TEXT), "Strip count on {$label}");
+            $this->assertLessThan(strpos($html, '<header'), strpos($html, self::STRIP_TEXT), "Strip below the header on {$label}");
         }
     }
 

@@ -2,7 +2,6 @@
 
 namespace App\View\Composers;
 
-use App\Http\Middleware\ApplySearchIconToggleOverride;
 use App\Support\LegalPages;
 use App\Support\StaffFrontendPreview;
 use App\Support\UserImpersonation;
@@ -145,7 +144,6 @@ class ChromeComposer
             'partnerImageUrls' => $this->urlsFor($assets, self::PARTNER_IMAGES),
             'deployStepImageUrls' => $this->urlsFor($assets, self::DEPLOY_STEP_IMAGES),
             'cookieConsentWorkflowEnabled' => $this->cookieConsent->isWorkflowEnabled(),
-            'searchIconToggleEnabled' => $this->searchIconToggleEnabled($request),
             'cookieConsentGroups' => $this->cookieConsent->enabledGroups(),
             'cookiePolicyPageUrl' => $this->legalPages->hasCookiePolicyPage() ? $this->legalPages->cookiePolicyPageUrl() : null,
             'activeCookiePolicyVersion' => $this->cookieConsent->activePolicyVersion()?->version,
@@ -178,14 +176,5 @@ class ChromeComposer
         }
 
         return $urls;
-    }
-
-    private function searchIconToggleEnabled(Request $request): bool
-    {
-        if ($request->hasSession() && $request->session()->has(ApplySearchIconToggleOverride::SESSION_KEY)) {
-            return (bool) $request->session()->get(ApplySearchIconToggleOverride::SESSION_KEY);
-        }
-
-        return (bool) ($request->user()?->search_icon_enabled ?? false);
     }
 }
