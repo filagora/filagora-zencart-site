@@ -38,6 +38,41 @@ class ThreadReplyTest extends TestCase
         $response->assertSee('data-thread-quote', false);
     }
 
+    public function test_a_guest_is_offered_reply_buttons_that_lead_to_sign_in(): void
+    {
+        [$thread] = $this->createPublicThread();
+
+        $this->get(route('threads.show', $thread))
+            ->assertOk()
+            ->assertSee('data-auth-modal-url="/login">Reply</button>', false)
+            ->assertSee('data-auth-modal-url="/login">Reply with Quote</button>', false);
+    }
+
+    public function test_a_guest_is_offered_no_reply_buttons_on_a_locked_thread(): void
+    {
+        [$thread] = $this->createPublicThread();
+        $thread->forceFill(['is_locked' => true])->save();
+
+        $this->assertNoGuestReplyButtons($thread);
+    }
+
+    public function test_a_guest_is_offered_no_reply_buttons_in_a_read_only_forum(): void
+    {
+        [$thread] = $this->createPublicThread();
+        $thread->forum->forceFill(['is_read_only' => true])->save();
+
+        $this->assertNoGuestReplyButtons($thread);
+    }
+
+    private function assertNoGuestReplyButtons(Thread $thread): void
+    {
+        $this->get(route('threads.show', $thread))
+            ->assertOk()
+            ->assertDontSee('>Reply</button>', false)
+            ->assertDontSee('Reply with Quote')
+            ->assertSee('data-auth-modal-url="/login">Subscribe</button>', false);
+    }
+
     public function test_reply_composer_starts_in_the_mode_named_by_the_user_preference(): void
     {
         [$thread] = $this->createPublicThread();

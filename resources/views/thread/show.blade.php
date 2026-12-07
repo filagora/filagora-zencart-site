@@ -17,6 +17,8 @@
     @endphp
     @php
         $showReplyComposer = $errors->reply->has('body') || (string) old('body') !== '';
+        // Guests get Reply buttons that open sign-in, but not where nobody could reply afterwards.
+        $offerReplySignIn = ! auth()->check() && ! $thread->is_locked && ! $thread->forum->is_read_only;
         $canManageSubscriptions = auth()->check()
             && auth()->user()?->hasVerifiedEmail();
         $threadActionButtonClass = 'inline-flex items-center rounded-control border border-[#d8dce2] bg-white px-3 py-2 text-sm font-semibold text-[#0f2133] transition hover:border-[#b9a68d] hover:text-[#8f3f1f] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#8f3f1f]';
@@ -60,7 +62,7 @@
             <div class="inline-flex flex-wrap items-center gap-2">
                 @if($canReply)
                     <a href="#reply" class="{{ $threadPrimaryActionClass }}" data-thread-reply>Reply</a>
-                @elseif(!auth()->check())
+                @elseif($offerReplySignIn)
                     <button type="button" class="{{ $threadPrimaryActionClass }}" data-auth-modal-url="/login">Reply</button>
                 @endif
                 @if($canManageSubscriptions)
@@ -511,7 +513,7 @@
                                 data-quote-source="quote-body-{{ $post->id }}"
                             >Reply with Quote</button>
                             <textarea id="quote-body-{{ $post->id }}" hidden>{{ $post->body }}</textarea>
-                        @elseif(!auth()->check())
+                        @elseif($offerReplySignIn)
                             <button type="button" class="{{ $postActionButtonClass }}" data-auth-modal-url="/login">Reply</button>
                             <button type="button" class="{{ $postActionButtonClass }}" data-auth-modal-url="/login">Reply with Quote</button>
                         @endif
