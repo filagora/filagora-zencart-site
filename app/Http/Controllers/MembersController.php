@@ -2,11 +2,14 @@
 
 namespace App\Http\Controllers;
 
+use App\Actions\BanUserAction;
 use App\Forum\ThreadListings;
+use App\Http\Requests\BanMemberRequest;
 use App\Models\Contact;
 use App\Models\User;
 use App\Support\CacheMetrics;
 use App\Support\StaffFrontendPreview;
+use Carbon\CarbonImmutable;
 use Filagora\Entitlements\Services\AuthorizationService;
 use Filagora\Forums\Enums\ContentModerationStatus;
 use Filagora\Forums\Services\ForumAccess;
@@ -141,7 +144,27 @@ class MembersController extends Controller
             'viewerHasIgnoredMember' => $other && $this->ignored->isIgnoring($viewer, $user),
             'memberHasIgnoredViewer' => $other && $this->ignored->isIgnoredBy($viewer, $user),
             'viewerCanEmailMember' => $other && $this->viewerIsStaff($request, $viewer),
+            // Hidden while staff preview the site as a member, like the thread moderation menu.
+            'viewerCanBanMember' => $other && $this->access->canModerate($viewer) && $this->staffPreview->enabledFor($request, $viewer),
         ]);
+    }
+
+    /**
+     * Ban from the member's page, so it does not depend on there being a post to delete.
+     */
+    public function ban(BanMemberRequest $request, User $user, BanUserAction $ban): RedirectResponse
+    {
+        $until = $request->validated('ban_until');
+
+        $outcome = $ban->execute(
+            $this->viewer($request),
+            $user,
+            $request->validated('ban_reason'),
+            (string) $request->validated('ban_duration'),
+            $until !== null ? CarbonImmutable::parse($until) : null,
+        );
+
+        return redirect()->route('members.show', $user)->with('members_status', $outcome->message($user->username ?: (string) $user->name));
     }
 
     public function latestPosts(Request $request, User $user): ViewContract

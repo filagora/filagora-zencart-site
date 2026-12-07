@@ -113,6 +113,7 @@ Route::middleware('frontend.verified')->group(function (): void {
     Route::get('/members/{user}/threads', [MembersController::class, 'latestThreads'])->name('members.threads');
     Route::post('/members/{user}/ignore', [MembersController::class, 'storeIgnore'])->name('members.ignore.store');
     Route::delete('/members/{user}/ignore', [MembersController::class, 'destroyIgnore'])->name('members.ignore.destroy');
+    Route::post('/members/{user}/ban', [MembersController::class, 'ban'])->name('members.ban');
     Route::get('/members/{user}', [MembersController::class, 'show'])->name('members.show');
 
     Route::post('/push/subscriptions', [PushSubscriptionController::class, 'store'])->middleware('throttle:push-subscription')->name('push.subscriptions.store');
