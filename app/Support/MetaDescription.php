@@ -3,6 +3,7 @@
 namespace App\Support;
 
 use Filagora\Cms\Models\CmsPage;
+use Filagora\Forums\Models\Thread;
 use Illuminate\Support\Str;
 
 class MetaDescription
@@ -19,6 +20,25 @@ class MetaDescription
         $own = trim((string) $page->seo_description);
 
         return $own !== '' ? $own : self::fromPlainText($page->excerpt);
+    }
+
+    /**
+     * Page 2 and later of a thread, which would otherwise repeat page 1's description:
+     * "Zen Cart forum | Section | Forum | Thread | Page 2". The title gives way when it is long,
+     * so the page number is never cut off.
+     */
+    public static function forThreadPage(Thread $thread, int $page): string
+    {
+        $before = implode(' | ', array_filter([
+            'Zen Cart forum',
+            LegacyTextDecoder::decode($thread->forum->group?->name),
+            LegacyTextDecoder::decode($thread->forum->name),
+        ])).' | ';
+        $after = ' | Page '.$page;
+        $room = max(20, self::DEFAULT_LIMIT - mb_strlen($before.$after));
+        $title = LegacyTextDecoder::decode($thread->title);
+
+        return $before.(mb_strlen($title) > $room ? Str::limit($title, $room - 3, '...') : $title).$after;
     }
 
     /**

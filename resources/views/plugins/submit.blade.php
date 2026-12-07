@@ -182,11 +182,15 @@ Submit Plugin
                                 class="{{ $inputClass }} w-full"
                                 name="support_thread_title"
                                 value="{{ old('support_thread_title') }}"
-                                maxlength="180"
+                                maxlength="{{ \App\Support\ThreadTitle::MAX_LENGTH }}"
                                 data-support-thread-title-input
+                                data-char-count="support-thread-title-count"
+                                aria-label="Support thread title"
                                 placeholder="Support thread title (defaults to the plugin name)"
-                                @if($errors->has('support_thread_title')) aria-invalid="true" aria-describedby="plugin-submit-support-thread-title-error" @endif
+                                aria-describedby="support-thread-title-count{{ $errors->has('support_thread_title') ? ' plugin-submit-support-thread-title-error' : '' }}"
+                                @if($errors->has('support_thread_title')) aria-invalid="true" @endif
                             >
+                            <p id="support-thread-title-count" class="text-xs text-[#5c6570]"><span data-char-count-value>{{ mb_strlen((string) old('support_thread_title')) }}</span> / {{ \App\Support\ThreadTitle::MAX_LENGTH }} characters</p>
                             @if($errors->has('support_thread_title'))
                                 <p id="plugin-submit-support-thread-title-error" class="{{ $errorClass }}">{{ $errors->first('support_thread_title') }}</p>
                             @endif

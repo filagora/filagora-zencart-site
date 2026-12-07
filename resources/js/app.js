@@ -9,6 +9,7 @@ import './modules/push';
 // repository). Each is only downloaded on pages that carry its marker.
 const pageModules = [
     ['[data-back-to-top]', () => import('./modules/back-to-top')],
+    ['[data-char-count]', () => import('./modules/char-count')],
     ['[data-rich-editor]', () => import('./modules/markdown-editor-rich')],
     ['.forum-rendered-content, .cms-rich-content', () => import('./modules/code-highlight')],
     ['[data-thread-preview-url]', () => import('./modules/thread-preview')],

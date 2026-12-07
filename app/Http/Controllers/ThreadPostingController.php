@@ -6,6 +6,7 @@ use App\Http\Controllers\Concerns\ChecksInternalPaths;
 use App\Http\Requests\UpdatePostRequest;
 use App\Models\User;
 use App\Support\PollValidationRules;
+use App\Support\ThreadTitle;
 use Filagora\Forums\Enums\PostingDenial;
 use Filagora\Forums\Exceptions\AttachmentRefused;
 use Filagora\Forums\Exceptions\PostingNotPermitted;
@@ -76,7 +77,7 @@ class ThreadPostingController extends Controller
         abort_unless($this->access->canPostInForum($forum, $user), 403);
 
         $validated = $request->validate(array_merge([
-            'title' => ['required', 'string', 'max:255'],
+            'title' => ['required', 'string', 'max:'.ThreadTitle::MAX_LENGTH],
             'body' => ['required', 'string', 'max:20000'],
             'post_as_unapproved' => ['nullable', 'boolean'],
             'lock_thread' => ['nullable', 'boolean'],

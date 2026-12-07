@@ -345,6 +345,47 @@ class PluginSubmissionTest extends TestCase
         $this->assertSame('Blank Title Plugin', Thread::query()->whereKey($threadId)->value('title'));
     }
 
+    public function test_a_support_thread_title_over_70_characters_is_refused(): void
+    {
+        Storage::fake('public');
+        [$user, $type, $supportForum] = $this->pluginSubmitFixtures('long-title');
+
+        $this->actingAs($user)->post(route('plugins.store'), [
+            'name' => 'Long Title Plugin',
+            'plugin_type_id' => $type->id,
+            'support_thread_mode' => 'create',
+            'support_thread_forum_id' => $supportForum->id,
+            'support_thread_title' => str_repeat('a', 71),
+            'release_version' => '1.0.0',
+            'release_zip_file' => $this->validZip('long-title-plugin.zip'),
+            'release_encapsulated' => 'unknown',
+        ])->assertSessionHasErrors('support_thread_title');
+
+        $this->assertSame(0, Thread::query()->count());
+    }
+
+    public function test_a_long_plugin_name_is_shortened_for_the_support_thread_title(): void
+    {
+        Storage::fake('public');
+        [$user, $type, $supportForum] = $this->pluginSubmitFixtures('long-name');
+        $name = 'A Plugin Whose Name Goes On And On Well Past The Seventy Characters Allowed';
+
+        $this->actingAs($user)->post(route('plugins.store'), [
+            'name' => $name,
+            'plugin_type_id' => $type->id,
+            'support_thread_mode' => 'create',
+            'support_thread_forum_id' => $supportForum->id,
+            'release_version' => '1.0.0',
+            'release_zip_file' => $this->validZip('long-name-plugin.zip'),
+            'release_encapsulated' => 'unknown',
+        ])->assertRedirect(route('plugins.index'));
+
+        $title = (string) Thread::query()->sole()->title;
+        $this->assertLessThanOrEqual(70, mb_strlen($title));
+        $this->assertStringStartsWith('A Plugin Whose Name Goes On', $title);
+        $this->assertStringEndsWith('...', $title);
+    }
+
     public function test_a_refused_submission_does_not_create_a_support_thread(): void
     {
         Storage::fake('public');
