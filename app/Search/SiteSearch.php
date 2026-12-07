@@ -195,6 +195,14 @@ class SiteSearch
     }
 
     /**
+     * Null for a guest, so the name is drawn as text: the profile would only send them to sign in (#33).
+     */
+    private function profileUrl(User $member): ?string
+    {
+        return auth()->check() ? route('members.show', ['user' => $member->id]) : null;
+    }
+
+    /**
      * @return list<array{text: string, url: ?string}>
      */
     private function threadMeta(object $thread): array
@@ -208,7 +216,7 @@ class SiteSearch
 
         if ($thread->author instanceof User) {
             $tokens[] = ['text' => ' by ', 'url' => null];
-            $tokens[] = ['text' => (string) $thread->author->username, 'url' => route('members.show', ['user' => $thread->author->id])];
+            $tokens[] = ['text' => (string) $thread->author->username, 'url' => $this->profileUrl($thread->author)];
         }
 
         if ($started instanceof CarbonInterface) {
@@ -234,7 +242,7 @@ class SiteSearch
 
             if ($thread->lastPostAuthor instanceof User) {
                 $tokens[] = ['text' => ' by ', 'url' => null];
-                $tokens[] = ['text' => (string) $thread->lastPostAuthor->username, 'url' => route('members.show', ['user' => $thread->lastPostAuthor->id])];
+                $tokens[] = ['text' => (string) $thread->lastPostAuthor->username, 'url' => $this->profileUrl($thread->lastPostAuthor)];
             }
         }
 

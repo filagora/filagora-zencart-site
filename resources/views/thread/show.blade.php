@@ -651,7 +651,7 @@
                             <div class="min-w-0">
                                 <p class="m-0 mb-1 text-[1.6rem] leading-none font-bold tracking-[-0.03em] text-[#0d5fc8]">
                                     @if($author?->id)
-                                        <a class="hover:underline focus-visible:underline" href="{{ route('members.show', ['user' => $author->id]) }}">{{ $authorName }}</a>
+                                        <x-member-link :user="$author->id" class="hover:underline focus-visible:underline">{{ $authorName }}</x-member-link>
                                     @else
                                         {{ $authorName }}
                                     @endif
@@ -734,16 +734,16 @@
                                     <span>Reason: {{ $post->moderation_reason }}</span>
                                 @endif
                             </div>
-                            <div class="mt-3 {{ $renderedPostContentClass }}">{!! $contentRenderer->render($post->body) !!}</div>
+                            <div class="mt-3 {{ $renderedPostContentClass }}">{!! $contentRenderer->renderForViewer($post->body) !!}</div>
                         @else
-                            <div class="{{ $renderedPostContentClass }}">{!! $contentRenderer->render($post->body) !!}</div>
+                            <div class="{{ $renderedPostContentClass }}">{!! $contentRenderer->renderForViewer($post->body) !!}</div>
                             @include('forum.partials.post_attachments', ['post' => $post])
                             @php
                                 $currentSignature = $post->author?->signature;
                             @endphp
                             @if(is_string($currentSignature) && trim($currentSignature) !== '')
                                 <div class="forum-rendered-content mt-3 border-t border-[#d8dce2] pt-2.5 text-sm text-[#304458] [&_blockquote]:my-3 [&_blockquote]:rounded-r-lg [&_blockquote]:border-l-4 [&_blockquote]:border-[#c7b08d] [&_blockquote]:bg-[#f6efe3] [&_blockquote]:px-4 [&_blockquote]:py-3 [&_blockquote]:text-[#4a3e32] [&_blockquote]:italic [&_blockquote_p]:m-0 [&_blockquote_p+*]:mt-2 [&_blockquote_strong]:not-italic [&_blockquote_strong]:text-[#8f3f1f] [&_code]:font-mono [&_code]:text-[0.92em] [&_pre]:my-2.5 [&_pre]:overflow-x-auto [&_pre]:whitespace-pre-wrap [&_pre]:break-words [&_pre]:rounded-surface [&_pre]:border [&_pre]:border-[#cabca8] [&_pre]:bg-[#e6eaef] [&_pre]:px-3.5 [&_pre]:py-3 [&_pre]:leading-[1.45]">
-                                    {!! $contentRenderer->render($currentSignature) !!}
+                                    {!! $contentRenderer->renderForViewer($currentSignature) !!}
                                 </div>
                             @endif
                         @endif

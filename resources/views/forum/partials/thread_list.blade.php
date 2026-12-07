@@ -109,7 +109,7 @@
                             <p class="mt-0.5 text-xs leading-tight text-[#5f6772]">
                                 Started by
                                 @if($author?->id)
-                                    <a class="text-[#4b5159] hover:underline" href="{{ route('members.show', ['user' => $author->id]) }}">{{ $authorName }}</a>
+                                    <x-member-link :user="$author->id" class="text-[#4b5159] hover:underline">{{ $authorName }}</x-member-link>
                                 @else
                                     {{ $authorName }}
                                 @endif
@@ -261,7 +261,7 @@
                     <div class="min-w-0">
                         <p class="truncate">
                             @if($lastPostAuthor?->id)
-                                <a class="text-[#1a5fd0] hover:underline" href="{{ route('members.show', ['user' => $lastPostAuthor->id]) }}">{{ $lastPostAuthorName }}</a>
+                                <x-member-link :user="$lastPostAuthor->id" class="text-[#1a5fd0] hover:underline">{{ $lastPostAuthorName }}</x-member-link>
                             @else
                                 {{ $lastPostAuthorName }}
                             @endif

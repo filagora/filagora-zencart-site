@@ -633,7 +633,8 @@ class ThreadReplyTest extends TestCase
             'content_format' => 'markdown',
         ]);
 
-        $response = $this->get(route('threads.show', $thread));
+        // Signed in: a guest gets the mention as text (#33, GuestMemberNamesTest).
+        $response = $this->actingAs($author)->get(route('threads.show', $thread));
 
         $response->assertOk();
         $response->assertSee('<a href="/members/'.$mentioned->id.'">@wilt</a>', false);

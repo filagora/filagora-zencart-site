@@ -108,7 +108,7 @@
                                 <p class="mt-0.5 text-xs text-[#5c6570]">
                                     {{ $pendingPlugin->type?->name ?? 'Unknown type' }} · {{ \App\Support\LocalTime::format($pendingPlugin->created_at, 'date') }} ·
                                     @if($itemAuthor?->id)
-                                        <a class="{{ $pluginLinkClass }}" href="{{ route('members.show', ['user' => $itemAuthor->id]) }}">{{ $itemAuthorName }}</a>
+                                        <x-member-link :user="$itemAuthor->id" class="{{ $pluginLinkClass }}">{{ $itemAuthorName }}</x-member-link>
                                     @else
                                         {{ $itemAuthorName }}
                                     @endif
@@ -197,7 +197,7 @@
                                 <p class="mt-0.5 text-xs text-[#5c6570]">
                                     {{ \App\Support\LocalTime::format($pendingRelease->created_at, 'date') }} ·
                                     @if($itemAuthor?->id)
-                                        <a class="{{ $pluginLinkClass }}" href="{{ route('members.show', ['user' => $itemAuthor->id]) }}">{{ $itemAuthorName }}</a>
+                                        <x-member-link :user="$itemAuthor->id" class="{{ $pluginLinkClass }}">{{ $itemAuthorName }}</x-member-link>
                                     @else
                                         {{ $itemAuthorName }}
                                     @endif
@@ -554,9 +554,7 @@
                         <li class="grid gap-1">
                             @if(!empty($item['user_id']))
                                 <strong>
-                                    <a class="{{ $pluginLinkClass }}" href="{{ route('members.show', ['user' => $item['user_id']]) }}">
-                                        {{ $item['label'] }}
-                                    </a>
+                                    <x-member-link :user="$item['user_id']" class="{{ $pluginLinkClass }}">{{ $item['label'] }}</x-member-link>
                                 </strong>
                             @else
                                 <strong>{{ $item['label'] }}</strong>
