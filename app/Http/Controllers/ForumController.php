@@ -292,7 +292,9 @@ class ForumController extends Controller
 
         return view('thread.show', [
             'structuredData' => app(ForumStructuredDataFactory::class)->forThread($thread, $posts->currentPage(), $openingText),
-            'metaDescription' => MetaDescription::fromPlainText($openingText),
+            'metaDescription' => $posts->currentPage() > 1
+                ? MetaDescription::forThreadPage($thread, $posts->currentPage())
+                : MetaDescription::fromPlainText($openingText),
             'canonicalUrl' => route('threads.show', array_filter([
                 'thread' => $thread,
                 'page' => $posts->currentPage() > 1 ? $posts->currentPage() : null,

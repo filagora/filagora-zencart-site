@@ -46,10 +46,13 @@
                 name="title"
                 value="{{ old('title') }}"
                 required
+                maxlength="{{ \App\Support\ThreadTitle::MAX_LENGTH }}"
+                data-char-count="thread-title-count"
                 aria-required="true"
-                aria-describedby="thread-create-required-help{{ $errors->has('title') ? ' thread-title-error' : '' }}"
+                aria-describedby="thread-create-required-help thread-title-count{{ $errors->has('title') ? ' thread-title-error' : '' }}"
                 @if($errors->has('title')) aria-invalid="true" @endif
             >
+            <p id="thread-title-count" class="text-xs text-[#5c6570]"><span data-char-count-value>{{ mb_strlen((string) old('title')) }}</span> / {{ \App\Support\ThreadTitle::MAX_LENGTH }} characters</p>
             @if($errors->has('title'))
                 <p id="thread-title-error" class="text-sm text-[#dc3545]">{{ $errors->first('title') }}</p>
             @endif

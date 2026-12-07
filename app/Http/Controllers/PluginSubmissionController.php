@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Forum\ThreadListings;
 use App\Models\User;
 use App\Support\LegacyTextDecoder;
+use App\Support\ThreadTitle;
 use App\Support\ThreadUrlParser;
 use Closure;
 use Filagora\Forums\Exceptions\PostingNotPermitted;
@@ -142,7 +143,7 @@ class PluginSubmissionController extends Controller
                     }
                 },
             ],
-            'support_thread_title' => ['nullable', 'string', 'max:180'],
+            'support_thread_title' => ['nullable', 'string', 'max:'.ThreadTitle::MAX_LENGTH],
             'release_version' => ['required', 'string', 'max:40'],
             'release_zip_file' => ['required', 'file', 'mimes:zip', 'max:102400'],
             'release_changelog' => ['nullable', 'string'],
@@ -375,7 +376,7 @@ class PluginSubmissionController extends Controller
     private function createSupportThread(Authenticatable $user, array $validated): int
     {
         $forum = $this->supportForums()->whereKey((int) $validated['support_thread_forum_id'])->firstOrFail();
-        $title = trim((string) ($validated['support_thread_title'] ?? '')) !== '' ? (string) $validated['support_thread_title'] : (string) $validated['name'];
+        $title = trim((string) ($validated['support_thread_title'] ?? '')) !== '' ? (string) $validated['support_thread_title'] : ThreadTitle::fit((string) $validated['name']);
 
         try {
             return (int) $this->posting->startThread(
