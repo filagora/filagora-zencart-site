@@ -88,6 +88,9 @@ Schedule::command('filagora:cms:publish-due')->everyMinute()->withoutOverlapping
 // Uploaded files nobody attached to a post.
 Schedule::command('filagora:forums:prune-attachments')->hourly()->withoutOverlapping();
 
+// Forum policy: lock threads nobody has posted in for as long as the dashboard setting says.
+Schedule::command('forums:lock-idle-threads')->dailyAt('03:40')->withoutOverlapping();
+
 Schedule::command('registration:prune-send-counters')->dailyAt('02:30')->withoutOverlapping();
 Schedule::command('filagora:push:prune-stale')->dailyAt('02:35')->withoutOverlapping();
 
