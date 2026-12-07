@@ -2,6 +2,7 @@
 
 namespace App\Providers;
 
+use App\Console\Commands\LockIdleThreadsCommand;
 use App\Filament\Auth\Responses\LoginResponse as AppLoginResponse;
 use App\Filament\Auth\Responses\RegistrationResponse as AppRegistrationResponse;
 use App\Forum\BugReportsFeature;
@@ -197,6 +198,13 @@ class AppServiceProvider extends ServiceProvider
                 default: true,
                 label: 'Moderate First Post For New Users',
                 description: 'When enabled, newly registered users have their first forum thread or reply submitted for staff approval.',
+            ));
+            $settings->define(new SettingDefinition(
+                key: LockIdleThreadsCommand::SETTING,
+                type: SettingType::Integer,
+                default: LockIdleThreadsCommand::DEFAULT_DAYS,
+                label: 'Lock Threads After This Many Days Without A Post',
+                description: 'Checked every night. Pinned threads are left alone, and so is a thread a moderator unlocked until this long after the unlock. Enter 0 to turn automatic locking off; otherwise at least '.LockIdleThreadsCommand::MINIMUM_DAYS.'.',
             ));
         });
 
