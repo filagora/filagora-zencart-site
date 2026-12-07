@@ -1,5 +1,6 @@
 @extends('layouts.main')
 
+@section('guest_intro', '1')
 @section('title')
 Messages
 @endsection
@@ -9,7 +10,6 @@ Messages
 
 @section('content')
     <div class="mx-auto max-w-[1320px] px-6 py-8 md:px-10">
-        @include('partials.site_guest_intro')
 
         <section class="mt-[18px] grid gap-3">
             <header class="flex items-center justify-between gap-2.5">

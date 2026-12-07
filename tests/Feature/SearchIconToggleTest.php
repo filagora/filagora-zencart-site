@@ -7,106 +7,54 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\Concerns\SeedsSitePages;
 use Tests\TestCase;
 
+/**
+ * The site-wide search sits behind the magnifying glass in the header, for everyone.
+ */
 class SearchIconToggleTest extends TestCase
 {
     use RefreshDatabase, SeedsSitePages;
 
-    public function test_persistent_search_strip_renders_for_guests(): void
+    private const CLOSED_PANEL = '/<div\s+id="desktop-search-panel"[^>]*\shidden[\s>]/';
+
+    public function test_guests_get_the_icon_and_the_search_bar_starts_closed(): void
     {
-        $this->get('/')
-            ->assertOk()
-            ->assertSee('border-t border-[var(--color-site-line)] md:block', false)
-            ->assertDontSee('data-search-toggle-trigger', false)
-            ->assertDontSee('data-search-toggle-panel', false);
+        $html = (string) $this->get('/')->assertOk()->assertSee('data-search-toggle-trigger', false)->getContent();
+
+        $this->assertMatchesRegularExpression(self::CLOSED_PANEL, $html);
     }
 
-    public function test_users_saved_preference_applies(): void
+    public function test_a_member_who_never_chose_the_icon_gets_it_too(): void
     {
-        $user = User::factory()->create(['search_icon_enabled' => true]);
+        $user = User::factory()->create(['search_icon_enabled' => false]);
 
-        $this->actingAs($user)
-            ->get('/')
-            ->assertOk()
-            ->assertSee('data-search-toggle-trigger', false)
-            ->assertSee('id="desktop-search-panel"', false)
-            ->assertDontSee('border-t border-[var(--color-site-line)] md:block', false);
+        $html = (string) $this->actingAs($user)->get('/')->assertOk()->assertSee('data-search-toggle-trigger', false)->getContent();
+
+        $this->assertMatchesRegularExpression(self::CLOSED_PANEL, $html);
     }
 
-    public function test_profile_settings_shows_the_control(): void
+    public function test_the_icon_leads_to_the_search_page_without_javascript(): void
+    {
+        $html = (string) $this->get('/')->getContent();
+
+        $this->assertMatchesRegularExpression('#<a href="'.preg_quote(route('search.index'), '#').'"[^>]*data-search-toggle-trigger#', $html);
+    }
+
+    public function test_the_search_page_keeps_the_search_bar_open(): void
+    {
+        $html = (string) $this->get(route('search.index', ['q' => 'cart']))->assertOk()->getContent();
+
+        $this->assertStringContainsString('data-search-toggle-keep-open', $html);
+        $this->assertDoesNotMatchRegularExpression(self::CLOSED_PANEL, $html);
+    }
+
+    public function test_profile_settings_no_longer_offer_the_choice(): void
     {
         $user = User::factory()->create();
 
         $this->actingAs($user)
             ->get('/profile?tab=settings')
             ->assertOk()
-            ->assertSee('Header Search Icon');
-    }
-
-    public function test_profile_settings_updates_the_preference(): void
-    {
-        $user = User::factory()->create(['search_icon_enabled' => false]);
-
-        $this->actingAs($user)
-            ->post(route('profile.settings.update'), [
-                'thread_emails_enabled' => '1',
-                'thread_subscription_email_frequency' => 'instant',
-                'plugin_release_updates' => '1',
-                'allow_private_messages' => '1',
-                'search_icon_enabled' => '1',
-                'show_archived_plugin_releases' => '0',
-                'prefers_rich_editor' => '1',
-                'time_format' => '12h',
-            ])
-            ->assertRedirect(route('profile.show', ['tab' => 'settings']));
-
-        $this->assertTrue($user->refresh()->search_icon_enabled);
-    }
-
-    public function test_profile_settings_requires_the_search_icon_field(): void
-    {
-        $user = User::factory()->create(['search_icon_enabled' => false]);
-
-        $this->actingAs($user)
-            ->post(route('profile.settings.update'), [
-                'thread_emails_enabled' => '1',
-                'thread_subscription_email_frequency' => 'instant',
-                'plugin_release_updates' => '1',
-                'allow_private_messages' => '1',
-                'time_format' => '12h',
-            ])
-            ->assertSessionHasErrors('search_icon_enabled', null, 'settings');
-
-        $this->assertFalse($user->refresh()->search_icon_enabled);
-    }
-
-    public function test_query_param_overrides_the_toggle_for_a_guest_session(): void
-    {
-        $this->get('/?search_icon_toggle=1')
-            ->assertOk()
-            ->assertSee('data-search-toggle-trigger', false)
-            ->assertDontSee('border-t border-[var(--color-site-line)] md:block', false);
-
-        // The override persists in the session on the next request, even
-        // without the query param present again.
-        $this->get('/')
-            ->assertOk()
-            ->assertSee('data-search-toggle-trigger', false);
-
-        // Explicitly turning it back off also sticks.
-        $this->get('/?search_icon_toggle=0')
-            ->assertOk()
-            ->assertDontSee('data-search-toggle-trigger', false)
-            ->assertSee('border-t border-[var(--color-site-line)] md:block', false);
-    }
-
-    public function test_query_param_override_takes_precedence_over_the_users_saved_preference(): void
-    {
-        $user = User::factory()->create(['search_icon_enabled' => true]);
-
-        $this->actingAs($user)
-            ->get('/?search_icon_toggle=0')
-            ->assertOk()
-            ->assertDontSee('data-search-toggle-trigger', false)
-            ->assertSee('border-t border-[var(--color-site-line)] md:block', false);
+            ->assertDontSee('Header Search Icon')
+            ->assertDontSee('search_icon_enabled', false);
     }
 }

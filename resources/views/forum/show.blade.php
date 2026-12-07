@@ -1,5 +1,6 @@
 @extends('layouts.main')
 
+@section('guest_intro', '1')
 @section('title', \App\Support\LegacyTextDecoder::decode((string) $forum->name))
 @section('main_class', 'bg-white')
 @section('back_to_top', '1')
@@ -29,7 +30,6 @@
     @endphp
 
     <div class="mx-auto max-w-[1320px] px-6 py-8 md:px-10">
-    @include('partials.site_guest_intro')
     @include('forum.partials.unverified_banner')
 
     <div class="flex flex-wrap items-start justify-between gap-x-4">

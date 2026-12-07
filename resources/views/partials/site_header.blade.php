@@ -1,6 +1,8 @@
 <header class="sticky top-0 z-[1100] border-b border-[var(--color-site-line)] bg-[color:var(--color-site-bg)]/95 backdrop-blur-sm">
     @php
         $headerItems = array_values($headerMenuItems ?? []);
+        // The results page has no search field of its own, so the header's stays open there.
+        $searchPanelOpen = request()->routeIs('search.index');
     @endphp
 
     {{-- Below sm the row must stay one line (max-sm:flex-nowrap, tighter gaps/padding so the logo plus
@@ -207,14 +209,13 @@
         </div>
 
         <div class="flex items-center gap-2 sm:gap-2.5">
-            @if($searchIconToggleEnabled ?? false)
-                <button type="button" class="inline-flex cursor-pointer items-center justify-center rounded-full border border-[var(--color-site-line)] bg-[color:var(--color-site-panel)] p-3 text-[color:var(--color-site-ink)] transition hover:border-[color:var(--color-site-brand-text)] hover:text-[color:var(--color-site-brand-text)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--color-site-brand)]" aria-label="Toggle search" aria-expanded="false" aria-controls="desktop-search-panel" data-search-toggle-trigger>
-                    <span class="sr-only">Toggle search</span>
-                    <span class="flex h-5 w-5 items-center justify-center" aria-hidden="true">
-                        <i class="fa fa-search"></i>
-                    </span>
-                </button>
-            @endif
+            {{-- A link, so it still reaches the search page without JavaScript; site-header.js opens the bar instead. --}}
+            <a href="{{ route('search.index') }}" class="inline-flex cursor-pointer items-center justify-center rounded-full border border-[var(--color-site-line)] bg-[color:var(--color-site-panel)] p-3 text-[color:var(--color-site-ink)] transition hover:border-[color:var(--color-site-brand-text)] hover:text-[color:var(--color-site-brand-text)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--color-site-brand)]" aria-label="Toggle search" aria-expanded="{{ $searchPanelOpen ? 'true' : 'false' }}" aria-controls="desktop-search-panel" data-search-toggle-trigger>
+                <span class="sr-only">Toggle search</span>
+                <span class="flex h-5 w-5 items-center justify-center" aria-hidden="true">
+                    <i class="fa fa-search"></i>
+                </span>
+            </a>
             @if(auth()->check())
                 @php
                     /** @var \App\Models\User $authUser */
@@ -375,11 +376,10 @@
     </div>
 
     <div
-        @if($searchIconToggleEnabled ?? false)
-            id="desktop-search-panel" class="border-t border-[var(--color-site-line)]" hidden data-search-toggle-panel
-        @else
-            class="hidden border-t border-[var(--color-site-line)] md:block"
-        @endif
+        id="desktop-search-panel"
+        class="border-t border-[var(--color-site-line)]"
+        data-search-toggle-panel
+        {{ $searchPanelOpen ? 'data-search-toggle-keep-open' : 'hidden' }}
     >
         <div class="mx-auto flex max-w-[1600px] items-center justify-end gap-6 px-8 py-2 xl:px-10">
             <form method="get" action="{{ route('search.index') }}" class="flex w-full max-w-[540px] items-center gap-3">

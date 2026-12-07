@@ -1,7 +1,6 @@
 <?php
 
 use App\Http\Middleware\AddMonitoringContext;
-use App\Http\Middleware\ApplySearchIconToggleOverride;
 use App\Http\Middleware\EnsureFrontendEmailIsVerified;
 use App\Http\Middleware\EnsurePluginSubmissionsAreOpen;
 use App\Http\Middleware\EnsureSubsystemIsAvailable;
@@ -51,7 +50,6 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->web(append: [
             RequestTimingMiddleware::class,
             RecordUserLastSeen::class,
-            ApplySearchIconToggleOverride::class,
         ]);
 
         // The base ValidatePathEncoding answers 400 to any path that is not valid UTF-8. Old forum

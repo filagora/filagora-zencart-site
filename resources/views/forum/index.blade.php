@@ -1,5 +1,6 @@
 @extends('layouts.main')
 
+@section('guest_intro', '1')
 @section('title', 'Forums')
 @section('main_class', 'bg-white')
 @section('back_to_top', '1')
@@ -16,7 +17,6 @@
     @endphp
 
     <div class="mx-auto max-w-[1320px] px-6 py-8 md:px-10">
-    @include('partials.site_guest_intro')
     @include('forum.partials.unverified_banner')
     @if(session('thread_status'))
         <div class="mb-4 rounded-surface border border-[#b9d6bd] bg-[#f1fbf2] px-3 py-2 text-sm text-[#1f5130]" role="status" aria-live="polite">{{ session('thread_status') }}@if(session('thread_status_link')) <a href="{{ session('thread_status_link') }}" class="font-semibold underline">Manage subscriptions</a>@endif</div>

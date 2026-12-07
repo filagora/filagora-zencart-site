@@ -1,5 +1,6 @@
 @extends('layouts.main')
 
+@section('guest_intro', '1')
 @section('title')
 Search
 @endsection
@@ -12,7 +13,6 @@ Search
     @endphp
 
     <div class="mx-auto max-w-[1320px] px-6 py-8 md:px-10">
-        @include('partials.site_guest_intro')
 
         <header class="mb-5">
             <h1 class="text-3xl font-semibold text-[#0f2133]">Search</h1>

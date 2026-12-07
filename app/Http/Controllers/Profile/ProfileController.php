@@ -132,7 +132,6 @@ class ProfileController extends Controller
 
         $validated = $request->validateWithBag('settings', [
             'allow_private_messages' => ['required', 'boolean'],
-            'search_icon_enabled' => ['required', 'boolean'],
             'show_archived_plugin_releases' => ['required', 'boolean'],
             'prefers_rich_editor' => ['required', 'boolean'],
             'auto_subscribe_on_post' => ['sometimes', 'boolean'],
@@ -142,7 +141,6 @@ class ProfileController extends Controller
         ]);
 
         $user->allow_private_messages = (bool) $validated['allow_private_messages'];
-        $user->search_icon_enabled = (bool) $validated['search_icon_enabled'];
         $user->show_archived_plugin_releases = (bool) $validated['show_archived_plugin_releases'];
         $user->prefers_rich_editor = (bool) $validated['prefers_rich_editor'];
 
