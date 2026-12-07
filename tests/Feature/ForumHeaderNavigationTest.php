@@ -80,6 +80,28 @@ class ForumHeaderNavigationTest extends TestCase
         $this->assertMatchesRegularExpression('#<a[^>]*class="[^"]*rounded-pill[^"]*"[^>]*>Last 24 Hours</a>#s', $html);
     }
 
+    public function test_the_mark_all_read_button_is_a_pill_like_the_links(): void
+    {
+        CmsNavigation::query()->updateOrCreate(
+            ['name' => 'forum_header'],
+            ['items' => [['label' => 'Mark All Read', 'url' => '/forums/mark-all-read', 'target' => '_self']]]
+        );
+
+        $forum = $this->createForum();
+        $this->actingAs(User::factory()->create());
+
+        // Beside the search filters, and in its own row on the new-thread page.
+        foreach ([route('forums.show', $forum), route('threads.create.form', $forum)] as $url) {
+            $html = (string) $this->get($url)->assertOk()->getContent();
+
+            $this->assertSame(1, preg_match('#<button[^>]*class="([^"]*)"[^>]*>Mark All Read</button>#', $html, $button), $url);
+            $this->assertStringContainsString('rounded-pill', $button[1]);
+            $this->assertStringContainsString('bg-[#d6ebfb]', $button[1]);
+            $this->assertStringNotContainsString('bg-transparent', $button[1]);
+            $this->assertStringNotContainsString('border-0', $button[1]);
+        }
+    }
+
     public function test_forum_header_forum_participant_links_render_for_verified_users(): void
     {
         DefaultEntitlementGrant::query()->create([
