@@ -52,6 +52,21 @@ final readonly class FormattedContentRenderer
     }
 
     /**
+     * `render()` for a page: a guest gets each @mention as text, without the profile link that would
+     * only send them to sign in (#33). Done after the cache, which every viewer shares.
+     */
+    public function renderForViewer(?string $content): string
+    {
+        $html = $this->render($content);
+
+        if (auth()->check()) {
+            return $html;
+        }
+
+        return preg_replace('#<a\s[^>]*href="/members/\d+"[^>]*>(@[^<]*)</a>#', '$1', $html) ?? $html;
+    }
+
+    /**
      * Render without consulting or populating the cache.
      *
      * Live preview endpoints render text that changes on every keystroke and

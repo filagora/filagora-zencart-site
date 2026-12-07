@@ -72,7 +72,7 @@
                                 <p class="mt-1">
                                     by
                                     @if(!empty($lastPost['authorId']))
-                                        <a class="text-[#8f3f1f] hover:underline" href="{{ route('members.show', ['user' => $lastPost['authorId']]) }}">{{ $lastPost['author'] }}</a>
+                                        <x-member-link :user="$lastPost['authorId']" class="text-[#8f3f1f] hover:underline">{{ $lastPost['author'] }}</x-member-link>
                                     @else
                                         {{ $lastPost['author'] }}
                                     @endif

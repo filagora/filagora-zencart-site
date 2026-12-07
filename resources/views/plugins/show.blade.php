@@ -252,7 +252,7 @@
                             </small>
                             <small class="text-[#5c6570]">
                                 @if($releaseAuthorUser?->id)
-                                    Release by <a class="text-[#8f3f1f] hover:underline" href="{{ route('members.show', ['user' => $releaseAuthorUser->id]) }}">{{ $releaseAuthor }}</a>
+                                    Release by <x-member-link :user="$releaseAuthorUser->id" class="text-[#8f3f1f] hover:underline">{{ $releaseAuthor }}</x-member-link>
                                     @if($releaseMetadata->isNotEmpty())
                                         · {{ $releaseMetadata->join(' · ') }}
                                     @endif
@@ -481,7 +481,7 @@
             <div class="text-xs font-semibold uppercase tracking-[0.04em] text-[#5c6570]">Author</div>
             <div class="mt-1 text-base font-semibold text-[#0f2133]">
                 @if($plugin->owner?->id)
-                    <a class="text-[#8f3f1f] hover:underline" href="{{ route('members.show', ['user' => $plugin->owner->id]) }}">{{ $pluginAuthor }}</a>
+                    <x-member-link :user="$plugin->owner->id" class="text-[#8f3f1f] hover:underline">{{ $pluginAuthor }}</x-member-link>
                 @else
                     {{ $pluginAuthor }}
                 @endif

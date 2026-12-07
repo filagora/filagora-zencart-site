@@ -691,7 +691,8 @@ class SearchPageTest extends TestCase
             'last_post_at' => now()->subDays(3),
         ]);
 
-        $response = $this->get('/search?q=context');
+        // Signed in: a guest gets the names as text (#33).
+        $response = $this->actingAs($author)->get('/search?q=context');
 
         $response->assertOk();
         $response->assertSee('Thread context search result');
