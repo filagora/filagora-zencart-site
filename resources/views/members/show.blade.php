@@ -57,6 +57,23 @@
                 </div>
             </div>
             <div class="flex flex-wrap items-center gap-2">
+                @if($viewerCanBanMember)
+                    @if($member->isCurrentlyBanned())
+                        <span class="inline-flex items-center rounded-pill border border-[#f1b6bc] bg-[#fff1f2] px-3 py-1.5 text-sm font-semibold text-[#9f2230]">{{ $member->banned_until ? 'Banned until '.\App\Support\LocalTime::format($member->banned_until) : 'Banned permanently' }}</span>
+                    @endif
+                    <details class="relative" data-member-ban{{ $errors->ban->any() ? ' open' : '' }}>
+                        <summary class="inline-flex cursor-pointer list-none items-center rounded-pill border border-[#cabca8] bg-white px-3.5 py-2 text-sm font-semibold text-[#9f2230] transition hover:border-[#9f2230] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#8f3f1f] [&::-webkit-details-marker]:hidden">Ban&hellip;</summary>
+                        <form method="post" action="{{ route('members.ban', $member) }}" class="absolute right-0 z-[40] mt-1 grid w-80 max-w-[calc(100vw-3rem)] gap-2 border border-[#d8dce2] bg-white p-3 shadow-[0_16px_36px_rgba(0,0,0,0.18)] max-sm:left-0 max-sm:right-auto">
+                            @csrf
+                            @foreach($errors->ban->all() as $error)
+                                <p class="text-sm text-[#9f2230]" role="alert">{{ $error }}</p>
+                            @endforeach
+                            @include('forum.partials.ban_fields')
+                            <button type="submit" class="inline-flex items-center justify-center rounded-control border border-[#9f2230] bg-[#9f2230] px-3 py-2 text-sm font-semibold text-white hover:bg-[#861c28] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#8f3f1f]">Ban {{ $displayName }}</button>
+                        </form>
+                    </details>
+                @endif
+
                 @if($viewerCanEmailMember && filled($member->email))
                     <a
                         href="mailto:{{ $member->email }}"

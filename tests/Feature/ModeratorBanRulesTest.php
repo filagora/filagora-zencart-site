@@ -37,6 +37,7 @@ class ModeratorBanRulesTest extends TestCase
             'removing a post' => ['reject_permanently'],
             'removing a thread' => ['thread'],
             'resolving a report' => ['report'],
+            'the member page' => ['profile'],
         ];
     }
 
@@ -48,7 +49,7 @@ class ModeratorBanRulesTest extends TestCase
             $this->grantEntitlement($staff, $entitlement);
 
             $this->banThrough($path, $this->moderator(), $staff)
-                ->assertSessionHas('thread_status', fn (string $status): bool => str_contains($status, 'is a staff member'));
+                ->assertSessionHas($path === 'profile' ? 'members_status' : 'thread_status', fn (string $status): bool => str_contains($status, 'is a staff member'));
 
             $this->assertFalse((bool) $staff->fresh()->is_banned, $entitlement);
         }
@@ -174,6 +175,10 @@ class ModeratorBanRulesTest extends TestCase
         $ban = ['ban' => '1', 'ban_duration' => $duration, 'ban_reason' => 'Second'];
 
         $this->actingAs($moderator);
+
+        if ($path === 'profile') {
+            return $this->post(route('members.ban', $author), $ban);
+        }
 
         if ($path === 'thread') {
             return $this->post(route('threads.moderate', $thread), ['action' => 'reject_permanently'] + $ban);
