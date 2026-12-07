@@ -932,6 +932,61 @@ class PrivateMessagingTest extends TestCase
             ->value('id');
     }
 
+    public function test_a_conversation_reads_oldest_first_with_the_reply_box_underneath(): void
+    {
+        [$conversation, $sender] = $this->seedConversationWithTwoMessages();
+
+        $this->actingAs($sender)->get(route('messages.show', $conversation))
+            ->assertOk()
+            ->assertSeeInOrder(['Initial body', 'Later body', 'id="message-reply-body"'], false);
+    }
+
+    public function test_newest_first_turns_the_conversation_round_and_moves_the_reply_box_above(): void
+    {
+        [$conversation, $sender] = $this->seedConversationWithTwoMessages();
+
+        $this->actingAs($sender)->get(route('messages.show', ['conversation' => $conversation, 'order' => 'newest']))
+            ->assertOk()
+            ->assertSeeInOrder(['id="message-reply-body"', 'Later body', 'Initial body'], false)
+            ->assertCookie('message_order', 'newest');
+    }
+
+    public function test_the_chosen_order_is_remembered_on_the_browser_and_can_be_changed_back(): void
+    {
+        [$conversation, $sender] = $this->seedConversationWithTwoMessages();
+        $this->actingAs($sender);
+
+        // Checked first: a cookie queued by an earlier request in this test would still be on this one.
+        // Anything else is ignored and does not replace the remembered choice.
+        $this->withCookie('message_order', 'newest')->get(route('messages.show', ['conversation' => $conversation, 'order' => 'sideways']))
+            ->assertOk()
+            ->assertSeeInOrder(['Later body', 'Initial body'], false)
+            ->assertCookieMissing('message_order');
+
+        $this->withCookie('message_order', 'newest')->get(route('messages.show', $conversation))
+            ->assertOk()
+            ->assertSeeInOrder(['Later body', 'Initial body'], false);
+
+        $this->withCookie('message_order', 'newest')->get(route('messages.show', ['conversation' => $conversation, 'order' => 'oldest']))
+            ->assertOk()
+            ->assertSeeInOrder(['Initial body', 'Later body'], false)
+            ->assertCookie('message_order', 'oldest');
+    }
+
+    private function seedConversationWithTwoMessages(): array
+    {
+        [$conversation, $sender, $recipient] = $this->seedConversation();
+
+        PrivateMessage::query()->create([
+            'conversation_id' => $conversation->id,
+            'sender_id' => $recipient->id,
+            'body' => 'Later body',
+            'created_at' => now()->addMinute(),
+        ]);
+
+        return [$conversation, $sender, $recipient];
+    }
+
     /**
      * @return array{0:PrivateConversation,1:User,2:User}
      */

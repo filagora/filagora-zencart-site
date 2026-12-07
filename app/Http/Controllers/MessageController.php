@@ -15,6 +15,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\Cookie;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
@@ -194,11 +195,29 @@ class MessageController extends Controller
         ]);
 
         return view('messages.show', [
+            'newestFirst' => $this->readsNewestFirst($request),
             'conversation' => $conversation,
             'participant' => $participant,
             'moveFolders' => $folders->reject(fn (PrivateMessageFolder $folder): bool => $folder->slug === 'trash')->values(),
             'trashFolder' => $folders->firstWhere('slug', 'trash'),
         ]);
+    }
+
+    /**
+     * Whether the member reads conversations newest first (#36). A choice made with `?order=` is
+     * remembered on this browser for a year; any other value leaves the remembered one alone.
+     */
+    private function readsNewestFirst(Request $request): bool
+    {
+        $chosen = $request->query('order');
+
+        if (in_array($chosen, ['oldest', 'newest'], true)) {
+            Cookie::queue('message_order', $chosen, 60 * 24 * 365);
+
+            return $chosen === 'newest';
+        }
+
+        return $request->cookie('message_order') === 'newest';
     }
 
     public function reply(Request $request, PrivateConversation $conversation): RedirectResponse

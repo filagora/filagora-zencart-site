@@ -43,6 +43,11 @@ return [
         'selected_count' => ':count selected',
         'row_actions' => 'Conversation actions',
     ],
+    'order' => [
+        'label' => 'Show',
+        'oldest' => 'Oldest first',
+        'newest' => 'Newest first',
+    ],
     'confirm' => [
         'delete_permanently' => 'Permanently delete the selected conversation(s)? This cannot be undone.',
         'empty_trash' => 'Permanently delete every conversation in Trash? This cannot be undone.',
