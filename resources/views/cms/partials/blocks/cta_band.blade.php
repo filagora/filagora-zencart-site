@@ -34,7 +34,7 @@
                             <a href="{{ $primaryUrl }}" class="ui-btn-primary">{{ $primaryLabel }}</a>
                         @endif
                         @if($secondaryLabel !== '' && $secondaryUrl !== '')
-                            <a href="{{ $secondaryUrl }}" class="ui-btn-secondary ui-btn-secondary-on-dark">{{ $secondaryLabel }}</a>
+                            <a href="{{ $secondaryUrl }}" class="{{ $theme === 'warm' ? 'ui-btn-secondary' : 'ui-btn-secondary ui-btn-secondary-on-dark' }}">{{ $secondaryLabel }}</a>
                         @endif
                     </div>
                 @endif

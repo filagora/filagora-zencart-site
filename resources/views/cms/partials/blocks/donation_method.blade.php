@@ -88,7 +88,7 @@
                 @endif
             </div>
 
-            <div @class([$providerConfig['card'], 'flex min-h-[10rem] flex-col items-center justify-center text-center lg:self-stretch' => $provider === 'paypal' && $donationAmounts === []])>
+            <div @class([$providerConfig['card'], 'flex min-h-[10rem] flex-col lg:self-stretch' => $provider === 'paypal' && $donationAmounts === []])>
                 @if($provider === 'paypal')
                     @if($donationAmounts !== [])
                         @if($amountsHeading !== '')
@@ -120,13 +120,15 @@
                     @endif
 
                     @if($donateButtonId !== '' || $hasCtaLink)
-                        <div @class(['mt-7 border-t border-[#ead9c6] pt-6' => $donationAmounts !== []])>
+                        <div @class(['mt-7 border-t border-[#ead9c6] pt-6' => $donationAmounts !== [], 'flex flex-1 flex-col' => $donationAmounts === []])>
                             @if($cardHeading !== '')
                                 <p class="text-xs font-bold uppercase tracking-[0.22em] text-[#8d5a3b]">{{ $cardHeading }}</p>
                             @endif
+                            {{-- Without preset amounts the button sits in the middle of the box, under a top-left heading. --}}
+                            <div @class(['flex flex-1 flex-col items-center justify-center' => $donationAmounts === [], 'mt-4' => $cardHeading !== ''])>
                             @if($donateButtonId !== '')
                                 @php($donateButtonElementId = 'paypal-donate-button-' . ($block->id ?? $donateButtonId))
-                                <div id="{{ $donateButtonElementId }}" @class(['mt-4' => $cardHeading !== ''])></div>
+                                <div id="{{ $donateButtonElementId }}"></div>
                                 @once
                                     <script src="https://www.paypalobjects.com/donate/sdk/donate-sdk.js" charset="UTF-8"></script>
                                 @endonce
@@ -147,10 +149,11 @@
                                     </noscript>
                                 @endif
                             @else
-                                <a href="{{ $ctaUrl }}" target="_blank" rel="noopener noreferrer" @class(['ui-btn-primary !px-6 !py-3 text-sm', 'mt-4' => $cardHeading !== ''])>
+                                <a href="{{ $ctaUrl }}" target="_blank" rel="noopener noreferrer" class="ui-btn-primary !px-6 !py-3 text-sm">
                                     {{ $ctaLabel }}
                                 </a>
                             @endif
+                            </div>
                         </div>
                     @endif
                 @elseif($provider === 'zelle')
