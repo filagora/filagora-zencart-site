@@ -17,9 +17,11 @@
             <div class="py-12 sm:py-16">
                 <div class="grid grid-cols-1 gap-y-10 lg:grid-cols-12 lg:items-center">
                     <div class="lg:col-span-8">
-                        <div>
+                        <div class="flex flex-col items-start gap-5">
                             <div class="ui-section-title motion-safe:animate-[home-fade-in-up_.7s_ease-out_both] motion-reduce:animate-none">
-                                <h2 class="text-4xl font-bold text-[#0f2133]">{{ $payload['title'] ?? '' }}</h2>
+                                @if(!empty($payload['title']))
+                                    <h1 class="text-4xl font-bold text-[#0f2133]">{{ $payload['title'] }}</h1>
+                                @endif
                                 @if(!empty($payload['body']))
                                     <div class="ui-section-desc cms-markdown">@cmsMarkdown($payload['body'])</div>
                                 @endif
@@ -54,7 +56,7 @@
                             @endif
 
                             @if($checksumValue !== '')
-                                <p class="mt-3">
+                                <p>
                                     {{ $checksumLabel }}: {{ $checksumValue }}<br>
                                     @if($checksumHelpUrl !== '')
                                         Tip: Use the SHA checksum shown to <a class="font-semibold text-[#8f3f1f] hover:underline focus-visible:underline" href="{{ $checksumHelpUrl }}" target="_blank" rel="noopener noreferrer">{{ $checksumHelpLabel }}</a>
@@ -63,7 +65,7 @@
                             @endif
 
                             @if($secondaryLinkLabel !== '' && $secondaryLinkUrl !== '')
-                                <p class="mt-5"><a class="font-semibold text-[#8f3f1f] hover:underline focus-visible:underline" href="{{ $secondaryLinkUrl }}" target="_blank" rel="noopener noreferrer">{{ $secondaryLinkLabel }}</a></p>
+                                <p><a class="font-semibold text-[#8f3f1f] hover:underline focus-visible:underline" href="{{ $secondaryLinkUrl }}" target="_blank" rel="noopener noreferrer">{{ $secondaryLinkLabel }}</a></p>
                             @endif
                         </div>
                     </div>

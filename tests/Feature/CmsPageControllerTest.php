@@ -1299,7 +1299,7 @@ class CmsPageControllerTest extends TestCase
             ->assertOk()
             ->assertSee('Donate any amount via PayPal')
             ->assertDontSee('name="a3"', false)
-            ->assertSee('flex min-h-[10rem] flex-col items-center justify-center text-center lg:self-stretch', false)
+            ->assertSee('flex min-h-[10rem] flex-col lg:self-stretch', false)
             ->assertDontSee('Recurring Support')
             ->assertDontSee('mt-7 border-t border-[#ead9c6] pt-6', false);
     }
