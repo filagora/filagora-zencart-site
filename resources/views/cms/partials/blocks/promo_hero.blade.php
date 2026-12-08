@@ -18,10 +18,8 @@
                 <div class="grid grid-cols-1 gap-y-10 lg:grid-cols-12 lg:items-center">
                     <div class="lg:col-span-8">
                         <div class="flex flex-col items-start gap-5">
-                            <div class="ui-section-title motion-safe:animate-[home-fade-in-up_.7s_ease-out_both] motion-reduce:animate-none">
-                                @if(!empty($payload['title']))
-                                    <h1 class="text-4xl font-bold text-[#0f2133]">{{ $payload['title'] }}</h1>
-                                @endif
+                            <div class="ui-section-title w-full motion-safe:animate-[home-fade-in-up_.7s_ease-out_both] motion-reduce:animate-none">
+                                <x-cms.headings :payload="$payload" :hero="true" title-class="text-4xl font-bold text-[#0f2133]" tone="text-[#0f2133]" />
                                 @if(!empty($payload['body']))
                                     <div class="ui-section-desc cms-markdown">@cmsMarkdown($payload['body'])</div>
                                 @endif

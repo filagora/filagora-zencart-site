@@ -5,6 +5,7 @@
 
 @switch($type)
     @case('raw_html')
+        <x-cms.headings :payload="$payload" tone="text-[#251b12]" />
         <div class="cms-rich-content mt-4">
             {!! (string) ($payload['html'] ?? '') !!}
         </div>

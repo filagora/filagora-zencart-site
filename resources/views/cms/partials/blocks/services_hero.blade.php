@@ -14,11 +14,7 @@
                     {{ $eyebrow }}
                 </p>
             @endif
-            @if($title !== '')
-                <h1 class="mt-5 text-[clamp(2.9rem,8vw,5rem)] font-black text-[#0f2133]">
-                    {{ $title }}
-                </h1>
-            @endif
+            <x-cms.headings :payload="$payload" :hero="true" title-class="mt-5 text-[clamp(2.9rem,8vw,5rem)] font-black text-[#0f2133]" tone="text-[#0f2133]" />
             @if($body !== '')
                 <div class="mt-5 max-w-3xl text-[1.08rem] leading-8 text-[#435060] sm:text-[1.2rem] cms-markdown">
                     @cmsMarkdown($body)

@@ -2,6 +2,8 @@
     $items = is_array($payload['items'] ?? null) ? $payload['items'] : [];
 @endphp
 
+<x-cms.headings :payload="$payload" tone="text-[#251b12]" />
+
 @if($items !== [])
     <div class="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         @foreach($items as $item)

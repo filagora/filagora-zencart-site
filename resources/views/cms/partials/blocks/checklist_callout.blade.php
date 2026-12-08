@@ -13,7 +13,7 @@
                 <div class="mb-10 flex justify-center text-center">
                     <div class="w-full lg:w-10/12">
                         <div class="ui-section-title motion-safe:animate-[home-fade-in-up_.7s_ease-out_both] motion-reduce:animate-none">
-                            <h2 class="text-4xl font-bold text-[#0f2133]">{{ $payload['title'] ?? '' }}</h2>
+                            <x-cms.headings :payload="$payload" title-class="text-4xl font-bold text-[#0f2133]" tone="text-[#0f2133]" />
                             @if(!empty($payload['subtitle']))
                                 <p class="ui-section-desc">{{ $payload['subtitle'] }}</p>
                             @endif

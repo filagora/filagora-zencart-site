@@ -4,9 +4,7 @@
 
 <section class="bg-[#dddddf] pb-12 sm:pb-16" data-home-reveal>
     <div class="mx-auto max-w-[1320px] px-6 md:px-10">
-        @if(!empty($payload['title']))
-            <h2 class="text-center text-5xl font-extrabold text-[#051a30]" data-home-reveal>{{ $payload['title'] }}</h2>
-        @endif
+        <x-cms.headings :payload="$payload" title-class="text-center text-5xl font-extrabold text-[#051a30]" tone="text-center text-[#051a30]" data-home-reveal />
 
         <div class="mt-14 grid gap-x-14 gap-y-12 lg:grid-cols-3">
             @foreach($items as $index => $item)

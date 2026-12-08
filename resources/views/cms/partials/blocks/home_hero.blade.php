@@ -8,6 +8,7 @@
     $secondaryLabel = trim((string) ($payload['secondary_label'] ?? ''));
     $secondaryUrl = trim((string) ($payload['secondary_url'] ?? ''));
     $titleIsLong = mb_strlen($title) > 40;
+    $titleClass = implode(' ', ['ui-fluid-title mt-4', $titleIsLong ? 'ui-fluid-title--long max-w-[22ch]' : 'max-w-[10ch]']);
 @endphp
 
 <section class="overflow-hidden bg-[color:var(--color-site-bg)]" data-home-reveal>
@@ -16,11 +17,7 @@
             @if($eyebrow !== '')
                 <p class="ui-eyebrow" data-home-hero-reveal data-home-delay="20">{{ $eyebrow }}</p>
             @endif
-            @if($title !== '')
-                <h1 @class(['ui-fluid-title mt-4', 'max-w-[10ch]' => ! $titleIsLong, 'ui-fluid-title--long max-w-[22ch]' => $titleIsLong]) data-home-hero-reveal data-home-delay="60">
-                    {{ $title }}
-                </h1>
-            @endif
+            <x-cms.headings :payload="$payload" :hero="true" :title-class="$titleClass" data-home-hero-reveal data-home-delay="60" />
             @if($body !== '')
                 <div class="ui-fluid-subtitle mt-6 max-w-[62ch] cms-markdown" data-home-hero-reveal data-home-delay="180">
                     @cmsMarkdown($body)

@@ -2,6 +2,8 @@
     $items = is_array($payload['items'] ?? null) ? $payload['items'] : [];
 @endphp
 
+<x-cms.headings :payload="$payload" tone="text-[#251b12]" />
+
 @if(!empty($payload['intro']))
     <div class="mt-4 leading-relaxed text-[#5c4a3d] cms-markdown">@cmsMarkdown($payload['intro'])</div>
 @endif

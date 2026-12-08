@@ -12,9 +12,7 @@
             @if($eyebrow !== '')
                 <p class="ui-eyebrow" data-home-reveal>{{ $eyebrow }}</p>
             @endif
-            @if($title !== '')
-                <h2 class="mt-3 text-4xl font-extrabold leading-tight tracking-[-0.05em] text-[color:var(--color-site-ink)] sm:text-5xl" data-home-reveal data-home-delay="80">{{ $title }}</h2>
-            @endif
+            <x-cms.headings :payload="$payload" title-class="mt-3 text-4xl font-extrabold leading-tight tracking-[-0.05em] text-[color:var(--color-site-ink)] sm:text-5xl" tone="text-[color:var(--color-site-ink)]" data-home-reveal data-home-delay="80" />
 
             <div class="mt-8 space-y-3">
                 @foreach($steps as $index => $step)

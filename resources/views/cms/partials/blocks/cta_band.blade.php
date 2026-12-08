@@ -22,9 +22,7 @@
     <div class="mx-auto w-full max-w-[1140px] px-4">
         <div class="flex justify-center">
             <div class="w-full motion-safe:animate-[home-fade-in-up_.7s_ease-out_both] motion-reduce:animate-none lg:w-8/12">
-                @if($title !== '')
-                    <h2 class="{{ $headingClass }}">{{ $title }}</h2>
-                @endif
+                <x-cms.headings :payload="$payload" :title-class="$headingClass" :tone="$theme === 'warm' ? 'text-[color:var(--color-site-ink)]' : 'text-white'" />
                 @if($body !== '')
                     <div class="{{ $bodyClass }} cms-markdown">@cmsMarkdown($body)</div>
                 @endif

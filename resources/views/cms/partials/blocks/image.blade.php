@@ -30,6 +30,8 @@
     $height = $asset?->height();
 @endphp
 
+<x-cms.headings :payload="$payload" tone="text-[#251b12]" />
+
 @if(!empty($payload['url']))
     <figure class="mt-4 {{ $sizeClasses }} {{ $alignClasses }}">
         <img src="{{ $payload['url'] }}" alt="{{ (string) ($payload['alt'] ?? '') }}"
