@@ -193,11 +193,16 @@ summary,
         color: var(--color-site-brand-text);
     }
 
+    .cms-markdown h1,
     .cms-markdown h2,
     .cms-markdown h3,
     .cms-markdown h4 {
         @apply font-bold;
         color: var(--color-site-ink);
+    }
+
+    .cms-markdown h1 {
+        @apply text-3xl;
     }
 
     .cms-markdown h2 {
@@ -206,6 +211,11 @@ summary,
 
     .cms-markdown h3 {
         @apply text-xl;
+    }
+
+    /* On a dark band the headings keep the band's light text. */
+    .cms-markdown.cms-markdown--on-dark :is(h1, h2, h3, h4) {
+        color: inherit;
     }
 
     .cms-markdown blockquote {

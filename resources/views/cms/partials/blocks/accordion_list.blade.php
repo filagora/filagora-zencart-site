@@ -4,13 +4,13 @@
     $items = is_array($payload['items'] ?? null) ? $payload['items'] : [];
 @endphp
 
-<section class="bg-[#fffdf5] py-12 sm:py-16">
+<section class="bg-[#fffdf5] pt-6 pb-12 sm:pt-8 sm:pb-16">
     <div class="cms-page-shell !max-w-[1140px] !py-0">
         @if($title !== '' || $body !== '' || filled($payload['heading'] ?? null))
-            <div class="mx-auto mb-10 max-w-3xl text-center">
+            <div class="mx-auto mb-12 max-w-3xl text-center">
                 <x-cms.headings :payload="$payload" title-class="text-4xl font-black tracking-[-0.04em] text-[#0f2133]" tone="text-[#0f2133]" />
                 @if($body !== '')
-                    <div class="mt-4 text-[1rem] leading-7 text-[#4b5968] cms-markdown">@cmsMarkdown($body)</div>
+                    <div class="mt-6 text-[1rem] leading-7 text-[#4b5968] cms-markdown">@cmsMarkdown($body)</div>
                 @endif
             </div>
         @endif
