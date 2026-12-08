@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "dad64b7ecc3c3320b145f24353b5f781",
+    "content-hash": "dc316b1ba6da8d9a9581e422c4553a6f",
     "packages": [
         {
             "name": "anourvalar/eloquent-serialize",
@@ -1617,16 +1617,16 @@
         },
         {
             "name": "filagora/filagora-cms",
-            "version": "v0.4.12",
+            "version": "v0.4.13",
             "source": {
                 "type": "git",
                 "url": "https://github.com/filagora/filagora-cms.git",
-                "reference": "36d3e940ce796e06779731bf2beaa5ce60d783d7"
+                "reference": "c505d94c005e90a816d63eb3b07804614561b015"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/filagora/filagora-cms/zipball/36d3e940ce796e06779731bf2beaa5ce60d783d7",
-                "reference": "36d3e940ce796e06779731bf2beaa5ce60d783d7",
+                "url": "https://api.github.com/repos/filagora/filagora-cms/zipball/c505d94c005e90a816d63eb3b07804614561b015",
+                "reference": "c505d94c005e90a816d63eb3b07804614561b015",
                 "shasum": ""
             },
             "require": {
@@ -1675,10 +1675,10 @@
             ],
             "support": {
                 "issues": "https://github.com/filagora/filagora-cms/issues",
-                "source": "https://github.com/filagora/filagora-cms/tree/v0.4.12"
+                "source": "https://github.com/filagora/filagora-cms/tree/v0.4.13"
             },
-            "time": "2026-12-08T19:53:52+00:00",
-            "published-time": "2026-12-08T19:55:24+00:00"
+            "time": "2026-12-08T21:53:24+00:00",
+            "published-time": "2026-12-08T21:54:51+00:00"
         },
         {
             "name": "filagora/filagora-compliance",
@@ -2548,20 +2548,20 @@
         },
         {
             "name": "filagora/filagora-zencart",
-            "version": "v0.14.13",
+            "version": "v0.14.14",
             "source": {
                 "type": "git",
                 "url": "https://github.com/filagora/filagora-zencart.git",
-                "reference": "113c26b550b39c8f3a1bcce12166e1be233327c8"
+                "reference": "885f2287edafe0bb80613c602f7ccdbf2d7a0877"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/filagora/filagora-zencart/zipball/113c26b550b39c8f3a1bcce12166e1be233327c8",
-                "reference": "113c26b550b39c8f3a1bcce12166e1be233327c8",
+                "url": "https://api.github.com/repos/filagora/filagora-zencart/zipball/885f2287edafe0bb80613c602f7ccdbf2d7a0877",
+                "reference": "885f2287edafe0bb80613c602f7ccdbf2d7a0877",
                 "shasum": ""
             },
             "require": {
-                "filagora/filagora-cms": "^0.4.12",
+                "filagora/filagora-cms": "^0.4.13",
                 "filagora/filagora-compliance": "^0.1",
                 "filagora/filagora-core": "^0.2.3",
                 "filagora/filagora-entitlements": "^0.2.3",
@@ -2628,10 +2628,10 @@
                 "zen-cart"
             ],
             "support": {
-                "source": "https://github.com/filagora/filagora-zencart/tree/v0.14.13",
+                "source": "https://github.com/filagora/filagora-zencart/tree/v0.14.14",
                 "issues": "https://github.com/filagora/filagora-zencart/issues"
             },
-            "time": "2026-12-08T20:09:29+00:00"
+            "time": "2026-12-08T22:09:57+00:00"
         },
         {
             "name": "filament/actions",

@@ -6,23 +6,26 @@
     $primaryUrl = trim((string) ($payload['primary_url'] ?? ''));
     $secondaryLabel = trim((string) ($payload['secondary_label'] ?? ''));
     $secondaryUrl = trim((string) ($payload['secondary_url'] ?? ''));
+    // Both of these have a pale or no background, so take dark text.
+    $light = in_array($theme, ['warm', 'none'], true);
     $sectionClasses = match ($theme) {
+        'none' => 'py-12 text-center sm:py-16',
         'warm' => 'bg-[color:var(--color-site-panel)] py-12 text-center sm:py-16',
         default => 'bg-[#212529] py-12 text-center text-white sm:py-16',
     };
-    $headingClass = $theme === 'warm'
+    $headingClass = $light
         ? 'mb-4 text-4xl font-black text-[color:var(--color-site-ink)]'
         : 'mb-4 text-4xl font-bold text-white';
-    $bodyClass = $theme === 'warm'
+    $bodyClass = $light
         ? 'mb-5 text-[color:var(--color-site-muted)]'
-        : 'mb-5 text-white/85';
+        : 'mb-5 text-white/85 cms-markdown--on-dark';
 @endphp
 
 <section class="{{ $sectionClasses }}">
     <div class="mx-auto w-full max-w-[1140px] px-4">
         <div class="flex justify-center">
             <div class="w-full motion-safe:animate-[home-fade-in-up_.7s_ease-out_both] motion-reduce:animate-none lg:w-8/12">
-                <x-cms.headings :payload="$payload" :title-class="$headingClass" :tone="$theme === 'warm' ? 'text-[color:var(--color-site-ink)]' : 'text-white'" />
+                <x-cms.headings :payload="$payload" :title-class="$headingClass" :tone="$light ? 'text-[color:var(--color-site-ink)]' : 'text-white'" />
                 @if($body !== '')
                     <div class="{{ $bodyClass }} cms-markdown">@cmsMarkdown($body)</div>
                 @endif
@@ -32,7 +35,7 @@
                             <a href="{{ $primaryUrl }}" class="ui-btn-primary">{{ $primaryLabel }}</a>
                         @endif
                         @if($secondaryLabel !== '' && $secondaryUrl !== '')
-                            <a href="{{ $secondaryUrl }}" class="{{ $theme === 'warm' ? 'ui-btn-secondary' : 'ui-btn-secondary ui-btn-secondary-on-dark' }}">{{ $secondaryLabel }}</a>
+                            <a href="{{ $secondaryUrl }}" class="{{ $light ? 'ui-btn-secondary' : 'ui-btn-secondary ui-btn-secondary-on-dark' }}">{{ $secondaryLabel }}</a>
                         @endif
                     </div>
                 @endif
