@@ -7,6 +7,7 @@ use App\Filament\Auth\Responses\LoginResponse as AppLoginResponse;
 use App\Filament\Auth\Responses\RegistrationResponse as AppRegistrationResponse;
 use App\Forum\BugReportsFeature;
 use App\Forum\ReportedPostUrl;
+use App\Http\Middleware\AllowLargerUploadsForPluginModerators;
 use App\Http\Middleware\ThrottleAuthEndpoints;
 use App\Listeners\LogApiChange;
 use App\Listeners\SendBugReportNotification;
@@ -166,6 +167,8 @@ class AppServiceProvider extends ServiceProvider
 
         $this->configureDatabaseStatementTimeout();
         $this->throttleLivewireAuthSubmissions();
+        // The first entry is Livewire's own default, which setting this replaces.
+        config(['livewire.temporary_file_upload.middleware' => ['throttle:60,1', AllowLargerUploadsForPluginModerators::class]]);
         $this->refuseBannedMembersApiKeys();
 
         DB::prohibitDestructiveCommands(
