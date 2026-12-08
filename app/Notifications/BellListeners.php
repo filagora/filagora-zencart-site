@@ -7,9 +7,11 @@ use App\Models\User;
 use Filagora\Forums\Events\PostModerated;
 use Filagora\Forums\Events\PostReported;
 use Filagora\Forums\Events\SubscribersToNotify as ThreadSubscribersToNotify;
+use Filagora\Forums\Events\ThreadDeleted;
 use Filagora\Forums\Events\ThreadModerated;
 use Filagora\Forums\Events\UsersMentioned;
 use Filagora\Forums\Notifications\UserMentionedNotification;
+use Filagora\Forums\Support\Models;
 use Filagora\Messages\Events\MessageReceived;
 use Filagora\Messages\Notifications\MessageReceivedNotification;
 use Filagora\Notifications\Enums\NotificationChannel;
@@ -136,6 +138,27 @@ class BellListeners
             $event->reason,
             $thread !== null ? route('threads.show', $thread) : route('forums.index'),
         );
+    }
+
+    /**
+     * The whole thread is gone, so its author is sent to the forum it was in.
+     */
+    public function threadDeleted(ThreadDeleted $event): void
+    {
+        $author = User::query()->find($event->threadAuthorId);
+
+        if (! $author instanceof User || (string) $author->getKey() === (string) $event->moderator->getAuthIdentifier() || ! $this->wants($author, StandardCategories::MODERATION_OWN_CONTENT)) {
+            return;
+        }
+
+        $forum = Models::class('forum')::query()->find($event->forumId);
+
+        $author->notify(new BellNotification(
+            __('notifications.post_moderated.push.title.thread_deleted'),
+            $event->reason !== null && $event->reason !== '' ? $event->reason : __('notifications.post_moderated.push.no_reason'),
+            $forum !== null ? route('forums.show', $forum) : route('forums.index'),
+            StandardCategories::MODERATION_OWN_CONTENT,
+        ));
     }
 
     public function threadModerated(ThreadModerated $event): void

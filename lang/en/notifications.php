@@ -277,8 +277,10 @@ return [
                 'rejected' => 'A moderator rejected your post',
                 'moved' => 'A moderator moved your post',
                 'default' => 'A moderator acted on your post',
+                'thread_deleted' => 'A moderator deleted your thread',
             ],
             'body_fallback' => 'Open the thread for details.',
+            'no_reason' => 'No reason was given.',
         ],
     ],
     'forum_thread_created' => [

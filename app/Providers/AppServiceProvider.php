@@ -353,6 +353,7 @@ class AppServiceProvider extends ServiceProvider
         Event::listen(UsersMentioned::class, [BellListeners::class, 'mentioned']);
         Event::listen(PostModerated::class, [BellListeners::class, 'postModerated']);
         Event::listen(ThreadModerated::class, [BellListeners::class, 'threadModerated']);
+        Event::listen(ThreadDeleted::class, [BellListeners::class, 'threadDeleted']);
         Event::listen(PostReported::class, [BellListeners::class, 'postReported']);
         Event::listen(MessageReceived::class, [BellListeners::class, 'messageReceived']);
         Event::listen(PluginSubscribersToNotify::class, [BellListeners::class, 'pluginUpdated']);
