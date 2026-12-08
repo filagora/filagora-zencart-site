@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "dc316b1ba6da8d9a9581e422c4553a6f",
+    "content-hash": "caa03edccc060f9b50e0a1f9dc488a13",
     "packages": [
         {
             "name": "anourvalar/eloquent-serialize",
@@ -2548,16 +2548,16 @@
         },
         {
             "name": "filagora/filagora-zencart",
-            "version": "v0.14.14",
+            "version": "v0.14.15",
             "source": {
                 "type": "git",
                 "url": "https://github.com/filagora/filagora-zencart.git",
-                "reference": "885f2287edafe0bb80613c602f7ccdbf2d7a0877"
+                "reference": "3bbbe832223cd494612ab6ccf6e749b7c7939bed"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/filagora/filagora-zencart/zipball/885f2287edafe0bb80613c602f7ccdbf2d7a0877",
-                "reference": "885f2287edafe0bb80613c602f7ccdbf2d7a0877",
+                "url": "https://api.github.com/repos/filagora/filagora-zencart/zipball/3bbbe832223cd494612ab6ccf6e749b7c7939bed",
+                "reference": "3bbbe832223cd494612ab6ccf6e749b7c7939bed",
                 "shasum": ""
             },
             "require": {
@@ -2628,10 +2628,10 @@
                 "zen-cart"
             ],
             "support": {
-                "source": "https://github.com/filagora/filagora-zencart/tree/v0.14.14",
+                "source": "https://github.com/filagora/filagora-zencart/tree/v0.14.15",
                 "issues": "https://github.com/filagora/filagora-zencart/issues"
             },
-            "time": "2026-12-08T22:09:57+00:00"
+            "time": "2026-12-08T22:59:37+00:00"
         },
         {
             "name": "filament/actions",

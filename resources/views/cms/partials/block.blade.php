@@ -1,7 +1,13 @@
 @php
     $payload = is_array($block->data) ? $block->data : [];
     $type = app(\Filagora\Cms\BlockTypes\BlockTypeRegistry::class)->normalize($block->type);
+    // The editor's Background choice. "As is", and the band whose theme chooses for it, add nothing.
+    $background = $type !== 'cta_band' && in_array($payload['background'] ?? null, ['white', 'none'], true) ? $payload['background'] : null;
 @endphp
+
+@if($background !== null)
+    <div class="cms-block-bg cms-block-bg--{{ $background }}">
+@endif
 
 @switch($type)
     @case('raw_html')
@@ -134,3 +140,7 @@
     @default
         <pre class="mt-4 whitespace-pre-wrap rounded-lg border border-[#d8d1c8] bg-[#ececed] p-4 text-sm text-[#0f2133]">{{ json_encode($payload, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES) }}</pre>
 @endswitch
+
+@if($background !== null)
+    </div>
+@endif
