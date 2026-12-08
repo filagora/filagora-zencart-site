@@ -128,6 +128,10 @@ class ForumModerationController extends Controller
         try {
             switch ($action) {
                 case 'delete':
+                    if (! $post->is_deleted && $this->wouldEmptyThread((int) $post->thread_id, [(int) $post->id])) {
+                        return $this->relocationGuard($request, __('forum.errors.only_post_delete_thread'), route('threads.show', $post->thread_id).'#post-'.$post->id);
+                    }
+
                     $this->posts->delete($moderator, $post, $reason);
                     $message = __('forum.flash.post_deleted');
                     break;
@@ -208,6 +212,10 @@ class ForumModerationController extends Controller
         $reason = $request->validated('reason');
 
         if ($action === 'delete') {
+            if ($this->wouldEmptyThread((int) $thread->id, $ids)) {
+                return $this->bulkFailure($request, $thread, __('forum.errors.only_post_delete_thread'));
+            }
+
             try {
                 $this->posts->deleteMany($moderator, $posts, trim((string) $reason) ?: null);
             } catch (ModerationNotPermitted) {
@@ -302,6 +310,21 @@ class ForumModerationController extends Controller
         return redirect()
             ->to($this->internalPath((string) ($validated['return_to'] ?? '')) ?: route('forums.index').'#forum-moderation-queue')
             ->with('thread_status', $message);
+    }
+
+    /**
+     * Whether deleting these posts would leave the thread with none. Such a thread is to be
+     * deleted instead. Posts awaiting approval count as posts.
+     *
+     * @param  list<int>  $postIds
+     */
+    private function wouldEmptyThread(int $threadId, array $postIds): bool
+    {
+        return Models::class('post')::query()
+            ->where('thread_id', $threadId)
+            ->where('is_deleted', false)
+            ->whereNotIn('id', $postIds)
+            ->doesntExist();
     }
 
     private function deleteThread(ModerateThreadRequest $request, Thread $thread, User $moderator, string $reason): RedirectResponse
