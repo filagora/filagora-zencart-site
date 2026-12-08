@@ -14,9 +14,7 @@
                             <i class="{{ $iconClass }} fa-5x text-[#933c1f]"></i>
                         </div>
                         <div class="bg-white p-10 md:col-span-8">
-                            @if(!empty($payload['title']))
-                                <h3 class="mb-3 text-3xl font-bold">{{ $payload['title'] }}</h3>
-                            @endif
+                            <x-cms.headings :payload="$payload" title-class="mb-3 text-3xl font-bold" />
                             @if(!empty($payload['body']))
                                 <div class="mb-4 text-[#6c757d] cms-markdown">@cmsMarkdown($payload['body'])</div>
                             @endif

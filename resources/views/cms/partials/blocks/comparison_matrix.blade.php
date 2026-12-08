@@ -13,9 +13,7 @@
                             {{ $payload['eyebrow'] }}
                         </div>
                     @endif
-                    @if(!empty($payload['title']))
-                        <h2 class="text-4xl font-bold text-[#0f2133]">{{ $payload['title'] }}</h2>
-                    @endif
+                    <x-cms.headings :payload="$payload" title-class="text-4xl font-bold text-[#0f2133]" tone="text-[#0f2133]" />
                     @if(!empty($payload['body']))
                         <div class="ui-section-desc cms-markdown">@cmsMarkdown($payload['body'])</div>
                     @endif

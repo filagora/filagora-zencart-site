@@ -1,3 +1,5 @@
+<x-cms.headings :payload="$payload" tone="text-[#251b12]" />
+
 @if(!empty($payload['html']))
     <div class="cms-rich-content mt-4">
         {!! $payload['html'] !!}

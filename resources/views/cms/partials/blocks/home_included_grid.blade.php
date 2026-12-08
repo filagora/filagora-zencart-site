@@ -6,9 +6,7 @@
 
 <section class="ui-surface-panel-strong py-12 sm:py-16" data-home-reveal>
     <div class="mx-auto max-w-[1320px] px-6 md:px-10">
-        @if($title !== '')
-            <h2 class="text-center text-4xl font-extrabold tracking-[-0.05em] text-[color:var(--color-site-ink)] sm:text-5xl" data-home-reveal>{{ $title }}</h2>
-        @endif
+        <x-cms.headings :payload="$payload" title-class="text-center text-4xl font-extrabold tracking-[-0.05em] text-[color:var(--color-site-ink)] sm:text-5xl" tone="text-center text-[color:var(--color-site-ink)]" data-home-reveal />
 
         <div class="mt-12 grid gap-6 xl:grid-cols-[1fr_1.05fr_1fr] xl:items-center">
             <div class="space-y-5">

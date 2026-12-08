@@ -1,7 +1,5 @@
 <section class="mt-4 rounded-xl border border-[#d8d1c8] bg-[#ececed] px-5 py-6">
-    @if(!empty($payload['title']))
-        <h3 class="text-2xl font-black text-[#20170f]">{{ $payload['title'] }}</h3>
-    @endif
+    <x-cms.headings :payload="$payload" title-class="text-2xl font-black text-[#20170f]" tone="text-[#20170f]" />
     @if(!empty($payload['body']))
         <div class="mt-3 leading-relaxed text-[#5c4a3d] cms-markdown">@cmsMarkdown($payload['body'])</div>
     @endif

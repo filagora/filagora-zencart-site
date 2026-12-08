@@ -6,6 +6,8 @@
     $altTexts = $assetIds->isEmpty() ? collect() : \Filagora\Cms\Support\Models::class('media_asset')::query()->whereKey($assetIds->all())->pluck('alt_text', 'id');
 @endphp
 
+<x-cms.headings :payload="$payload" tone="text-[#251b12]" />
+
 @if($cards !== [])
     <div class="mt-4 grid gap-4 md:grid-cols-2">
         @foreach($cards as $card)

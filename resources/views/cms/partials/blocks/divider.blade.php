@@ -2,6 +2,8 @@
     $style = (string) ($payload['style'] ?? 'solid');
 @endphp
 
+<x-cms.headings :payload="$payload" tone="text-[#251b12]" />
+
 @if($style === 'spacer')
     <div class="mt-6 h-4"></div>
 @elseif($style === 'dashed')
