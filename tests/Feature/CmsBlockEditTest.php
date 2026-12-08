@@ -81,8 +81,8 @@ class CmsBlockEditTest extends TestCase
             ->assertHasNoTableActionErrors();
         Livewire::test(EditCmsBlock::class, ['record' => $reusable->getKey()])->call('save')->assertHasNoFormErrors();
 
-        // A block saved before every form had headings gains them, blank.
-        $saved = $data + ['heading' => '', 'heading_align' => 'default'];
+        // A block saved before every form had headings and a background gains them, blank or as is.
+        $saved = $data + ['heading' => '', 'heading_align' => 'default', 'background' => 'default'];
 
         $this->assertEquals($saved, $onPage->refresh()->data);
         $this->assertEquals($saved, $reusable->draftCopy()->sole()->data);
