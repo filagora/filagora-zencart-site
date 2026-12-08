@@ -75,24 +75,21 @@ class CmsBlockHeadingsTest extends TestCase
         $this->assertStringNotContainsString('!text-', $designed);
     }
 
-    public function test_the_block_label_prints_until_the_block_has_a_heading_of_its_own(): void
+    public function test_the_block_label_never_shows_on_the_page(): void
     {
         $page = CmsPage::query()->create(['slug' => 'labels', 'title' => 'Labels', 'status' => 'published', 'published_at' => now()]);
 
         foreach ([
-            ['Label of an old block', ['style' => 'solid']],
+            ['Label of a plain block', ['style' => 'solid']],
             ['Label of a headed block', ['heading' => 'Typed heading']],
-            ['Label of a sub-headed block', ['subheading' => 'Typed sub-heading']],
         ] as $order => [$name, $data]) {
             $page->blocks()->create(['type' => 'divider', 'name' => $name, 'sort_order' => $order, 'data' => $data, 'is_published' => true]);
         }
 
         $this->get('/pages/labels')
             ->assertOk()
-            ->assertSee('Label of an old block')
-            ->assertDontSee('Label of a headed block')
-            ->assertDontSee('Label of a sub-headed block')
             ->assertSee('Typed heading')
-            ->assertSee('Typed sub-heading');
+            ->assertDontSee('Label of a plain block')
+            ->assertDontSee('Label of a headed block');
     }
 }
