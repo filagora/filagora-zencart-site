@@ -262,6 +262,11 @@ class ForumController extends Controller
 
         $this->hydrateAuthorMetrics($thread, $posts->getCollection());
 
+        // The one post left in the thread, if only one is: deleting it means deleting the thread.
+        $livePostIds = $canModerateThread
+            ? Models::class('post')::query()->where('thread_id', $thread->id)->where('is_deleted', false)->limit(2)->pluck('id')
+            : collect();
+
         [$reactedPostIds, $reportedPostIds, $openReportPostIds, $openReportsByPost] = $this->postMarkers($user, $posts->getCollection()->pluck('id')->map(fn ($id): int => (int) $id)->all(), $canModerateThread);
 
         $moderationLogs = $canModerateThread
@@ -304,6 +309,7 @@ class ForumController extends Controller
             'postCount' => $posts->total(),
             'canReply' => $canReply,
             'canModerateThread' => $canModerateThread,
+            'soleLivePostId' => $livePostIds->count() === 1 ? (int) $livePostIds->first() : null,
             'canUseThreadAssist' => $this->threadAssist->availableFor($user, $thread),
             'moderationLogs' => $moderationLogs,
             'postModerationLogs' => $postModerationLogs,

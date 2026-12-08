@@ -574,13 +574,22 @@
                                                 <button type="submit" class="{{ $menuItemClass }}">Promote to thread…</button>
                                             </form>
                                         @endif
-                                        <form method="post" action="{{ route('posts.moderate', $post) }}" class="m-0" data-post-moderation-form data-post-number="{{ $postNumber }}" data-post-author="{{ $authorName }}">
-                                            @csrf
-                                            <input type="hidden" name="action" value="{{ $post->is_deleted ? 'restore' : 'delete' }}">
-                                            <input type="hidden" name="return_to" value="{{ request()->getRequestUri() }}">
-                                            <input type="hidden" name="reason" value="" data-post-moderation-reason>
-                                            <button type="submit" class="{{ $menuItemClass }}" @if(!$post->is_deleted) data-post-delete-button @endif>{{ $post->is_deleted ? 'Restore' : 'Delete…' }}</button>
-                                        </form>
+                                        @if(($soleLivePostId ?? null) === (int) $post->id)
+                                            {{-- Deleting it alone would leave an empty thread behind. --}}
+                                            @include('forum.partials.thread_delete_button', [
+                                                'thread' => $thread,
+                                                'buttonClass' => $menuItemClass,
+                                                'label' => __('forum.thread_delete.open'),
+                                            ])
+                                        @else
+                                            <form method="post" action="{{ route('posts.moderate', $post) }}" class="m-0" data-post-moderation-form data-post-number="{{ $postNumber }}" data-post-author="{{ $authorName }}">
+                                                @csrf
+                                                <input type="hidden" name="action" value="{{ $post->is_deleted ? 'restore' : 'delete' }}">
+                                                <input type="hidden" name="return_to" value="{{ request()->getRequestUri() }}">
+                                                <input type="hidden" name="reason" value="" data-post-moderation-reason>
+                                                <button type="submit" class="{{ $menuItemClass }}" @if(!$post->is_deleted) data-post-delete-button @endif>{{ $post->is_deleted ? 'Restore' : 'Delete…' }}</button>
+                                            </form>
+                                        @endif
                                         @if(!$post->isApproved())
                                             <form method="post" action="{{ route('posts.moderate', $post) }}" class="m-0">
                                                 @csrf

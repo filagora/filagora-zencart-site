@@ -228,6 +228,7 @@ return [
         'awaiting_first_post_review' => 'Your first post is still awaiting moderator approval. Please wait until it has been reviewed before posting again.',
         'thread_already_in_forum' => 'Thread is already in that forum.',
         'post_already_in_thread' => 'Post is already in that thread.',
+        'only_post_delete_thread' => 'This would leave the thread with no posts. Delete the thread instead.',
         'no_posts_selected' => 'Select at least one reply first.',
         'too_many_posts_selected' => 'You can relocate at most 200 replies at once.',
         'bulk_posts_not_in_thread' => 'Those replies are not all in this thread.',
