@@ -8,6 +8,7 @@ use Filagora\Forums\Enums\ForumPostingPolicy;
 use Filagora\Forums\Enums\ForumVisibility;
 use Filagora\Forums\Events\PostModerated;
 use Filagora\Forums\Events\PostReported;
+use Filagora\Forums\Events\ThreadDeleted;
 use Filagora\Forums\Models\ForumGroup;
 use Filagora\Forums\Models\PostReport;
 use Filagora\Forums\Models\ThreadSubscription;
@@ -129,6 +130,50 @@ class BellListenersTest extends TestCase
         PostModerated::dispatch($post, $post->author, 'delete', 'Duplicate.');
 
         $this->assertSame(0, $post->author->notifications()->count());
+    }
+
+    public function test_a_moderator_deleting_a_thread_tells_the_member_who_started_it(): void
+    {
+        [$thread, $author] = $this->thread();
+        $forum = $thread->forum;
+        $moderator = $this->makeForumModerator(User::factory()->create());
+
+        $this->actingAs($moderator)
+            ->post(route('threads.moderate', $thread), ['action' => 'reject_permanently', 'reason' => 'Advertising.'])
+            ->assertRedirect();
+
+        $row = $author->notifications()->sole();
+        $this->assertSame('A moderator deleted your thread', $row->data['title']);
+        $this->assertSame('Advertising.', $row->data['body']);
+        $this->assertSame(route('forums.show', $forum), $row->data['url']);
+    }
+
+    public function test_a_thread_deleted_without_a_reason_says_so(): void
+    {
+        [$thread, $author] = $this->thread();
+
+        ThreadDeleted::dispatch($thread->id, $thread->forum_id, $author->id, [$author->id], User::factory()->create(), null);
+
+        $this->assertSame('No reason was given.', $author->notifications()->sole()->data['body']);
+    }
+
+    public function test_a_moderator_deleting_their_own_thread_tells_nobody(): void
+    {
+        [$thread, $author] = $this->thread();
+
+        ThreadDeleted::dispatch($thread->id, $thread->forum_id, $author->id, [$author->id], $author, 'Test');
+
+        $this->assertSame(0, $author->notifications()->count());
+    }
+
+    public function test_an_author_who_turned_off_moderation_notices_is_not_told_of_a_deleted_thread(): void
+    {
+        [$thread, $author] = $this->thread();
+        app(Preferences::class)->set($author, StandardCategories::MODERATION_OWN_CONTENT, NotificationChannel::IN_APP, false, $author);
+
+        ThreadDeleted::dispatch($thread->id, $thread->forum_id, $author->id, [$author->id], User::factory()->create(), null);
+
+        $this->assertSame(0, $author->notifications()->count());
     }
 
     public function test_approving_or_restoring_a_post_is_not_news_to_its_author(): void
