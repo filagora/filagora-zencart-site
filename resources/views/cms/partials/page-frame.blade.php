@@ -29,10 +29,6 @@
         <div class="cms-page-stack mt-8">
             @forelse($page->blocks as $block)
                 <section>
-                    {{-- The name prints until the editor gives the block a heading or sub-heading of its own. --}}
-                    @if($block->name && blank($block->data['heading'] ?? null) && blank($block->data['subheading'] ?? null))
-                        <h2 class="text-xl font-bold text-[#251b12]">{{ $block->name }}</h2>
-                    @endif
                     @include('cms.partials.block', ['block' => $block])
                 </section>
             @empty
