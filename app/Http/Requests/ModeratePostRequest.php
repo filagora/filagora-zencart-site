@@ -3,6 +3,7 @@
 namespace App\Http\Requests;
 
 use App\Actions\BanUserAction;
+use App\Support\ThreadTitle;
 use Filagora\Forums\Services\ForumAccess;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
@@ -30,7 +31,7 @@ class ModeratePostRequest extends FormRequest
             'action' => ['required', 'in:delete,restore,move,promote,approve,unapprove,reject,reject_permanently'],
             'destination_thread_id' => ['nullable', 'integer', 'required_if:action,move', 'exists:threads,id'],
             'destination_forum_id' => ['nullable', 'integer', 'required_if:action,promote', 'exists:forums,id'],
-            'new_thread_title' => ['nullable', 'string', 'required_if:action,promote', 'min:3', 'max:255'],
+            'new_thread_title' => ['nullable', 'string', 'required_if:action,promote', 'min:3', 'max:'.ThreadTitle::MAX_LENGTH],
             'reason' => ['nullable', 'string', 'required_if:action,delete', 'max:5000'],
             'return_to' => ['nullable', 'string', 'max:2048'],
             'ban' => ['sometimes', 'boolean'],

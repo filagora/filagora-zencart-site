@@ -224,6 +224,22 @@ class ThreadModerationTest extends TestCase
         ]);
     }
 
+    public function test_a_moderator_may_rename_a_thread_to_70_characters_but_not_71(): void
+    {
+        [$thread] = $this->createPublicThread(['title' => 'Short title']);
+        $moderator = User::factory()->create();
+        $this->makeForumModerator($moderator);
+        $this->grantCanonicalOperatorEntitlements($moderator, 'forum_moderator');
+
+        $this->actingAs($moderator)->post(route('threads.moderate', $thread), ['action' => 'rename', 'title' => str_repeat('a', 71)])
+            ->assertSessionHasErrors('title');
+        $this->assertSame('Short title', $thread->fresh()->title);
+
+        $this->actingAs($moderator)->post(route('threads.moderate', $thread), ['action' => 'rename', 'title' => str_repeat('a', 70)])
+            ->assertSessionHasNoErrors();
+        $this->assertSame(str_repeat('a', 70), $thread->fresh()->title);
+    }
+
     public function test_renaming_thread_to_the_same_title_keeps_its_existing_slug(): void
     {
         [$thread] = $this->createPublicThread(['title' => 'Same Title', 'slug' => 'same-title-custom-slug']);

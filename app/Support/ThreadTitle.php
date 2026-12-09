@@ -6,7 +6,8 @@ use Illuminate\Support\Str;
 
 /**
  * How long a title a member gives a new thread may be: search engines cut longer ones off.
- * Titles that already exist are left as they are, and moderators' renames are not limited.
+ * Titles that already exist are left as they are; a moderator who renames a thread or splits posts
+ * into a new one is held to the same limit.
  */
 class ThreadTitle
 {

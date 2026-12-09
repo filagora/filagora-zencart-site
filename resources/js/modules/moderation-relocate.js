@@ -662,6 +662,14 @@
                 }
                 return;
             }
+            const max = newTitleInput instanceof HTMLInputElement ? Number(newTitleInput.getAttribute('maxlength')) : 0;
+            if (max > 0 && value.length > max) {
+                showError(t('dialog.err_title_long', { max, count: value.length }));
+                if (newTitleInput instanceof HTMLElement) {
+                    newTitleInput.focus();
+                }
+                return;
+            }
         }
         if (config.reasonRequired) {
             const value = reasonInput instanceof HTMLTextAreaElement ? reasonInput.value.trim() : '';

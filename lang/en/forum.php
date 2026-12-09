@@ -185,6 +185,7 @@ return [
             'no_results_promote' => 'No matches — promote to a new thread instead?',
             'keyboard_hint' => '↑ ↓ to move · ⏎ to choose',
             'err_no_destination' => 'Choose a destination from the list first.',
+            'err_title_long' => 'Thread titles are limited to :max characters; this one has :count. Please shorten it.',
             'err_title_short' => 'Give the new thread a title of at least 3 characters.',
             'err_reason_required' => 'A reason is required for this action.',
             'title_label' => 'New thread title',

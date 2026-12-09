@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests;
 
+use App\Support\ThreadTitle;
 use Filagora\Forums\Services\ForumAccess;
 use Illuminate\Foundation\Http\FormRequest;
 
@@ -30,7 +31,7 @@ class ModeratePostsBulkRequest extends FormRequest
             'post_ids.*' => ['integer', 'distinct', 'exists:posts,id'],
             'destination_thread_id' => ['nullable', 'integer', 'required_if:action,move', 'exists:threads,id'],
             'destination_forum_id' => ['nullable', 'integer', 'required_if:action,promote', 'exists:forums,id'],
-            'new_thread_title' => ['nullable', 'string', 'required_if:action,promote', 'min:3', 'max:255'],
+            'new_thread_title' => ['nullable', 'string', 'required_if:action,promote', 'min:3', 'max:'.ThreadTitle::MAX_LENGTH],
             'reason' => ['nullable', 'string', 'max:5000'],
             'return_to' => ['nullable', 'string', 'max:2048'],
         ];
