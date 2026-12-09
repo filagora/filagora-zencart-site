@@ -549,6 +549,24 @@ class PostModerationTest extends TestCase
         ]);
     }
 
+    public function test_promoting_a_post_refuses_a_new_thread_title_over_70_characters(): void
+    {
+        [$sourceThread, $post] = $this->createThreadWithReply();
+        [$otherThread] = $this->createThreadWithReply();
+        $moderator = User::factory()->create();
+        $this->makeForumModerator($moderator);
+        $this->grantCanonicalOperatorEntitlements($moderator, 'forum_moderator');
+        $fields = ['action' => 'promote', 'destination_forum_id' => $otherThread->forum->id];
+
+        $this->actingAs($moderator)->post(route('posts.moderate', $post), $fields + ['new_thread_title' => str_repeat('a', 71)])
+            ->assertSessionHasErrors('new_thread_title');
+        $this->assertSame($sourceThread->id, (int) $post->fresh()->thread_id);
+
+        $this->actingAs($moderator)->post(route('posts.moderate', $post), $fields + ['new_thread_title' => str_repeat('a', 70)])
+            ->assertSessionHasNoErrors();
+        $this->assertNotSame($sourceThread->id, (int) $post->fresh()->thread_id);
+    }
+
     public function test_thread_starter_post_can_be_promoted_leaving_replies_behind(): void
     {
         [$sourceThread] = $this->createThreadWithReply();

@@ -72,6 +72,21 @@ class RelocateActionsTest extends TestCase
         $this->assertNotNull($json['undo_token']);
     }
 
+    public function test_bulk_promote_refuses_a_new_thread_title_over_70_characters(): void
+    {
+        $forum = $this->forum();
+        $destForum = $this->forum('Bugs');
+        [$source, $posts] = $this->threadWithReplies($forum, 2);
+        $fields = ['action' => 'promote', 'post_ids' => [$posts[0]->id], 'destination_forum_id' => $destForum->id];
+
+        $this->actingAs($this->moderator())->postJson(route('posts.moderate-bulk', $source), $fields + ['new_thread_title' => str_repeat('a', 71)])
+            ->assertStatus(422)->assertJsonValidationErrors('new_thread_title');
+        $this->assertSame($source->id, (int) Post::query()->find($posts[0]->id)->thread_id);
+
+        $this->actingAs($this->moderator())->postJson(route('posts.moderate-bulk', $source), $fields + ['new_thread_title' => str_repeat('a', 70)])
+            ->assertOk();
+    }
+
     public function test_bulk_delete_soft_deletes_selected_replies(): void
     {
         $forum = $this->forum();

@@ -76,7 +76,7 @@
 
         <div class="mt-3 grid gap-1.5" data-relocate-title-field hidden>
             <label class="text-sm font-semibold text-[#5c6570]" for="relocate-new-title" data-relocate-title-label>{{ __('forum.relocate.dialog.title_label') }}</label>
-            <input class="{{ $relocateFieldClass }}" id="relocate-new-title" type="text" maxlength="255" data-relocate-new-title>
+            <input class="{{ $relocateFieldClass }}" id="relocate-new-title" type="text" maxlength="{{ \App\Support\ThreadTitle::MAX_LENGTH }}" data-relocate-new-title>
         </div>
 
         <div class="mt-3 grid gap-1.5" data-relocate-reason-field hidden>
