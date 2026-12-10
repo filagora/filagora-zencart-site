@@ -44,13 +44,13 @@
             @if(($primaryLabel !== '' && $primaryUrl !== '') || ($secondaryLabel !== '' && $secondaryUrl !== ''))
                 <div class="mt-8 flex flex-wrap gap-3" data-home-hero-reveal data-home-delay="300">
                     @if($primaryLabel !== '' && $primaryUrl !== '')
-                        <a href="{{ $primaryUrl }}" class="ui-btn-primary !px-7 !py-3.5">
+                        <a href="{{ $primaryUrl }}"{!! \App\Support\BlockLinks::attributes($primaryUrl) !!} class="ui-btn-primary !px-7 !py-3.5">
                             {{ $primaryLabel }}
                             <span aria-hidden="true">→</span>
                         </a>
                     @endif
                     @if($secondaryLabel !== '' && $secondaryUrl !== '')
-                        <a href="{{ $secondaryUrl }}" class="ui-btn-secondary !px-7 !py-3.5">
+                        <a href="{{ $secondaryUrl }}"{!! \App\Support\BlockLinks::attributes($secondaryUrl) !!} class="ui-btn-secondary !px-7 !py-3.5">
                             {{ $secondaryLabel }}
                             <span aria-hidden="true">→</span>
                         </a>

@@ -20,7 +20,7 @@
                 @endphp
                 @if($headline !== '')
                     @if($url !== '')
-                        <a href="{{ $url }}" class="{{ $itemClasses }}" data-home-reveal data-home-delay="{{ $delay }}">
+                        <a href="{{ $url }}"{!! \App\Support\BlockLinks::attributes($url) !!} class="{{ $itemClasses }}" data-home-reveal data-home-delay="{{ $delay }}">
                     @else
                         <div class="{{ $itemClasses }}" data-home-reveal data-home-delay="{{ $delay }}">
                     @endif

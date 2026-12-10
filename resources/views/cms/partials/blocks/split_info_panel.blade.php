@@ -33,7 +33,7 @@
                         @endif
                     @endforeach
                     @if($ctaLabel !== '' && $ctaUrl !== '')
-                        <a href="{{ $ctaUrl }}" target="_blank" rel="noopener noreferrer" class="ui-btn-secondary">
+                        <a href="{{ $ctaUrl }}"{!! \App\Support\BlockLinks::attributes($ctaUrl) !!} class="ui-btn-secondary">
                             {{ $ctaLabel }}
                             <i class="fa-solid fa-arrow-right-long ml-2"></i>
                         </a>

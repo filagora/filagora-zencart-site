@@ -24,7 +24,7 @@
                 @endphp
                 @if($name !== '' && $imageUrl !== '')
                     @if($itemUrl !== '')
-                        <a href="{{ $itemUrl }}" target="_blank" rel="noopener noreferrer" class="flex h-[112px] items-center justify-center rounded-2xl border border-[#e6dccb] bg-white px-5 py-6 transition hover:border-[#933c1f]/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#933c1f] focus-visible:ring-offset-2 focus-visible:ring-offset-[#fffdf5]">
+                        <a href="{{ $itemUrl }}"{!! \App\Support\BlockLinks::attributes($itemUrl) !!} class="flex h-[112px] items-center justify-center rounded-2xl border border-[#e6dccb] bg-white px-5 py-6 transition hover:border-[#933c1f]/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#933c1f] focus-visible:ring-offset-2 focus-visible:ring-offset-[#fffdf5]">
                             <span class="sr-only">{{ $name }} (opens in new tab)</span>
                             <img src="{{ $imageUrl }}" alt="" class="max-h-14 w-auto object-contain" loading="lazy" decoding="async">
                         </a>

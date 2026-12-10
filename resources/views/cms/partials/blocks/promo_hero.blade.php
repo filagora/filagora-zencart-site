@@ -44,7 +44,7 @@
                             @endif
 
                             @if($ctaLabel !== '' && $ctaUrl !== '')
-                                <a class="ui-btn-primary motion-safe:animate-[home-fade-in-up_.7s_ease-out_both] motion-reduce:animate-none" href="{{ $ctaUrl }}">
+                                <a class="ui-btn-primary motion-safe:animate-[home-fade-in-up_.7s_ease-out_both] motion-reduce:animate-none" href="{{ $ctaUrl }}"{!! \App\Support\BlockLinks::attributes($ctaUrl) !!}>
                                     {{ $ctaLabel }}
                                     @if($versionBadge !== '')
                                         <span class="version-badge">{{ $versionBadge }}</span>
@@ -57,13 +57,13 @@
                                 <p>
                                     {{ $checksumLabel }}: {{ $checksumValue }}<br>
                                     @if($checksumHelpUrl !== '')
-                                        Tip: Use the SHA checksum shown to <a class="font-semibold text-[#8f3f1f] hover:underline focus-visible:underline" href="{{ $checksumHelpUrl }}" target="_blank" rel="noopener noreferrer">{{ $checksumHelpLabel }}</a>
+                                        Tip: Use the SHA checksum shown to <a class="font-semibold text-[#8f3f1f] hover:underline focus-visible:underline" href="{{ $checksumHelpUrl }}"{!! \App\Support\BlockLinks::attributes($checksumHelpUrl) !!}>{{ $checksumHelpLabel }}</a>
                                     @endif
                                 </p>
                             @endif
 
                             @if($secondaryLinkLabel !== '' && $secondaryLinkUrl !== '')
-                                <p><a class="font-semibold text-[#8f3f1f] hover:underline focus-visible:underline" href="{{ $secondaryLinkUrl }}" target="_blank" rel="noopener noreferrer">{{ $secondaryLinkLabel }}</a></p>
+                                <p><a class="font-semibold text-[#8f3f1f] hover:underline focus-visible:underline" href="{{ $secondaryLinkUrl }}"{!! \App\Support\BlockLinks::attributes($secondaryLinkUrl) !!}>{{ $secondaryLinkLabel }}</a></p>
                             @endif
                         </div>
                     </div>

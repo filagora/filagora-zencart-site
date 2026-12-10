@@ -24,7 +24,7 @@
                                 <div class="mb-4 text-[#6c757d] cms-markdown">@cmsMarkdown($payload['body'])</div>
                             @endif
                             @if($ctaLabel !== '' && $ctaUrl !== '')
-                                <a href="{{ $ctaUrl }}" class="ui-btn-primary">
+                                <a href="{{ $ctaUrl }}"{!! \App\Support\BlockLinks::attributes($ctaUrl) !!} class="ui-btn-primary">
                                     {{ $ctaLabel }}
                                     <i class="fa-solid fa-comments ml-2"></i>
                                 </a>

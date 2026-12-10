@@ -60,7 +60,7 @@
 
         @if($ctaLabel !== '' && $ctaUrl !== '')
             <div class="mt-10 text-center" data-home-reveal data-home-delay="260">
-                <a href="{{ $ctaUrl }}" class="ui-btn-primary !px-7 !py-3.5">
+                <a href="{{ $ctaUrl }}"{!! \App\Support\BlockLinks::attributes($ctaUrl) !!} class="ui-btn-primary !px-7 !py-3.5">
                     {{ $ctaLabel }}
                     <i class="fa-solid fa-arrow-right-long" aria-hidden="true"></i>
                 </a>
