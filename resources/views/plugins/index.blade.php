@@ -1,7 +1,9 @@
 @extends('layouts.main')
 
 @section('guest_intro', '1')
-@section('title', 'Plugin Library')
+@section('title', 'Zen Cart Plugin Library | Free Community Plugins & Modules')
+@section('meta_description', 'Browse the official Zen Cart Plugin Library. Discover hundreds of free, community-contributed plugins for payments, shipping, marketing, admin tools, templates, and more to extend your online store.')
+@section('canonical', route('plugins.index'))
 @section('main_class', 'bg-white')
 
 @section('above_header')
