@@ -1,7 +1,9 @@
 @extends('layouts.main')
 
 @section('guest_intro', '1')
-@section('title', 'Forums')
+@section('title', 'Join the Zen Cart community for help with your online store')
+@section('meta_description', 'Official Zen Cart support forums. Join the community for help with installation, upgrades, templates, payments, shipping, and add-ons for your online store.')
+@section('canonical', route('forums.index'))
 @section('main_class', 'bg-white')
 @section('back_to_top', '1')
 
