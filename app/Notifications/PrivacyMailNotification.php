@@ -40,6 +40,7 @@ class PrivacyMailNotification extends Notification implements ShouldQueue
         private readonly ?PrivacyRequestStatus $from = null,
         private readonly ?PrivacyRequestStatus $to = null,
         private readonly ?string $message = null,
+        private readonly bool $accountErased = false,
     ) {}
 
     /**
@@ -89,7 +90,8 @@ class PrivacyMailNotification extends Notification implements ShouldQueue
                 ->line(MailText::line("{$key}.history_hint"));
         }
 
-        return $mail->action(__("{$key}.action"), route('profile.show', ['tab' => 'privacy']));
+        // After an erasure there is no account to sign in to, so no link to its privacy tab.
+        return $this->accountErased ? $mail : $mail->action(__("{$key}.action"), route('profile.show', ['tab' => 'privacy']));
     }
 
     private function statusLabel(?PrivacyRequestStatus $status): string
