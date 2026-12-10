@@ -1617,16 +1617,16 @@
         },
         {
             "name": "filagora/filagora-cms",
-            "version": "v0.4.14",
+            "version": "v0.4.15",
             "source": {
                 "type": "git",
                 "url": "https://github.com/filagora/filagora-cms.git",
-                "reference": "a94a24500d16508a624290a5121e34a6a38b9cd7"
+                "reference": "c86fa8c85310418f2c90009ecdb8b3880a4bc149"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/filagora/filagora-cms/zipball/a94a24500d16508a624290a5121e34a6a38b9cd7",
-                "reference": "a94a24500d16508a624290a5121e34a6a38b9cd7",
+                "url": "https://api.github.com/repos/filagora/filagora-cms/zipball/c86fa8c85310418f2c90009ecdb8b3880a4bc149",
+                "reference": "c86fa8c85310418f2c90009ecdb8b3880a4bc149",
                 "shasum": ""
             },
             "require": {
@@ -1675,10 +1675,10 @@
             ],
             "support": {
                 "issues": "https://github.com/filagora/filagora-cms/issues",
-                "source": "https://github.com/filagora/filagora-cms/tree/v0.4.14"
+                "source": "https://github.com/filagora/filagora-cms/tree/v0.4.15"
             },
-            "time": "2026-12-09T11:35:11+00:00",
-            "published-time": "2026-12-09T11:36:35+00:00"
+            "time": "2026-12-10T20:15:19+00:00",
+            "published-time": "2026-12-10T20:16:58+00:00"
         },
         {
             "name": "filagora/filagora-compliance",
