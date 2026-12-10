@@ -6,6 +6,10 @@ Add Release - {{ $plugin->name }}
 
 @section('main_class', 'bg-white')
 
+@section('above_header')
+    @include('plugins.partials.moderation_queue')
+@endsection
+
 @section('content')
     @php
         $pluginPrimaryBtnClass = 'inline-flex items-center justify-center rounded-control border border-[#933c1f] bg-[#933c1f] px-3.5 py-2 text-sm font-semibold text-white transition hover:bg-[#7f3219] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#8f3f1f]';

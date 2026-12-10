@@ -47,6 +47,7 @@ use App\View\Composers\ChromeComposer;
 use App\View\Composers\ForumPagesComposer;
 use App\View\Composers\HeaderComposer;
 use App\View\Composers\ModerationQueueComposer;
+use App\View\Composers\PluginModerationQueueComposer;
 use Croustibat\FilamentJobsMonitor\Models\FailedJob;
 use Filagora\Cms\Contracts\PageAppearanceSupport;
 use Filagora\Compliance\Events\PrivacyReplySent;
@@ -244,6 +245,7 @@ class AppServiceProvider extends ServiceProvider
 
         View::composer(['forum.*', 'thread.*', 'post.*'], ForumPagesComposer::class);
         View::composer('forum.partials.moderation_queue', ModerationQueueComposer::class);
+        View::composer('plugins.partials.moderation_queue', PluginModerationQueueComposer::class);
         View::composer('*', ChromeComposer::class);
         View::composer('partials.site_header', HeaderComposer::class);
     }
