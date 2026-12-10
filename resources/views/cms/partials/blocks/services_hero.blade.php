@@ -21,7 +21,7 @@
                 </div>
             @endif
             @if($backLabel !== '' && $backUrl !== '')
-                <a href="{{ $backUrl }}" class="mt-6 inline-flex items-center text-sm font-bold text-[#933c1f] hover:underline focus-visible:underline">
+                <a href="{{ $backUrl }}"{!! \App\Support\BlockLinks::attributes($backUrl) !!} class="mt-6 inline-flex items-center text-sm font-bold text-[#933c1f] hover:underline focus-visible:underline">
                     &larr; {{ $backLabel }}
                 </a>
             @endif

@@ -143,11 +143,11 @@
                                 </script>
                                 @if($hasCtaLink)
                                     <noscript>
-                                        <a href="{{ $ctaUrl }}" target="_blank" rel="noopener noreferrer" class="ui-btn-primary !px-6 !py-3 text-sm">{{ $ctaLabel }}</a>
+                                        <a href="{{ $ctaUrl }}"{!! \App\Support\BlockLinks::attributes($ctaUrl) !!} class="ui-btn-primary !px-6 !py-3 text-sm">{{ $ctaLabel }}</a>
                                     </noscript>
                                 @endif
                             @else
-                                <a href="{{ $ctaUrl }}" target="_blank" rel="noopener noreferrer" class="ui-btn-primary !px-6 !py-3 text-sm">
+                                <a href="{{ $ctaUrl }}"{!! \App\Support\BlockLinks::attributes($ctaUrl) !!} class="ui-btn-primary !px-6 !py-3 text-sm">
                                     {{ $ctaLabel }}
                                 </a>
                             @endif
@@ -172,7 +172,7 @@
                         <p class="mb-4 text-xs font-bold uppercase tracking-[0.22em] text-[#57606a]">{{ $cardHeading }}</p>
                     @endif
                     @if($ctaLabel !== '' && $ctaUrl !== '')
-                        <a href="{{ $ctaUrl }}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-3 rounded-xl border border-[#d0d7de] bg-[#24292f] px-6 py-4 text-sm font-bold text-white transition hover:bg-[#1b1f24]">
+                        <a href="{{ $ctaUrl }}"{!! \App\Support\BlockLinks::attributes($ctaUrl) !!} class="inline-flex items-center gap-3 rounded-xl border border-[#d0d7de] bg-[#24292f] px-6 py-4 text-sm font-bold text-white transition hover:bg-[#1b1f24]">
                             <span>{{ $ctaLabel }}</span>
                             <i class="fa-solid fa-arrow-right-long" aria-hidden="true"></i>
                         </a>

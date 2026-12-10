@@ -32,10 +32,10 @@
                 @if(($primaryLabel !== '' && $primaryUrl !== '') || ($secondaryLabel !== '' && $secondaryUrl !== ''))
                     <div class="flex flex-wrap justify-center gap-3">
                         @if($primaryLabel !== '' && $primaryUrl !== '')
-                            <a href="{{ $primaryUrl }}" class="ui-btn-primary">{{ $primaryLabel }}</a>
+                            <a href="{{ $primaryUrl }}"{!! \App\Support\BlockLinks::attributes($primaryUrl) !!} class="ui-btn-primary">{{ $primaryLabel }}</a>
                         @endif
                         @if($secondaryLabel !== '' && $secondaryUrl !== '')
-                            <a href="{{ $secondaryUrl }}" class="{{ $light ? 'ui-btn-secondary' : 'ui-btn-secondary ui-btn-secondary-on-dark' }}">{{ $secondaryLabel }}</a>
+                            <a href="{{ $secondaryUrl }}"{!! \App\Support\BlockLinks::attributes($secondaryUrl) !!} class="{{ $light ? 'ui-btn-secondary' : 'ui-btn-secondary ui-btn-secondary-on-dark' }}">{{ $secondaryLabel }}</a>
                         @endif
                     </div>
                 @endif

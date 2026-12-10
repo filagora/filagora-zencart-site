@@ -61,7 +61,7 @@
                     @endif
                 @endforeach
                 @if($ownershipCtaLabel !== '' && $ownershipCtaUrl !== '')
-                    <a href="{{ $ownershipCtaUrl }}" class="ui-btn-primary mt-6 !px-8 !py-3">
+                    <a href="{{ $ownershipCtaUrl }}"{!! \App\Support\BlockLinks::attributes($ownershipCtaUrl) !!} class="ui-btn-primary mt-6 !px-8 !py-3">
                         {{ $ownershipCtaLabel }}
                         <i class="fa-solid fa-chevron-right" aria-hidden="true"></i>
                     </a>
@@ -118,7 +118,7 @@
                     <div class="ui-body-copy mt-4 cms-markdown">@cmsMarkdown($requirementsBodyText)</div>
                 @endif
                 @if($requirementsCtaLabel !== '' && $requirementsCtaUrl !== '')
-                    <a href="{{ $requirementsCtaUrl }}" class="ui-btn-primary mt-6 !px-8 !py-3">
+                    <a href="{{ $requirementsCtaUrl }}"{!! \App\Support\BlockLinks::attributes($requirementsCtaUrl) !!} class="ui-btn-primary mt-6 !px-8 !py-3">
                         {{ $requirementsCtaLabel }}
                         <i class="fa-solid fa-chevron-right" aria-hidden="true"></i>
                     </a>

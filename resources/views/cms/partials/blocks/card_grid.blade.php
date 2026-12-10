@@ -30,7 +30,7 @@
                 @endif
                 @if($url !== '')
                     <p class="mt-3">
-                        <a href="{{ $url }}" class="text-sm font-semibold text-[#8f3f1f] hover:text-[#6f2f16]">Learn more</a>
+                        <a href="{{ $url }}"{!! \App\Support\BlockLinks::attributes($url) !!} class="text-sm font-semibold text-[#8f3f1f] hover:text-[#6f2f16]">Learn more</a>
                     </p>
                 @endif
             </article>

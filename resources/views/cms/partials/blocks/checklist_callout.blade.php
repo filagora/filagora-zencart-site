@@ -53,7 +53,7 @@
                                 <p class="text-[#304458] motion-safe:animate-[home-fade-in-up_.7s_ease-out_both] motion-reduce:animate-none">
                                     @cmsMarkdownInline($calloutBody)
                                     @if($calloutLinkLabel !== '' && $calloutLinkUrl !== '')
-                                        <a class="font-semibold text-[#8f3f1f] hover:underline focus-visible:underline" href="{{ $calloutLinkUrl }}" target="_blank" rel="noopener noreferrer">{{ $calloutLinkLabel }}</a>
+                                        <a class="font-semibold text-[#8f3f1f] hover:underline focus-visible:underline" href="{{ $calloutLinkUrl }}"{!! \App\Support\BlockLinks::attributes($calloutLinkUrl) !!}>{{ $calloutLinkLabel }}</a>
                                     @endif
                                 </p>
                             </div>

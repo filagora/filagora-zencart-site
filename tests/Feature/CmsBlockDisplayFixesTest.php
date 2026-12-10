@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Support\BlockLinks;
 use Filagora\Cms\Enums\CmsPageStatus;
 use Filagora\Cms\Models\CmsPage;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -23,6 +24,32 @@ class CmsBlockDisplayFixesTest extends TestCase
         $html = $this->pageWithBlock('cta_band', ['theme' => 'dark', 'secondary_label' => 'More info', 'secondary_url' => '/about']);
 
         $this->assertStringContainsString('class="ui-btn-secondary ui-btn-secondary-on-dark">More info</a>', $html);
+    }
+
+    public function test_a_block_link_to_another_site_opens_in_a_new_window_and_one_to_this_site_does_not(): void
+    {
+        $html = $this->pageWithBlock('home_compare_section', [
+            'ownership_cta_label' => 'About us',
+            'ownership_cta_url' => '/about',
+            'requirements_cta_label' => 'View Full Server Requirements',
+            'requirements_cta_url' => 'https://docs.zen-cart.com/user/first_steps/server_requirements/',
+        ]);
+
+        $this->assertMatchesRegularExpression('#<a href="https://docs\.zen-cart\.com/user/first_steps/server_requirements/" target="_blank" rel="noopener noreferrer" class="ui-btn-primary#', $html);
+        $this->assertMatchesRegularExpression('#<a href="/about" class="ui-btn-primary#', $html);
+    }
+
+    public function test_the_rule_for_where_a_block_link_opens(): void
+    {
+        config(['app.url' => 'https://www.zen-cart.com']);
+
+        foreach (['https://docs.zen-cart.com/x', 'http://example.org', '//example.org/a', 'HTTPS://Example.org'] as $external) {
+            $this->assertSame(' target="_blank" rel="noopener noreferrer"', BlockLinks::attributes($external), $external);
+        }
+
+        foreach (['/about', 'about', '#top', 'mailto:a@example.org', '', null, 'https://www.zen-cart.com/plugins', 'https://zen-cart.com/plugins', 'javascript:alert(1)'] as $own) {
+            $this->assertSame('', BlockLinks::attributes($own), (string) $own);
+        }
     }
 
     public function test_the_paypal_box_heading_sits_top_left_and_only_the_button_is_centred(): void

@@ -24,7 +24,7 @@
                 @endphp
                 @if($itemTitle !== '')
                     @if($itemUrl !== '')
-                        <a href="{{ $itemUrl }}" class="group rounded-2xl border border-[#e6dccb] bg-white p-6 shadow-[0_14px_28px_rgba(15,33,51,0.06)] transition hover:border-[#933c1f]/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#933c1f] focus-visible:ring-offset-2 focus-visible:ring-offset-[#fffdf5]">
+                        <a href="{{ $itemUrl }}"{!! \App\Support\BlockLinks::attributes($itemUrl) !!} class="group rounded-2xl border border-[#e6dccb] bg-white p-6 shadow-[0_14px_28px_rgba(15,33,51,0.06)] transition hover:border-[#933c1f]/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#933c1f] focus-visible:ring-offset-2 focus-visible:ring-offset-[#fffdf5]">
                     @else
                         <div class="rounded-2xl border border-[#e6dccb] bg-white p-6 shadow-[0_14px_28px_rgba(15,33,51,0.06)]">
                     @endif

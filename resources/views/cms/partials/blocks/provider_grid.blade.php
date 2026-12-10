@@ -62,7 +62,7 @@
                             </div>
                         @endif
                         @if($itemUrl !== '')
-                            <a href="{{ $itemUrl }}" target="_blank" rel="noopener noreferrer" class="mt-4 inline-flex items-center text-sm font-semibold text-[#933c1f] hover:underline focus-visible:underline">
+                            <a href="{{ $itemUrl }}"{!! \App\Support\BlockLinks::attributes($itemUrl) !!} class="mt-4 inline-flex items-center text-sm font-semibold text-[#933c1f] hover:underline focus-visible:underline">
                                 {{ $ctaLabel !== '' ? $ctaLabel : 'Visit '.$name }} <span class="sr-only">(opens in new tab)</span> &rarr;
                             </a>
                         @endif

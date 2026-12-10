@@ -28,7 +28,7 @@
                 @endphp
                 @if($itemTitle !== '')
                     @if($url !== '')
-                        <a href="{{ $url }}" target="_blank" rel="noopener noreferrer" class="{{ $classes }}" data-home-reveal data-home-delay="{{ $delay }}">
+                        <a href="{{ $url }}"{!! \App\Support\BlockLinks::attributes($url) !!} class="{{ $classes }}" data-home-reveal data-home-delay="{{ $delay }}">
                     @else
                         <div class="{{ $classes }}" data-home-reveal data-home-delay="{{ $delay }}">
                     @endif

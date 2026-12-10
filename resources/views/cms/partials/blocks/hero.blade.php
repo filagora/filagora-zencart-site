@@ -5,7 +5,7 @@
     @endif
     @if(!empty($payload['cta_label']) && !empty($payload['cta_url']))
         <p class="mt-4">
-            <a href="{{ $payload['cta_url'] }}" class="font-semibold text-[#8f3f1f] hover:text-[#6f2f16]">{{ $payload['cta_label'] }}</a>
+            <a href="{{ $payload['cta_url'] }}"{!! \App\Support\BlockLinks::attributes($payload['cta_url']) !!} class="font-semibold text-[#8f3f1f] hover:text-[#6f2f16]">{{ $payload['cta_label'] }}</a>
         </p>
     @endif
 </section>
