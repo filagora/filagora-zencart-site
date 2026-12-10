@@ -11,6 +11,7 @@ use Filagora\Compliance\Events\PrivacyRequestStatusChanged;
 use Filagora\Compliance\Events\PrivacyRequestSubmitted;
 use Filagora\Core\Settings\SettingsRegistry;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\Notification;
 
 /**
  * The site's privacy request mail, from the compliance package's events, in place of the package's
@@ -42,7 +43,17 @@ class SendPrivacyMail
 
     public function statusChanged(PrivacyRequestStatusChanged $event): void
     {
-        $this->notifyRequester($event->request->user, new PrivacyMailNotification(PrivacyMailNotification::STATUS_UPDATED, $event->request, $event->from, $event->to));
+        $notification = new PrivacyMailNotification(PrivacyMailNotification::STATUS_UPDATED, $event->request, $event->from, $event->to, accountErased: $event->requesterEmail !== null);
+
+        // An erasure has already replaced the account's address, so the mail goes to the one the
+        // person had, carried on the event.
+        if ($event->requesterEmail !== null) {
+            Notification::route('mail', $event->requesterEmail)->notify($notification);
+
+            return;
+        }
+
+        $this->notifyRequester($event->request->user, $notification);
     }
 
     public function replied(PrivacyReplySent $event): void

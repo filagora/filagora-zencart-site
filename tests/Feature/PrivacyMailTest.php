@@ -73,6 +73,26 @@ class PrivacyMailTest extends TestCase
             && in_array('We need one more detail.', $this->lines($mail->toMail($user)), true));
     }
 
+    public function test_an_erasure_that_is_done_is_told_to_the_address_the_person_had_before_it_was_anonymised(): void
+    {
+        Notification::fake();
+        [$request, $user] = $this->request(['type' => PrivacyRequestType::ERASURE->value, 'status' => PrivacyRequestStatus::FULFILLED->value]);
+        $user->forceFill(['email' => 'deleted-user-'.$user->id.'@anonymized.invalid'])->save();
+
+        event(new PrivacyRequestStatusChanged($request, PrivacyRequestStatus::IN_REVIEW, PrivacyRequestStatus::FULFILLED, 'leaving@example.test'));
+
+        Notification::assertNothingSentTo($user);
+        Notification::assertSentOnDemand(PrivacyMailNotification::class, function (PrivacyMailNotification $mail, array $channels, object $notifiable): bool {
+            $message = $mail->toMail($notifiable);
+
+            return $mail->kind === PrivacyMailNotification::STATUS_UPDATED
+                && $channels === ['mail']
+                && $notifiable->routes['mail'] === 'leaving@example.test'
+                && $message->actionUrl === null
+                && in_array('To: FULFILLED', $this->lines($message), true);
+        });
+    }
+
     /**
      * @param  array<string, mixed>  $attributes
      * @return array{0: PrivacyRequest, 1: User}
