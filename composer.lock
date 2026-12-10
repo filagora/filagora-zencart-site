@@ -2363,16 +2363,16 @@
         },
         {
             "name": "filagora/filagora-plugins-security",
-            "version": "v0.1.12",
+            "version": "v0.1.13",
             "source": {
                 "type": "git",
                 "url": "https://github.com/filagora/filagora-plugins-security.git",
-                "reference": "09d6b269b7a9723991e6441174a1c156fc7dbaf1"
+                "reference": "bddb94fead95a2348b5c987ce5033a55ef9c24ad"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/filagora/filagora-plugins-security/zipball/09d6b269b7a9723991e6441174a1c156fc7dbaf1",
-                "reference": "09d6b269b7a9723991e6441174a1c156fc7dbaf1",
+                "url": "https://api.github.com/repos/filagora/filagora-plugins-security/zipball/bddb94fead95a2348b5c987ce5033a55ef9c24ad",
+                "reference": "bddb94fead95a2348b5c987ce5033a55ef9c24ad",
                 "shasum": ""
             },
             "require": {
@@ -2418,10 +2418,10 @@
             ],
             "support": {
                 "issues": "https://github.com/filagora/filagora-plugins-security/issues",
-                "source": "https://github.com/filagora/filagora-plugins-security/tree/v0.1.12"
+                "source": "https://github.com/filagora/filagora-plugins-security/tree/v0.1.13"
             },
-            "time": "2026-12-08T16:52:14+00:00",
-            "published-time": "2026-12-08T16:53:32+00:00"
+            "time": "2026-12-10T00:59:13+00:00",
+            "published-time": "2026-12-10T01:00:19+00:00"
         },
         {
             "name": "filagora/filagora-push",
