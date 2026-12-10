@@ -52,6 +52,16 @@ class CmsBlockDisplayFixesTest extends TestCase
         }
     }
 
+    public function test_the_icon_boxes_in_the_icon_card_grid_keep_their_size_beside_a_long_title(): void
+    {
+        $html = $this->pageWithBlock('icon_card_grid', ['items' => [
+            ['title' => 'Compatible Hosting and Service Providers with a very long title', 'body' => 'One', 'icon_class' => 'fa-solid fa-server'],
+            ['title' => 'Short', 'body' => 'Two', 'icon_class' => 'fa-solid fa-briefcase'],
+        ]]);
+
+        $this->assertSame(2, preg_match_all('#<span class="[^"]*\bh-\[70px\] w-\[70px\][^"]*\bshrink-0\b#', $html));
+    }
+
     public function test_the_paypal_box_heading_sits_top_left_and_only_the_button_is_centred(): void
     {
         $html = $this->pageWithBlock('donation_method', [
