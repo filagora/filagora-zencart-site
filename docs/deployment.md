@@ -222,6 +222,41 @@ Create `shared/.env` before the first deploy. Besides the usual database, mail a
 - The version-check cache sync: `PLUGIN_CACHE_SYNC_BASE_URL`, `PLUGIN_CACHE_SYNC_AUTH_TOKEN`,
   `PLUGIN_CACHE_SYNC_ENABLED` (leave it off until you switch it on, [as below](#switching-on-the-version-check-cache-sync)).
 
+## Release scanning on the host
+
+Every uploaded plugin release is scanned by a queued job (`filagora-plugins-security`). The analyzers differ in
+what the host must provide:
+
+| Analyzer | Needs | Switch |
+| --- | --- | --- |
+| `static_php` | nothing | on by default |
+| `clamav` | `clamscan` or `clamdscan` | `FILAGORA_PLUGINS_SECURITY_CLAMAV_ENABLED`, `..._CLAMAV_BINARY` |
+| `semgrep` | the `semgrep` binary | `FILAGORA_PLUGINS_SECURITY_SEMGREP_ENABLED`, `..._SEMGREP_BINARY` |
+
+An analyzer that is off, or whose binary cannot be run, is recorded as `skipped` and the scan still completes, so a
+wrong setting is silent. After changing one, scan a release by hand and read its analyzer line: it must say
+`completed` with a version, not `skipped - unavailable`.
+
+- **Run as the worker's user.** Check the binary as the user the queue worker runs as, with an empty environment
+  (`sudo -u <worker user> env -i <binary> --version`), not as yourself.
+- **Semgrep writes to `$HOME`.** It creates `~/.semgrep` at start-up and crashes when the worker's home is not
+  writable (a web user's usually is not). Install it in its own virtual environment and point the binary setting at
+  a small wrapper that gives it a writable home and a `PATH`:
+
+  ```sh
+  #!/bin/sh
+  export PATH=/usr/local/bin:/usr/bin:/bin
+  export HOME=<a directory the worker user can write>
+  export SEMGREP_SEND_METRICS=off
+  exec <path to the venv's semgrep> "$@"
+  ```
+
+- **Make the change live.** Clear the config cache and restart the queue workers (`queue:restart`); a worker keeps
+  its config in memory. Check the loaded values with `php artisan config:show filagora-plugins-security.analyzers.semgrep`.
+- **Scan what is already live.** Raise `FILAGORA_PLUGINS_SECURITY_VERSION` when an analyzer or its rules change; the
+  scheduled sweep then re-scans active releases, `FILAGORA_PLUGINS_SECURITY_SWEEP_BATCH_SIZE` (default 4) at a time,
+  every 30 minutes. `FILAGORA_PLUGINS_SECURITY_SWEEP_ENABLED=false` turns the sweep off.
+
 ## Switching on the version-check cache sync
 
 The plugin library pushes each plugin's version-check answer to the cache in front of Zen Cart stores (the
