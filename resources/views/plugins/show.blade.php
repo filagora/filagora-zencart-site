@@ -443,7 +443,7 @@
                             @php
                                 $releaseIsArchived = $release->status === \Filagora\Plugins\Enums\PluginStatus::ARCHIVED;
                                 $releasePubliclyDownloadable = $release->status === \Filagora\Plugins\Enums\PluginStatus::ACTIVE
-                                    || ($releaseIsArchived && (bool) config('plugin-ops.archiving.archived_downloadable', true));
+                                    || ($releaseIsArchived && (bool) config('filagora-plugins.downloads.archived_releases', true));
                             @endphp
                             @if($releasePubliclyDownloadable || $canModerate)
                                 <a class="{{ $pluginSecondaryBtnClass }}" href="{{ route('plugins.release.download', ['plugin' => $plugin, 'release' => $release]) }}">

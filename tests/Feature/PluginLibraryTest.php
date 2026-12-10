@@ -1158,6 +1158,54 @@ class PluginLibraryTest extends TestCase
         $response->assertDontSee('Download latest release');
     }
 
+    public function test_an_archived_release_offers_its_historical_download_while_archived_downloads_are_on(): void
+    {
+        config(['filagora-plugins.downloads.archived_releases' => true]);
+        [$plugin, $owner] = $this->createPluginWithRelease();
+        $this->addArchivedRelease($plugin, $owner);
+
+        $this->actingAs($this->memberWhoShowsArchivedReleases())
+            ->get(route('plugins.show', $plugin))
+            ->assertOk()
+            ->assertSee('0.9.0')
+            ->assertSee('Download (historical)');
+    }
+
+    public function test_an_archived_release_offers_no_download_to_a_member_when_archived_downloads_are_off(): void
+    {
+        config(['filagora-plugins.downloads.archived_releases' => false]);
+        [$plugin, $owner] = $this->createPluginWithRelease();
+        $this->addArchivedRelease($plugin, $owner);
+
+        $this->actingAs($this->memberWhoShowsArchivedReleases())
+            ->get(route('plugins.show', $plugin))
+            ->assertOk()
+            ->assertSee('0.9.0')
+            ->assertDontSee('Download (historical)');
+    }
+
+    private function memberWhoShowsArchivedReleases(): User
+    {
+        $member = User::factory()->create();
+        $member->forceFill(['show_archived_plugin_releases' => true])->save();
+
+        return $member;
+    }
+
+    private function addArchivedRelease(Plugin $plugin, User $owner): PluginRelease
+    {
+        return PluginRelease::query()->create([
+            'plugin_id' => $plugin->id,
+            'uploaded_by_id' => $owner->id,
+            'version' => '0.9.0',
+            'internal_version' => 0,
+            'zip_path' => 'plugins/old.zip',
+            'zip_filename' => 'old.zip',
+            'status' => PluginStatus::ARCHIVED->value,
+            'encapsulated' => 'unknown',
+        ]);
+    }
+
     /**
      * @param  array<string, mixed>  $typeOverrides
      * @param  array<string, mixed>  $releaseOverrides
