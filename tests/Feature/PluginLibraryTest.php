@@ -763,6 +763,71 @@ class PluginLibraryTest extends TestCase
         $response->assertSee('Pending Plugin');
     }
 
+    public function test_the_plugin_moderation_queue_is_a_yellow_bar_above_the_header_on_every_plugin_page(): void
+    {
+        $staff = $this->moderatorWithAPendingPlugin();
+        [$live] = $this->createPluginWithRelease();
+
+        foreach (['/plugins', '/plugins/search?q=audit', route('plugins.show', $live), route('plugins.submit')] as $url) {
+            $response = $this->actingAs($staff)->get($url);
+
+            $response->assertOk()
+                ->assertSee('Plugin Moderation Queue')
+                ->assertSee('Pending Plugin')
+                ->assertSee('border-[#d4a900] bg-[#f5d547]', false)
+                ->assertSeeInOrder(['id="moderation-queue"', '<header class="sticky top-0'], false);
+
+            $this->assertSame(1, substr_count($response->getContent(), 'id="moderation-queue"'), "{$url} should show the queue once");
+        }
+    }
+
+    public function test_the_plugin_moderation_queue_bar_is_not_shown_to_members_guests_or_staff_in_preview_mode(): void
+    {
+        $staff = $this->moderatorWithAPendingPlugin();
+        [$live] = $this->createPluginWithRelease();
+        $url = route('plugins.show', $live);
+
+        $this->get($url)->assertOk()->assertDontSee('Plugin Moderation Queue')->assertDontSee('Pending Plugin');
+        $this->actingAs(User::factory()->create())->get($url)->assertOk()->assertDontSee('Plugin Moderation Queue')->assertDontSee('Pending Plugin');
+        $this->actingAs($staff)->withSession([StaffFrontendPreview::SESSION_KEY => false])->get($url)->assertOk()
+            ->assertDontSee('Plugin Moderation Queue')
+            ->assertDontSee('Pending Plugin');
+    }
+
+    private function moderatorWithAPendingPlugin(): User
+    {
+        $staff = User::factory()->create();
+        $this->grantCanonicalOperatorEntitlements($staff, 'forum_moderator');
+
+        $type = PluginType::query()->create([
+            'name' => 'Pending Type',
+            'slug' => 'pending-type-bar',
+            'is_active' => true,
+            'position' => 17,
+        ]);
+
+        $plugin = Plugin::query()->create([
+            'name' => 'Pending Plugin',
+            'slug' => 'pending-plugin-bar',
+            'plugin_type_id' => $type->id,
+            'owner_id' => $staff->id,
+            'status' => PluginStatus::MODERATED->value,
+        ]);
+
+        PluginRelease::query()->create([
+            'plugin_id' => $plugin->id,
+            'uploaded_by_id' => $staff->id,
+            'version' => '1.0.0',
+            'internal_version' => 1,
+            'zip_path' => 'plugins/pending-bar.zip',
+            'zip_filename' => 'pending-bar.zip',
+            'status' => PluginStatus::MODERATED->value,
+            'encapsulated' => 'unknown',
+        ]);
+
+        return $staff;
+    }
+
     public function test_staff_preview_mode_hides_plugin_moderation_queue(): void
     {
         $staff = User::factory()->create();

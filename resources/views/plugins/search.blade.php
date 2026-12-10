@@ -4,6 +4,10 @@
 @section('title', 'Search Plugins')
 @section('main_class', 'bg-white')
 
+@section('above_header')
+    @include('plugins.partials.moderation_queue')
+@endsection
+
 @section('content')
     @php
         $pluginPrimaryBtnClass = 'inline-flex items-center justify-center rounded-control border border-[#0b3d67] bg-[#0f4c81] px-3.5 py-2 text-sm font-semibold text-white transition hover:bg-[#0b3d67] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0f4c81]';

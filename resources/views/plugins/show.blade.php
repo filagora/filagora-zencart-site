@@ -9,6 +9,10 @@
 @section('meta_description', $metaDescription ?? '')
 @section('canonical', $canonicalUrl ?? '')
 
+@section('above_header')
+    @include('plugins.partials.moderation_queue')
+@endsection
+
 @section('content')
     @php
         $pluginActionButtonClass = 'inline-flex items-center rounded-control border border-[#d8dce2] bg-white px-3 py-2 text-sm font-semibold text-[#0f2133] transition hover:border-[#b9a68d] hover:text-[#8f3f1f] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#8f3f1f]';

@@ -5,7 +5,6 @@ namespace App\Http\Controllers;
 use App\Api\ApiRequestUserResolver;
 use App\Models\User;
 use App\Plugins\PluginLibrary;
-use App\Plugins\PluginReviewQueue;
 use App\Plugins\PluginSearcher;
 use App\Support\CacheMetrics;
 use App\Support\MetaDescription;
@@ -42,7 +41,6 @@ class PluginLibraryController extends Controller
         private readonly PluginLibrary $library,
         private readonly PluginSearcher $searcher,
         private readonly DownloadAccess $downloads,
-        private readonly PluginReviewQueue $reviewQueue,
         private readonly StaffFrontendPreview $staffPreview,
         private readonly ApiRequestUserResolver $callers,
     ) {}
@@ -217,9 +215,6 @@ class PluginLibraryController extends Controller
 
     private function library(?object $activeType, Request $request): View
     {
-        $user = $request->user() instanceof User ? $request->user() : null;
-        $canModerate = $this->canModerate($request, $user);
-
         $page = max(1, (int) $request->query('page', 1));
         $categorySort = $this->library->normalizeCategorySort((string) $request->query('sort', 'date_desc'));
         $encapsulatedFilter = $this->library->normalizeEncapsulatedFilter((string) $request->query('encapsulated', 'all'));
@@ -231,20 +226,12 @@ class PluginLibraryController extends Controller
             fn (): array => $this->library->payload($activeType, $page, self::CATEGORY_PER_PAGE, $categorySort, $encapsulatedFilter),
         );
 
-        [$pendingPlugins, $pendingReleases] = $canModerate ? $this->reviewQueue->forModerator() : [collect(), collect()];
-
-        $pendingCounts = $canModerate ? $this->reviewQueue->counts() : ['plugins' => 0, 'releases' => 0];
-
         return view('plugins.index', [
             'activeType' => $activeType,
             'typeRows' => is_array($payload['typeRows'] ?? null) ? $payload['typeRows'] : [],
             'categoryListing' => is_array($payload['categoryListing'] ?? null) ? $payload['categoryListing'] : null,
             'latestPlugins' => is_array($payload['latestPlugins'] ?? null) ? $payload['latestPlugins'] : [],
             'topContributors' => is_array($payload['topContributors'] ?? null) ? $payload['topContributors'] : [],
-            'canModerate' => $canModerate,
-            'pendingPlugins' => $pendingPlugins,
-            'pendingReleases' => $pendingReleases,
-            'pendingCounts' => $pendingCounts,
             'categorySort' => $categorySort,
             'encapsulatedFilter' => $encapsulatedFilter,
             'searchSortOptions' => $this->searcher->sortOptions(),
