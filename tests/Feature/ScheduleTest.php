@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use Illuminate\Console\Scheduling\Schedule;
+use Illuminate\Support\Facades\Facade;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\TestCase;
 
@@ -59,5 +60,34 @@ class ScheduleTest extends TestCase
         $this->assertNotNull($event);
         $this->assertSame('*/30 * * * *', $event->expression);
         $this->assertStringContainsString('--trigger=sweep', (string) $event->command);
+    }
+
+    public function test_the_sweep_batch_size_and_switch_come_from_the_security_package_config(): void
+    {
+        config(['filagora-plugins-security.sweep.enabled' => true, 'filagora-plugins-security.sweep.batch_size' => 20]);
+        $sweep = $this->sweepCommandAfterSchedulingAgain();
+
+        $this->assertNotNull($sweep);
+        $this->assertStringContainsString('--limit=20', $sweep);
+
+        config(['filagora-plugins-security.sweep.enabled' => false]);
+
+        $this->assertNull($this->sweepCommandAfterSchedulingAgain());
+    }
+
+    /**
+     * The schedule is built when the application boots, so build it again with the config a test set.
+     */
+    private function sweepCommandAfterSchedulingAgain(): ?string
+    {
+        $schedule = new Schedule;
+        $this->app->instance(Schedule::class, $schedule);
+        Facade::clearResolvedInstance(Schedule::class);
+
+        require base_path('routes/console.php');
+
+        $event = collect($schedule->events())->first(fn ($scheduled): bool => str_contains((string) $scheduled->command, 'filagora:plugins:security-scan'));
+
+        return $event === null ? null : (string) $event->command;
     }
 }

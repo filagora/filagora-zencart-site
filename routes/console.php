@@ -114,10 +114,11 @@ if ((bool) config('search-ops.schedule.enabled', true)) {
 }
 
 // Re-scan active releases whose latest scan predates the current scanner, a few at a time, so a
-// scanner update spreads over the day instead of arriving as one long burst.
-if ((bool) config('plugin-ops.security_scan.sweep.enabled', true)) {
+// scanner update spreads over the day instead of arriving as one long burst. The switch and the
+// batch size are the security package's (`FILAGORA_PLUGINS_SECURITY_SWEEP_*`).
+if ((bool) config('filagora-plugins-security.sweep.enabled', true)) {
     Schedule::command(sprintf(
         'filagora:plugins:security-scan --status=active --stale --trigger=sweep --limit=%d',
-        max(1, (int) config('plugin-ops.security_scan.sweep.batch_size', 4)),
+        max(1, (int) config('filagora-plugins-security.sweep.batch_size', 4)),
     ))->everyThirtyMinutes()->withoutOverlapping();
 }
