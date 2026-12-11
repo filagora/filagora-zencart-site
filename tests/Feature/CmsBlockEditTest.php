@@ -40,6 +40,7 @@ class CmsBlockEditTest extends TestCase
                     'name' => 'Example Host',
                     'url' => 'https://host.example.test',
                     'image_url' => 'https://host.example.test/logo.png',
+                    'image_asset_id' => null,
                     'logo_html' => '',
                     'badge' => 'Partner',
                     'cta_label' => 'Visit',
