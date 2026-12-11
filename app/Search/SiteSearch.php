@@ -133,14 +133,13 @@ class SiteSearch
      */
     private function threadItems(string $query, ?User $viewer): array
     {
-        $tokens = Relevance::tokens($query);
         $criteria = new ForumSearchCriteria(query: $query, sort: 'relevance', matching: MatchingStrategy::Last);
 
         $found = $this->threads->threads($criteria, $viewer)->getCollection()
             ->concat($this->threads->threads($criteria, $viewer, 2)->getCollection())
-            ->sortByDesc(fn ($thread): int => Relevance::score((string) $thread->title, $tokens, 12)
-                + Relevance::score((string) ($thread->forum?->name ?? ''), $tokens, 5)
-                + Relevance::freshnessBonus($thread->last_post_at ?? $thread->created_at))
+            // Newest first (#178): the engine picked the candidates by relevance, and among them the
+            // member wants the recent ones; a 2005 thread is rarely what they came for.
+            ->sortByDesc(fn ($thread): int => ($thread->last_post_at ?? $thread->created_at)?->getTimestamp() ?? 0)
             ->take(self::SECTION_RESULT_LIMIT)
             ->values();
         $matching = $this->matchingPosts($found->pluck('id')->all(), $query);

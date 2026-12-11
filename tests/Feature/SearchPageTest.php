@@ -25,6 +25,24 @@ class SearchPageTest extends TestCase
 {
     use RefreshDatabase, SeedsSitePages;
 
+    public function test_header_search_lists_threads_newest_first(): void
+    {
+        $user = User::factory()->create();
+        $group = ForumGroup::query()->create(['name' => 'Modules', 'slug' => 'modules', 'is_active' => true]);
+        $forum = Forum::query()->create(['forum_group_id' => $group->id, 'name' => 'Modules Forum', 'slug' => 'modules-forum', 'is_active' => true]);
+
+        // The old thread is the closer match by title, which used to put it first (planning site #178).
+        $old = Thread::query()->create(['forum_id' => $forum->id, 'author_id' => $user->id, 'title' => 'ot_gv', 'slug' => 'ot-gv']);
+        $new = Thread::query()->create(['forum_id' => $forum->id, 'author_id' => $user->id, 'title' => 'Problem with the ot_gv module after upgrade', 'slug' => 'problem-ot-gv']);
+        Thread::query()->whereKey($old->id)->update(['last_post_at' => '2005-03-01 10:00:00', 'created_at' => '2005-03-01 10:00:00']);
+        Thread::query()->whereKey($new->id)->update(['last_post_at' => now()->subYears(2), 'created_at' => now()->subYears(2)]);
+
+        $html = (string) $this->get(route('search.index', ['q' => 'ot_gv']))->assertOk()->getContent();
+
+        $this->assertStringContainsString('Problem with the ot_gv module after upgrade', $html);
+        $this->assertLessThan(strpos($html, route('threads.show', $old)), strpos($html, route('threads.show', $new)));
+    }
+
     public function test_header_search_returns_mixed_scout_results_with_source_notes(): void
     {
         $user = User::factory()->create();
