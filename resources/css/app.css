@@ -246,7 +246,7 @@ summary,
 
     /*
      * #74: one look for a heading wherever it is typed (Raw HTML, markdown, and the headings that
-     * x-cms.headings draws): the same size, weight, colour, line height and spacing.
+     * x-cms.headings draws; the h2 is the Link Grid's, #74): the same size, weight, colour, line height and spacing.
      */
     :is(.cms-rich-content, .cms-markdown) :is(h1, h2, h3, h4) {
         color: var(--color-site-ink);
@@ -259,7 +259,7 @@ summary,
     }
 
     :is(.cms-rich-content, .cms-markdown) h2 {
-        @apply text-2xl font-bold;
+        @apply text-4xl font-black;
     }
 
     :is(.cms-rich-content, .cms-markdown) h3 {

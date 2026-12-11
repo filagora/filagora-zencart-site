@@ -19,7 +19,7 @@
                             @endif
                         </div>
                         <div class="bg-white p-10 md:col-span-8">
-                            <x-cms.headings :payload="$payload" title-class="mb-3 text-3xl font-bold" />
+                            <x-cms.headings :payload="$payload" title-class="mb-3 text-4xl font-black" />
                             @if(!empty($payload['body']))
                                 <div class="mb-4 text-[#6c757d] cms-markdown">@cmsMarkdown($payload['body'])</div>
                             @endif

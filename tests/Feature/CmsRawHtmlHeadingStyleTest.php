@@ -6,7 +6,7 @@ use Tests\TestCase;
 
 /**
  * #46, #74: a heading looks the same wherever it is typed. Raw HTML and markdown share one scale, the
- * one the block headings (x-cms.headings) use: h1 4xl/5xl black, h2 2xl, h3 xl, h4 lg, all bold.
+ * one the block headings (x-cms.headings) use: h1 4xl/5xl black, h2 4xl black (the Link Grid's), h3 xl, h4 lg.
  */
 class CmsRawHtmlHeadingStyleTest extends TestCase
 {
@@ -16,7 +16,7 @@ class CmsRawHtmlHeadingStyleTest extends TestCase
         $both = ':is(.cms-rich-content, .cms-markdown)';
 
         $this->assertMatchesRegularExpression('/'.preg_quote($both, '/').' h1 \{\s*@apply [^;]*\btext-4xl\b[^;]*\bfont-black\b[^;]*\bsm:text-5xl\b/', $css);
-        $this->assertMatchesRegularExpression('/'.preg_quote($both, '/').' h2 \{\s*@apply [^;]*\btext-2xl\b[^;]*\bfont-bold\b/', $css);
+        $this->assertMatchesRegularExpression('/'.preg_quote($both, '/').' h2 \{\s*@apply [^;]*\btext-4xl\b[^;]*\bfont-black\b/', $css);
         $this->assertMatchesRegularExpression('/'.preg_quote($both, '/').' h3 \{\s*@apply [^;]*\btext-xl\b[^;]*\bfont-bold\b/', $css);
         $this->assertMatchesRegularExpression('/'.preg_quote($both, '/').' h4 \{\s*@apply [^;]*\btext-lg\b[^;]*\bfont-bold\b/', $css);
         $this->assertStringContainsString("{$both} :is(h1, h2, h3, h4) {", $css);

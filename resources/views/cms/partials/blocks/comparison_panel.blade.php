@@ -32,7 +32,7 @@
                 @if(!empty($payload['eyebrow']))
                     <div class="ui-section-kicker mb-2 text-[#933c1f] uppercase font-bold">{{ $payload['eyebrow'] }}</div>
                 @endif
-                <x-cms.headings :payload="$payload" title-class="mb-3 text-4xl font-bold" />
+                <x-cms.headings :payload="$payload" title-class="text-4xl font-black text-[#0f2133]" />
                 @foreach($paragraphs as $paragraph)
                     @php
                         $text = is_array($paragraph) ? trim((string) ($paragraph['text'] ?? '')) : trim((string) $paragraph);
