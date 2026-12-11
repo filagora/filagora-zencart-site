@@ -5,25 +5,23 @@ namespace Tests\Feature;
 use Tests\TestCase;
 
 /**
- * #46: the stylesheet's reset draws headings at body size, so every level a Raw HTML block can hold
- * needs its own rule. The h1 matches the page heading's size and weight.
+ * #46, #74: a heading looks the same wherever it is typed. Raw HTML and markdown share one scale, the
+ * one the block headings (x-cms.headings) use: h1 4xl/5xl black, h2 2xl, h3 xl, h4 lg, all bold.
  */
 class CmsRawHtmlHeadingStyleTest extends TestCase
 {
-    public function test_raw_html_headings_have_their_own_styles(): void
+    public function test_raw_html_and_markdown_headings_share_one_scale(): void
     {
         $css = (string) file_get_contents(resource_path('css/app.css'));
+        $both = ':is(.cms-rich-content, .cms-markdown)';
 
-        $this->assertMatchesRegularExpression('/\.cms-rich-content h1 \{\s*@apply [^;]*\btext-3xl\b[^;]*\bfont-black\b/', $css);
+        $this->assertMatchesRegularExpression('/'.preg_quote($both, '/').' h1 \{\s*@apply [^;]*\btext-4xl\b[^;]*\bfont-black\b[^;]*\bsm:text-5xl\b/', $css);
+        $this->assertMatchesRegularExpression('/'.preg_quote($both, '/').' h2 \{\s*@apply [^;]*\btext-2xl\b[^;]*\bfont-bold\b/', $css);
+        $this->assertMatchesRegularExpression('/'.preg_quote($both, '/').' h3 \{\s*@apply [^;]*\btext-xl\b[^;]*\bfont-bold\b/', $css);
+        $this->assertMatchesRegularExpression('/'.preg_quote($both, '/').' h4 \{\s*@apply [^;]*\btext-lg\b[^;]*\bfont-bold\b/', $css);
+        $this->assertStringContainsString("{$both} :is(h1, h2, h3, h4) {", $css);
 
-        // The h2 sits a step below it, at every screen width.
-        $this->assertMatchesRegularExpression('/\.cms-rich-content h2 \{\s*@apply [^;]*\btext-xl\b[^;]*\bsm:text-2xl\b/', $css);
-
-        $this->assertMatchesRegularExpression('/\.cms-rich-content h3 \{\s*@apply [^;]*\btext-lg\b[^;]*\bsm:text-xl\b/', $css);
-        $this->assertMatchesRegularExpression('/\.cms-rich-content h4 \{\s*@apply [^;]*\btext-base\b[^;]*\bsm:text-lg\b/', $css);
-
-        foreach (['h2', 'h3', 'h4'] as $heading) {
-            $this->assertStringContainsString(".cms-rich-content {$heading} {", $css);
-        }
+        // No second, competing size for the same heading.
+        $this->assertDoesNotMatchRegularExpression('/\.cms-(rich-content|markdown) h[1-4] \{[^}]*\btext-(lg|xl|2xl|3xl)\b/', $css);
     }
 }

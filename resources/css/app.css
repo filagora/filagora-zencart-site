@@ -207,26 +207,6 @@ summary,
         color: var(--color-site-brand-text);
     }
 
-    .cms-markdown h1,
-    .cms-markdown h2,
-    .cms-markdown h3,
-    .cms-markdown h4 {
-        @apply font-bold;
-        color: var(--color-site-ink);
-    }
-
-    .cms-markdown h1 {
-        @apply text-3xl;
-    }
-
-    .cms-markdown h2 {
-        @apply text-2xl;
-    }
-
-    .cms-markdown h3 {
-        @apply text-xl;
-    }
-
     /* On a dark band the headings keep the band's light text. */
     .cms-markdown.cms-markdown--on-dark :is(h1, h2, h3, h4) {
         color: inherit;
@@ -264,25 +244,43 @@ summary,
         @apply mt-0;
     }
 
-    /* The page heading's size and weight, so an h1 looks the same wherever it is typed. */
-    .cms-rich-content h1 {
-        @apply mt-10 text-3xl font-black;
-        color: #20170f;
+    /*
+     * #74: one look for a heading wherever it is typed (Raw HTML, markdown, and the headings that
+     * x-cms.headings draws): the same size, weight, colour, line height and spacing.
+     */
+    :is(.cms-rich-content, .cms-markdown) :is(h1, h2, h3, h4) {
+        color: var(--color-site-ink);
+        line-height: 1.2;
+        margin-bottom: 0.75rem;
     }
 
+    :is(.cms-rich-content, .cms-markdown) h1 {
+        @apply text-4xl font-black sm:text-5xl;
+    }
+
+    :is(.cms-rich-content, .cms-markdown) h2 {
+        @apply text-2xl font-bold;
+    }
+
+    :is(.cms-rich-content, .cms-markdown) h3 {
+        @apply text-xl font-bold;
+    }
+
+    :is(.cms-rich-content, .cms-markdown) h4 {
+        @apply text-lg font-bold;
+    }
+
+    .cms-rich-content h1,
     .cms-rich-content h2 {
-        @apply mt-10 text-xl font-black tracking-[-0.03em] sm:text-2xl;
-        color: #1f1813;
+        @apply mt-10;
     }
 
     .cms-rich-content h3 {
-        @apply mt-8 text-lg font-bold tracking-[-0.02em] sm:text-xl;
-        color: #251d16;
+        @apply mt-8;
     }
 
     .cms-rich-content h4 {
-        @apply mt-6 text-base font-bold sm:text-lg;
-        color: #2a211a;
+        @apply mt-6;
     }
 
     .cms-rich-content p {

@@ -70,7 +70,7 @@ class CmsBlockOptionsTest extends TestCase
     public function test_a_level_one_heading_typed_in_markdown_is_styled_as_a_heading(): void
     {
         $this->assertStringContainsString('<h1>Typed</h1>', $this->render('accordion_list', ['body' => '# Typed']));
-        $this->assertMatchesRegularExpression('/\.cms-markdown h1\s*\{\s*@apply text-3xl;/', file_get_contents(resource_path('css/app.css')));
+        $this->assertMatchesRegularExpression('/\.cms-markdown\) h1\s*\{\s*@apply [^;]*\btext-4xl\b/', file_get_contents(resource_path('css/app.css')));
     }
 
     public function test_headings_typed_in_the_dark_bands_body_stay_light(): void
