@@ -79,7 +79,7 @@
                     </div>
                 @endif
 
-                <x-cms.headings :payload="$payload" title-class="mt-4 text-3xl font-black text-[#1f1712]" tone="text-[#1f1712]" />
+                <x-cms.headings :payload="$payload" title-class="mt-4 text-4xl font-black text-[#1f1712]" tone="text-[#1f1712]" />
 
                 @if($body !== '')
                     <div class="mt-4 max-w-md text-[0.99rem] leading-7 text-[#5c4a3d] cms-markdown">@cmsMarkdown($body)</div>

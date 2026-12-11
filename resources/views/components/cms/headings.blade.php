@@ -12,7 +12,7 @@
     $subheading = trim((string) ($hero ? ($payload['subheading'] ?? '') : ($payload['title'] ?? $payload['subheading'] ?? '')));
 
     $headingClass = $hero ? $titleClass : trim('mb-3 text-4xl font-black sm:text-5xl '.$tone);
-    $subheadingClass = ! $hero && array_key_exists('title', $payload) ? $titleClass : trim(($hero ? 'mt-4 ' : '').'mb-3 text-2xl font-bold '.$tone);
+    $subheadingClass = ! $hero && array_key_exists('title', $payload) ? $titleClass : trim(($hero ? 'mt-4 ' : '').'mb-3 text-4xl font-black '.$tone);
 
     // Blank or `default` leaves a heading where the block's design puts it.
     $align = match ((string) ($payload['heading_align'] ?? '')) {

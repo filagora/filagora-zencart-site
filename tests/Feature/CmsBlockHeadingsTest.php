@@ -92,4 +92,14 @@ class CmsBlockHeadingsTest extends TestCase
             ->assertDontSee('Label of a plain block')
             ->assertDontSee('Label of a headed block');
     }
+
+    /** #74: the sub-heading is as large as the Link Grid's wherever a block draws one. */
+    public function test_every_block_sub_heading_is_drawn_at_the_link_grids_size(): void
+    {
+        foreach (['link_grid', 'comparison_panel', 'split_info_panel', 'comparison_matrix', 'checklist_callout', 'icon_callout', 'donation_method', 'feature_list'] as $type) {
+            $html = $this->render($type, $this->withHeadings($type, 'Main', 'Sub'));
+
+            $this->assertMatchesRegularExpression('/<h2\b[^>]*class="[^"]*\btext-4xl\b[^"]*\bfont-black\b[^"]*"[^>]*>\s*Sub\s*<\/h2>/', $html, $type);
+        }
+    }
 }
