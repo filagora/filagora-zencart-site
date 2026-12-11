@@ -511,6 +511,34 @@ class PrivateMessagingTest extends TestCase
         $response->assertDontSee('<img src=x onerror=alert(1)>', false);
     }
 
+    public function test_a_conversation_page_keeps_long_unbroken_text_inside_its_column(): void
+    {
+        [$conversation, $sender] = $this->seedConversation();
+        $conversation->update(['subject' => str_repeat('subject', 30)]);
+        $conversation->messages()->firstOrFail()->update(['body' => 'https://example.com/'.str_repeat('abcdefghij', 30)]);
+
+        $html = (string) $this->actingAs($sender)->get(route('messages.show', $conversation))->assertOk()->getContent();
+
+        // A grid column is as wide as its longest unbroken string unless it is told it may shrink,
+        // which pushed the whole page sideways (planning site #236).
+        $this->assertStringContainsString('grid-cols-[minmax(0,1fr)]', $html);
+        $this->assertMatchesRegularExpression('#<div class="forum-rendered-content[^"]*\[overflow-wrap:anywhere\]#', $html);
+        $this->assertMatchesRegularExpression('#<div class="min-w-0 [^"]*\[overflow-wrap:anywhere\]">\s*<h1#', $html);
+    }
+
+    public function test_the_message_email_lets_long_unbroken_text_wrap(): void
+    {
+        [$conversation, $sender] = $this->seedConversation();
+        $message = $conversation->messages()->firstOrFail();
+        $message->update(['body' => 'https://example.com/'.str_repeat('abcdefghij', 30)]);
+
+        $html = (string) (new MessageReceivedNotification($conversation, $message->refresh()))->toMail($sender)->render();
+
+        // Without these, one long string widens the whole email past the screen (planning site #236).
+        $this->assertMatchesRegularExpression('#\.content-cell[^{]*\{[^}]*overflow-wrap:\s*anywhere#', $html);
+        $this->assertMatchesRegularExpression('#\.inner-body\s*\{[^}]*table-layout:\s*fixed#', $html);
+    }
+
     public function test_conversation_message_body_gets_the_paragraph_spacing_class(): void
     {
         [$conversation, $sender] = $this->seedConversation();
