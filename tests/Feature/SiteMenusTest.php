@@ -36,6 +36,19 @@ class SiteMenusTest extends TestCase
             ->assertSee('https://docs.zen-cart.com/dev', false);
     }
 
+    /**
+     * A `<details>` menu is opened by the browser and by the header script at once, and browsers
+     * differ in how those two meet (planning #77), so the script alone owns a dropdown.
+     */
+    public function test_a_header_dropdown_is_a_button_that_controls_its_hidden_panel(): void
+    {
+        $html = $this->get('/')->assertOk()->getContent();
+
+        $this->assertDoesNotMatchRegularExpression('/<details[^>]*data-docs-menu/', $html);
+        $this->assertMatchesRegularExpression('/<button[^>]*aria-expanded="false"[^>]*aria-controls="(docs-menu-\d+)"[^>]*data-docs-menu-trigger[^>]*>\s*Community Help/', $html);
+        $this->assertMatchesRegularExpression('/<div[^>]*id="docs-menu-\d+"[^>]*hidden[^>]*data-docs-menu-panel/', $html);
+    }
+
     public function test_the_footer_shows_its_menus_and_blocks(): void
     {
         $this->get('/')
