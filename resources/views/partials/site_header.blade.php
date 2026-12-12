@@ -42,12 +42,13 @@
                 @endif
                 @php $renderedHeaderItems++; @endphp
                 @if($itemChildren !== [])
-                    <details class="group relative" data-docs-menu>
-                        <summary class="ui-nav-link flex cursor-pointer list-none items-center gap-2 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--color-site-brand)]">
+                    {{-- A button and a panel, not <details>: the header script alone opens and closes it. --}}
+                    <div class="group relative" data-docs-menu>
+                        <button type="button" aria-expanded="false" aria-controls="docs-menu-{{ $renderedHeaderItems }}" data-docs-menu-trigger class="ui-nav-link flex cursor-pointer items-center gap-2 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--color-site-brand)]">
                             {{ $item['label'] ?? 'Untitled' }}
-                            <span class="text-sm transition group-open:rotate-180">⌄</span>
-                        </summary>
-                        <div class="absolute left-0 top-full z-20 min-w-[260px] pt-3">
+                            <span class="text-sm transition group-data-[open]:rotate-180" aria-hidden="true">⌄</span>
+                        </button>
+                        <div id="docs-menu-{{ $renderedHeaderItems }}" class="absolute left-0 top-full z-20 min-w-[260px] pt-3" hidden data-docs-menu-panel>
                             <div class="ui-shell-panel rounded-2xl p-3">
                                 @foreach($itemChildren as $child)
                                     @continue(!is_string($child['url'] ?? null) || $child['url'] === '')
@@ -90,7 +91,7 @@
                                 @endforeach
                             </div>
                         </div>
-                    </details>
+                    </div>
                 @else
                         <a
                             href="{{ $itemUrl }}"

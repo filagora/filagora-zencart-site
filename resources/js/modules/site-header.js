@@ -4,12 +4,37 @@
         }
         window.__legacyHeaderDocsMenuInit = true;
 
+        // A navigation dropdown is a button and a panel, not <details>: the
+        // browser would toggle that itself alongside the hover handling below,
+        // and browsers differ in how the two meet. Only setDocsMenu changes one.
+        const isDocsMenuOpen = (menu) => menu.hasAttribute('data-open');
+
+        const setDocsMenu = (menu, open) => {
+            const trigger = menu.querySelector('[data-docs-menu-trigger]');
+            const panel = menu.querySelector('[data-docs-menu-panel]');
+            if (!(trigger instanceof HTMLElement) || !(panel instanceof HTMLElement) || isDocsMenuOpen(menu) === open) {
+                return;
+            }
+            // Closing must not leave the keyboard on a link that is now hidden.
+            if (!open && panel.contains(document.activeElement)) {
+                trigger.focus();
+            }
+            menu.toggleAttribute('data-open', open);
+            panel.hidden = !open;
+            trigger.setAttribute('aria-expanded', open ? 'true' : 'false');
+            if (open) {
+                closeMenus(menu);
+            } else {
+                menu.dispatchEvent(new Event('docs-menu:closed'));
+            }
+        };
+
         const closeMenus = (except) => {
-            document.querySelectorAll('details[data-docs-menu][open]').forEach((menu) => {
+            document.querySelectorAll('[data-docs-menu][data-open]').forEach((menu) => {
                 if (except && menu === except) {
                     return;
                 }
-                menu.removeAttribute('open');
+                setDocsMenu(menu, false);
             });
         };
 
@@ -108,55 +133,36 @@
         // hover-to-open. They have small click targets and forms inside them
         // (mark-all-read, logout, the staff preview toggle), so an immediate
         // mouseleave-closes-it behaviour risked dismissing the menu out from
-        // under a click aimed at one of them. The navigation menus
-        // (data-docs-menu) hold plain links only, so they additionally open
-        // on hover - done the WCAG 1.4.13 way, see below. Dismissal (outside
-        // click, Escape, focus-out) is unaffected, handled below regardless
-        // of how the menu was opened.
-        //
-        // Hover used to also close sibling menus on open (mouseenter closed
-        // "the others"); native <details> elements don't coordinate with
-        // each other on their own, so without this, opening one by click no
-        // longer closed a different one already open. The native `toggle`
-        // event covers this instead - it fires for keyboard activation too
-        // (Enter/Space on the <summary>), not just clicks.
-        document.querySelectorAll('details[data-docs-menu], details[data-user-menu]').forEach((menu) => {
+        // under a click aimed at one of them. Native <details> elements don't
+        // coordinate with each other, so opening one closes the others here;
+        // the `toggle` event fires for keyboard activation too.
+        document.querySelectorAll('details[data-user-menu]').forEach((menu) => {
             if (!(menu instanceof HTMLDetailsElement)) {
                 return;
             }
 
             menu.addEventListener('toggle', () => {
-                if (!menu.open) {
-                    return;
-                }
-                if (menu.hasAttribute('data-docs-menu')) {
-                    closeMenus(menu);
-                }
-                if (menu.hasAttribute('data-user-menu')) {
+                if (menu.open) {
                     closeUserMenus(menu);
                 }
             });
         });
 
-        // Hover-to-open for the navigation menus only (never data-user-menu).
-        // Built to satisfy WCAG 1.4.13: the panel is a descendant of the
-        // <details>, so the pointer can travel from the trigger onto it without
+        // The navigation menus (data-docs-menu) hold plain links only, so they
+        // also open on hover, done the WCAG 1.4.13 way: the panel is inside the
+        // menu, so the pointer can travel from the button onto it without
         // leaving (the panel's pt-3 bridges the visual gap); a short grace
         // period before closing forgives a slip; and Escape still dismisses
-        // (handled below). A mouse-only gesture: touch and keyboard keep the
-        // native click/Enter toggle, and a menu the visitor opened by click, a
-        // key press, or by clicking the trigger while it was hover-open is
-        // "pinned" and stays until dismissed. A menu holding keyboard focus
-        // is never closed by the pointer leaving.
+        // (handled below). A mouse-only gesture: touch and keyboard use the
+        // button's click, and a menu opened that way, or one the visitor
+        // clicked while it was hover-open, is "pinned" and stays until
+        // dismissed. A menu holding keyboard focus is never closed by the
+        // pointer leaving.
         const hoverCapable = window.matchMedia('(hover: hover) and (pointer: fine)');
         const HOVER_OPEN_DELAY_MS = 80;
         const HOVER_CLOSE_DELAY_MS = 250;
 
-        document.querySelectorAll('details[data-docs-menu]').forEach((menu) => {
-            if (!(menu instanceof HTMLDetailsElement)) {
-                return;
-            }
-
+        document.querySelectorAll('[data-docs-menu]').forEach((menu) => {
             let openTimer = null;
             let closeTimer = null;
             let openedByHover = false;
@@ -172,16 +178,15 @@
                 if (event.pointerType !== 'mouse' || !hoverCapable.matches) {
                     return;
                 }
-                window.clearTimeout(closeTimer);
-                closeTimer = null;
-                if (menu.open) {
+                cancelTimers();
+                if (isDocsMenuOpen(menu)) {
                     return;
                 }
                 openTimer = window.setTimeout(() => {
                     openTimer = null;
-                    if (!menu.open) {
+                    if (!isDocsMenuOpen(menu)) {
                         openedByHover = true;
-                        menu.setAttribute('open', '');
+                        setDocsMenu(menu, true);
                     }
                 }, HOVER_OPEN_DELAY_MS);
             });
@@ -190,36 +195,33 @@
                 if (event.pointerType !== 'mouse') {
                     return;
                 }
-                window.clearTimeout(openTimer);
-                openTimer = null;
+                cancelTimers();
                 if (!openedByHover) {
                     return;
                 }
                 closeTimer = window.setTimeout(() => {
                     closeTimer = null;
                     if (openedByHover && !menu.contains(document.activeElement)) {
-                        menu.removeAttribute('open');
+                        setDocsMenu(menu, false);
                     }
                     openedByHover = false;
                 }, HOVER_CLOSE_DELAY_MS);
             });
 
-            // Clicking the trigger of a hover-opened menu pins it open rather
-            // than toggling it shut under the visitor's pointer.
-            menu.querySelector('summary')?.addEventListener('click', (event) => {
-                window.clearTimeout(openTimer);
-                openTimer = null;
-                if (openedByHover && menu.open) {
-                    event.preventDefault();
+            menu.querySelector('[data-docs-menu-trigger]')?.addEventListener('click', () => {
+                cancelTimers();
+                // Clicking the button of a hover-opened menu pins it open
+                // rather than shutting it under the visitor's pointer.
+                if (openedByHover && isDocsMenuOpen(menu)) {
                     openedByHover = false;
+                    return;
                 }
+                setDocsMenu(menu, !isDocsMenuOpen(menu));
             });
 
-            menu.addEventListener('toggle', () => {
-                if (!menu.open) {
-                    openedByHover = false;
-                    cancelTimers();
-                }
+            menu.addEventListener('docs-menu:closed', () => {
+                openedByHover = false;
+                cancelTimers();
             });
         });
 
@@ -234,18 +236,22 @@
         document.addEventListener('pointerdown', (event) => {
             const target = event.target instanceof Node ? event.target : null;
 
-            document.querySelectorAll('details[data-docs-menu][open], details[data-user-menu][open]').forEach((menu) => {
-                if (target && menu.contains(target)) {
-                    return;
+            document.querySelectorAll('[data-docs-menu][data-open]').forEach((menu) => {
+                if (!target || !menu.contains(target)) {
+                    setDocsMenu(menu, false);
                 }
-                menu.removeAttribute('open');
+            });
+            document.querySelectorAll('details[data-user-menu][open]').forEach((menu) => {
+                if (!target || !menu.contains(target)) {
+                    menu.removeAttribute('open');
+                }
             });
         });
 
         document.addEventListener('click', (event) => {
             const target = event.target instanceof Element ? event.target : null;
-            const openMenu = document.querySelector('details[data-docs-menu][open]');
-            if (!(openMenu instanceof HTMLDetailsElement)) {
+            const openMenu = document.querySelector('[data-docs-menu][data-open]');
+            if (!openMenu) {
                 return;
             }
             if (target && openMenu.contains(target)) {
@@ -279,8 +285,8 @@
 
         document.addEventListener('focusin', (event) => {
             const target = event.target instanceof Element ? event.target : null;
-            const openMenu = document.querySelector('details[data-docs-menu][open]');
-            if (!(openMenu instanceof HTMLDetailsElement)) {
+            const openMenu = document.querySelector('[data-docs-menu][data-open]');
+            if (!openMenu) {
                 return;
             }
             if (target && openMenu.contains(target)) {
