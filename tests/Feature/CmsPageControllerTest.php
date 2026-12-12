@@ -276,6 +276,43 @@ class CmsPageControllerTest extends TestCase
             ->assertSee('/about', false);
     }
 
+    public function test_testimonial_slider_block_draws_cards_with_photo_initials_and_stars(): void
+    {
+        $page = CmsPage::query()->create([
+            'slug' => 'testimonials-page',
+            'title' => 'Testimonials Page',
+            'status' => CmsPageStatus::PUBLISHED,
+            'published_at' => now()->subMinute(),
+        ]);
+
+        $page->blocks()->create([
+            'type' => 'testimonial_slider',
+            'name' => 'Kind words',
+            'sort_order' => 10,
+            'data' => [
+                'heading' => 'What our users say?',
+                'items' => [
+                    ['name' => 'Ada Lovelace', 'role' => 'Developer', 'image_url' => 'https://cdn.example.test/ada.jpg', 'stars' => 4, 'quote' => 'The code is practical.'],
+                    ['name' => 'grace hopper', 'role' => 'Store owner', 'stars' => 0, 'quote' => 'No lock-in at all.'],
+                    ['name' => 'Nobody', 'quote' => ''],
+                ],
+            ],
+        ]);
+
+        $html = (string) $this->get(route('cms.pages.show', $page->slug))->assertOk()->getContent();
+
+        $this->assertStringContainsString('What our users say?', $html);
+        $this->assertStringContainsString('The code is practical.', $html);
+        $this->assertStringContainsString('src="https://cdn.example.test/ada.jpg"', $html);
+        $this->assertStringContainsString('4 out of 5 stars', $html);
+        // No photo: the initials of the first two words; no stars chosen: no star row; no quote: no card.
+        $this->assertMatchesRegularExpression('#data-testimonial-initials>GH</span>#', $html);
+        $this->assertSame(1, substr_count($html, 'data-testimonial-stars'));
+        $this->assertSame(2, substr_count($html, 'data-testimonial-card'));
+        $this->assertStringNotContainsString('Nobody', $html);
+        $this->assertStringContainsString('data-testimonial-prev', $html);
+    }
+
     public function test_tag_listing_only_includes_published_pages(): void
     {
         $tag = CmsTag::query()->create([

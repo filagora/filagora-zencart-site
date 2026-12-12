@@ -32,6 +32,7 @@ const pageModules = [
     ['[data-support-thread-field]', () => import('./modules/plugin-submit')],
     ['[data-home-motion-root]', () => import('./modules/home-motion')],
     ['#deploySteps', () => import('./modules/home-deploy-steps')],
+    ['[data-testimonial-slider]', () => import('./modules/testimonial-slider')],
     ['[data-ai-chat-root]', () => import('./modules/ai-chat')],
     ['[data-thread-assist-root]', () => import('./modules/thread-assist')],
 ];
