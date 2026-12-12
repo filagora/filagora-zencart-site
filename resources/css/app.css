@@ -146,8 +146,10 @@ summary,
         @apply mx-auto w-full max-w-[1320px] px-6 py-8 md:px-10 md:py-10;
     }
 
+    /* The column may shrink below its widest block, so a row that scrolls (the testimonial slider) or a
+       long unbroken string stays inside the page instead of widening it. */
     .cms-page-stack {
-        @apply grid gap-6 md:gap-8;
+        @apply grid grid-cols-[minmax(0,1fr)] gap-6 md:gap-8;
     }
 
     /* A block's Background choice replaces the colour of its outer section. */

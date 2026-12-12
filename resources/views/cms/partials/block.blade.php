@@ -101,6 +101,10 @@
         @include('cms.partials.blocks.logo_grid', ['payload' => $payload])
         @break
 
+    @case('testimonial_slider')
+        @include('cms.partials.blocks.testimonial_slider', ['payload' => $payload])
+        @break
+
     @case('about_hero')
         @include('cms.partials.blocks.about_hero', ['payload' => $payload])
         @break
