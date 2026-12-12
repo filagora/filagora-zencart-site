@@ -49,6 +49,16 @@ class SiteMenusTest extends TestCase
         $this->assertMatchesRegularExpression('/<div[^>]*id="docs-menu-\d+"[^>]*hidden[^>]*data-docs-menu-panel/', $html);
     }
 
+    /** Temporary (planning #77): remove with `menu-debug.js`. */
+    public function test_the_menu_debug_log_only_runs_when_the_address_asks_for_it(): void
+    {
+        $script = (string) file_get_contents(resource_path('js/modules/menu-debug.js'));
+
+        $this->assertStringContainsString("get('menudebug') === '1'", $script);
+        $this->assertStringContainsString('pointer-events:none', $script);
+        $this->assertDoesNotMatchRegularExpression('/fetch\(|sendBeacon|XMLHttpRequest|Storage\./', $script);
+    }
+
     public function test_the_footer_shows_its_menus_and_blocks(): void
     {
         $this->get('/')
