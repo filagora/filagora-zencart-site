@@ -1,4 +1,5 @@
 import './modules/site-header';
+import './modules/menu-debug'; // temporary, planning #77
 import './modules/form-submit-lock';
 import './modules/cookie-consent';
 import './modules/site-notifications';
