@@ -26,6 +26,28 @@ class CmsBlockDisplayFixesTest extends TestCase
         $this->assertStringContainsString('class="ui-btn-secondary ui-btn-secondary-on-dark">More info</a>', $html);
     }
 
+    public function test_the_buttons_of_the_icon_callout_and_split_info_panel_use_the_icon_the_editor_chose(): void
+    {
+        $callout = ['cta_label' => 'Ask', 'cta_url' => '/ask'];
+        $split = ['cta_label' => 'Go', 'cta_url' => '/go'];
+
+        // Saved before the box existed: the icon the button always had.
+        $this->assertStringContainsString('<i class="fa-solid fa-comments ml-2"></i>', $this->pageWithBlock('icon_callout', $callout));
+        $this->assertStringContainsString('<i class="fa-solid fa-arrow-right-long ml-2"></i>', $this->pageWithBlock('split_info_panel', $split));
+
+        // Another icon chosen, and the box cleared for none.
+        $this->assertStringContainsString('<i class="fa-solid fa-star ml-2"></i>', $this->pageWithBlock('icon_callout', $callout + ['cta_icon_class' => 'fa-solid fa-star']));
+        $this->assertStringNotContainsString('<i class="fa-solid fa-comments ml-2"></i>', $this->pageWithBlock('icon_callout', $callout + ['cta_icon_class' => '']));
+        $this->assertStringNotContainsString('<i class="fa-solid fa-arrow-right-long ml-2"></i>', $this->pageWithBlock('split_info_panel', $split + ['cta_icon_class' => '']));
+    }
+
+    public function test_the_icon_callout_card_has_a_subtle_border_so_it_shows_on_a_white_background(): void
+    {
+        $html = $this->pageWithBlock('icon_callout', ['title' => 'Hi', 'background' => 'white']);
+
+        $this->assertStringContainsString('rounded-2xl border border-black/10 shadow-lg', $html);
+    }
+
     public function test_a_block_link_to_another_site_opens_in_a_new_window_and_one_to_this_site_does_not(): void
     {
         $html = $this->pageWithBlock('home_compare_section', [
@@ -107,15 +129,19 @@ class CmsBlockDisplayFixesTest extends TestCase
      */
     private function pageWithBlock(string $type, array $data): string
     {
+        // A test may draw several pages, so each gets its own address.
+        static $count = 0;
+        $slug = 'block-page'.(++$count);
+
         $page = CmsPage::query()->create([
-            'slug' => 'block-page',
+            'slug' => $slug,
             'title' => 'Block page',
             'status' => CmsPageStatus::PUBLISHED,
             'published_at' => now()->subMinute(),
         ]);
         $page->blocks()->create(['type' => $type, 'sort_order' => 10, 'data' => $data]);
 
-        return (string) $this->get('/pages/block-page')->assertOk()->getContent();
+        return (string) $this->get('/pages/'.$slug)->assertOk()->getContent();
     }
 
     private function between(string $html, string $from, string $to): string
