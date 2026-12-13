@@ -290,6 +290,132 @@ class DeployScriptsTest extends TestCase
     }
 
     /**
+     * Runs the rollback script against a release tree, with a `php` that records each artisan call and behaves like
+     * the cache commands do, and a `sudo` that does nothing.
+     *
+     * @return array{Process, string, list<string>} the run, the deploy path and the artisan calls in order
+     */
+    private function rollBack(string $failing = '', string $releaseId = 'r1'): array
+    {
+        $root = sys_get_temp_dir().'/rollback-'.bin2hex(random_bytes(6));
+
+        foreach (['r1', 'r2'] as $release) {
+            mkdir($root.'/releases/'.$release.'/bootstrap/cache', 0777, true);
+            file_put_contents($root.'/releases/'.$release.'/artisan', '<?php');
+
+            foreach (['config.php', 'packages.php', 'services.php'] as $file) {
+                file_put_contents($root.'/releases/'.$release.'/bootstrap/cache/'.$file, '<?php return [];');
+            }
+        }
+
+        symlink($root.'/releases/r2', $root.'/current');
+
+        $log = $root.'.calls';
+        $bin = $this->fakeBin('php', implode("\n", [
+            'echo "$2" >> '.escapeshellarg($log),
+            'if [ "$2" = "about" ]; then echo "mode:$(stat -c %a bootstrap/cache/config.php)" >> '.escapeshellarg($log).'; fi',
+            'if [ "$2" = "optimize" ]; then umask 000; echo "<?php" > bootstrap/cache/config.php; echo "<?php" > bootstrap/cache/routes-v7.php; fi',
+            'if [ "$2" = "optimize:clear" ]; then rm -f bootstrap/cache/*.php; fi',
+            'if [ "$2" = "clear-compiled" ]; then rm -f bootstrap/cache/packages.php bootstrap/cache/services.php; fi',
+            'if [ "$2" = "'.$failing.'" ]; then exit 1; fi',
+        ]));
+        file_put_contents($bin.'/sudo', "#!/usr/bin/env bash\nexit 0\n");
+        chmod($bin.'/sudo', 0755);
+
+        $process = new Process(['bash', dirname(__DIR__, 2).'/scripts/deploy/rollback_release.sh'], null, [
+            'PATH' => $bin.':'.getenv('PATH'),
+            'DEPLOY_BASE_PATH' => $root,
+            'RELEASE_ID' => $releaseId,
+            'DEPLOY_QUEUE_WORKER_SERVICES' => '',
+        ]);
+        $process->setTimeout(30);
+        $process->run();
+
+        return [$process, $root, is_file($log) ? (file($log, FILE_IGNORE_NEW_LINES) ?: []) : []];
+    }
+
+    public function test_a_rollback_leaves_the_release_with_rebuilt_and_private_caches(): void
+    {
+        [$process, $root] = $this->rollBack();
+
+        $this->assertSame(0, $process->getExitCode(), $process->getErrorOutput());
+        $this->assertSame($root.'/releases/r1', readlink($root.'/current'));
+
+        // The web user cannot write the code cache, so whatever is missing from it stays missing and every request fails.
+        foreach (['config.php', 'routes-v7.php', 'packages.php', 'services.php'] as $file) {
+            $this->assertFileExists($root.'/releases/r1/bootstrap/cache/'.$file);
+            $this->assertSame('640', $this->modeOf($root.'/releases/r1/bootstrap/cache/'.$file));
+        }
+    }
+
+    public function test_a_rollback_signals_the_workers_after_it_has_cleared_the_cache(): void
+    {
+        [, , $calls] = $this->rollBack();
+
+        $restart = array_search('queue:restart', $calls, true);
+
+        $this->assertNotFalse($restart);
+        $this->assertContains('cache:clear', $calls);
+        $this->assertLessThan($restart, array_search('cache:clear', $calls, true));
+        $this->assertNotContains('optimize:clear', $calls);
+    }
+
+    /**
+     * @return array<string, array{string}>
+     */
+    public static function stepsBeforeTheSwitch(): array
+    {
+        return ['building the caches' => ['optimize'], 'booting the release' => ['about']];
+    }
+
+    #[DataProvider('stepsBeforeTheSwitch')]
+    public function test_a_rollback_that_fails_before_the_switch_leaves_the_current_release_in_place(string $step): void
+    {
+        [$process, $root, $calls] = $this->rollBack(failing: $step);
+
+        $this->assertNotSame(0, $process->getExitCode());
+        $this->assertSame($root.'/releases/r2', readlink($root.'/current'));
+        $this->assertNotContains('queue:restart', $calls);
+        // Whatever was written holds the secrets, so it is closed even though the run failed.
+        $this->assertSame('640', $this->modeOf($root.'/releases/r1/bootstrap/cache/config.php'));
+    }
+
+    public function test_a_rollback_closes_the_cached_settings_before_the_release_goes_live(): void
+    {
+        [, , $calls] = $this->rollBack();
+
+        $this->assertContains('mode:640', $calls);
+    }
+
+    public function test_a_rollback_finishes_when_the_application_cache_cannot_be_cleared(): void
+    {
+        [$process, , $calls] = $this->rollBack(failing: 'cache:clear');
+
+        $this->assertSame(0, $process->getExitCode(), $process->getErrorOutput());
+        $this->assertContains('queue:restart', $calls);
+        $this->assertStringContainsString('the application cache was not cleared', $process->getErrorOutput());
+    }
+
+    /**
+     * @return array<string, array{string}>
+     */
+    public static function notReleaseNames(): array
+    {
+        return ['the current link' => ['../current'], 'the parent' => ['..'], 'the releases folder' => ['.'], 'a path' => ['r1/../r2']];
+    }
+
+    #[DataProvider('notReleaseNames')]
+    public function test_a_rollback_refuses_anything_but_a_release_name(string $releaseId): void
+    {
+        [$process, $root, $calls] = $this->rollBack(releaseId: $releaseId);
+
+        $this->assertSame(1, $process->getExitCode());
+        $this->assertStringContainsString('Not a release name', $process->getErrorOutput());
+        $this->assertSame($root.'/releases/r2', readlink($root.'/current'));
+        $this->assertSame([], $calls);
+    }
+
+    /**
      * @return array<string, array{string}>
      */
     public static function workflows(): array

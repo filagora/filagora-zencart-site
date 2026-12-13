@@ -34,6 +34,8 @@ on a pull request or a push, because this repository is public and a deploy runs
 - **Deploy** runs on a self-hosted runner on the server, in the `production` environment (set required
   reviewers on it), and calls `scripts/deploy/release_deploy.sh`.
 - **Rollback** (`action: rollback`, `release_id: <directory name>`) calls `scripts/deploy/rollback_release.sh`.
+  It rebuilds the release's caches from the current `shared/.env` before switching to it, and switches nothing if
+  they cannot be built. The automatic rollback after a failed smoke check does the same.
 
 The deploy job needs a self-hosted runner because it changes the machine it runs on (it extracts into
 `DEPLOY_PATH`, repairs permissions, and reloads PHP-FPM and the web server), and GitHub's own runners cannot do

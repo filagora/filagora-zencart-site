@@ -75,6 +75,12 @@ CURRENT_LINK="${DEPLOY_BASE_PATH}/current"
 STAGING_LINK="${DEPLOY_BASE_PATH}/.current-rollback"
 TARGET_RELEASE_DIR="${RELEASES_DIR}/${RELEASE_ID}"
 
+# A directory name under releases/ and nothing else: `../current` would make the current link point at itself.
+if [[ ! "${RELEASE_ID}" =~ ^[A-Za-z0-9_.-]+$ ]] || [ "${RELEASE_ID}" = "." ] || [ "${RELEASE_ID}" = ".." ]; then
+  echo "Not a release name: ${RELEASE_ID}" >&2
+  exit 1
+fi
+
 if [ ! -d "${TARGET_RELEASE_DIR}" ]; then
   echo "Release not found: ${TARGET_RELEASE_DIR}" >&2
   echo "Available releases:" >&2
@@ -88,19 +94,29 @@ if [ ! -f "${TARGET_RELEASE_DIR}/artisan" ]; then
 fi
 
 cleanup() {
+  # config.php holds every resolved secret in .env: never leave it readable by other local accounts.
+  find "${TARGET_RELEASE_DIR}/bootstrap/cache" -type f -name '*.php' -exec chmod 640 {} + 2>/dev/null || true
   rm -f "${STAGING_LINK}"
 }
 
 trap cleanup EXIT
 
+# Build the caches before the switch, from the settings as they are now, so one that cannot build them
+# never goes live. Never `optimize:clear` here: it deletes packages.php and services.php as well, which the
+# web user cannot write back (bootstrap/cache is closed to it), so every request answers 500.
+cd "${TARGET_RELEASE_DIR}"
+php artisan optimize
+find "${TARGET_RELEASE_DIR}/bootstrap/cache" -type f -name '*.php' -exec chmod 640 {} +
+php artisan about >/dev/null
+
 ln -sfn "${TARGET_RELEASE_DIR}" "${STAGING_LINK}"
 mv -Tf "${STAGING_LINK}" "${CURRENT_LINK}"
 
 cd "${CURRENT_LINK}"
-php artisan about >/dev/null
+# The replaced release's cached data may not suit this one. Before queue:restart, whose signal to the
+# workers is itself kept in the cache.
+php artisan cache:clear || echo "Warning: the application cache was not cleared; continuing rollback." >&2
 php artisan queue:restart || true
-
-php artisan optimize:clear
 
 # reload rather than restart, for the same reason as release_deploy.sh: a
 # restart unlinks the FPM socket and drops every in-flight request. A rollback
