@@ -3,6 +3,8 @@
     $specs = is_array($payload['specs'] ?? null) ? $payload['specs'] : [];
     $ctaLabel = trim((string) ($payload['cta_label'] ?? ''));
     $ctaUrl = trim((string) ($payload['cta_url'] ?? ''));
+    // A block saved before the Button icon class box keeps the icon the button always had; a cleared box means none.
+    $ctaIcon = array_key_exists('cta_icon_class', $payload) ? trim((string) $payload['cta_icon_class']) : 'fa-solid fa-arrow-right-long';
 @endphp
 
 <section class="bg-[#fffff0] py-12 sm:py-16">
@@ -35,7 +37,9 @@
                     @if($ctaLabel !== '' && $ctaUrl !== '')
                         <a href="{{ $ctaUrl }}"{!! \App\Support\BlockLinks::attributes($ctaUrl) !!} class="ui-btn-secondary">
                             {{ $ctaLabel }}
-                            <i class="fa-solid fa-arrow-right-long ml-2"></i>
+                            @if($ctaIcon !== '')
+                                <i class="{{ $ctaIcon }} ml-2"></i>
+                            @endif
                         </a>
                     @endif
                 </div>
