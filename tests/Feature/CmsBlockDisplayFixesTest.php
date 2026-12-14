@@ -111,6 +111,20 @@ class CmsBlockDisplayFixesTest extends TestCase
         $this->assertDoesNotMatchRegularExpression('#<h[12][^>]*>\s*</h[12]>#', $html);
     }
 
+    public function test_the_promo_hero_heading_is_the_size_of_other_block_headings(): void
+    {
+        $html = $this->pageWithBlock('promo_hero', ['title' => 'A great choice']);
+
+        $this->assertMatchesRegularExpression('#<h1 class="[^"]*\btext-4xl font-black sm:text-5xl\b[^"]*"[^>]*>A great choice</h1>#', $html);
+    }
+
+    public function test_the_promo_hero_shows_the_picture_chosen_for_it(): void
+    {
+        $html = $this->pageWithBlock('promo_hero', ['title' => 'A great choice', 'image_url' => 'https://example.test/chosen.png', 'image_alt' => 'A chosen picture']);
+
+        $this->assertMatchesRegularExpression('#<img src="https://example\.test/chosen\.png" alt="A chosen picture">#', $html);
+    }
+
     public function test_the_promo_hero_parts_are_evenly_spaced(): void
     {
         $html = $this->pageWithBlock('promo_hero', [

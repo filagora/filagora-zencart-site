@@ -3,13 +3,16 @@
 
     // A card has no alt text of its own, so it takes the library image's; one query for the whole grid.
     $assetIds = collect($cards)->map(fn ($card): int => is_array($card) ? (int) ($card['image_asset_id'] ?? 0) : 0)->filter()->unique();
+    // Cards need more air under a heading or sub-heading than they do on their own.
+    $hasHeading = trim((string) ($payload['heading'] ?? '')) !== '' || trim((string) ($payload['title'] ?? $payload['subheading'] ?? '')) !== '';
+
     $altTexts = $assetIds->isEmpty() ? collect() : \Filagora\Cms\Support\Models::class('media_asset')::query()->whereKey($assetIds->all())->pluck('alt_text', 'id');
 @endphp
 
 <x-cms.headings :payload="$payload" tone="text-[#251b12]" />
 
 @if($cards !== [])
-    <div class="mt-4 grid gap-4 md:grid-cols-2">
+    <div class="{{ $hasHeading ? 'mt-10' : 'mt-4' }} grid gap-4 md:grid-cols-2">
         @foreach($cards as $card)
             @php
                 $title = is_array($card) ? (string) ($card['title'] ?? '') : '';
