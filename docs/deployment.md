@@ -300,6 +300,19 @@ Run step 4 again after anything that changes the shape of the answer (the stored
 that plugin is next saved), and after the cache application's own cache has been emptied. A delete is answered 200
 whether or not the cache held the entry, so removing a plugin never fails on that.
 
+## The forum MCP server
+
+`filagora-mcp` lets AI assistants search and read the public forums at `/mcp/forum`, without signing in and seeing only
+what a signed-out visitor sees. It is off until `FILAGORA_MCP_ENABLED=true` in `shared/.env`.
+
+- **Switching it on or off** needs the config **and route** caches rebuilt: run the Deploy workflow, or
+  `php artisan optimize` in `current`, then `chmod 640 bootstrap/cache/*.php` and reload PHP-FPM.
+- **Check it** with `php artisan route:list --path=mcp`, then connect an MCP client to the address.
+- A CDN that challenges automated clients has to let that path through, or no assistant can connect.
+- Both maintenance switches (the whole frontend, and the forums) take it down with the pages.
+- Each address may make 60 requests a minute, 20 of them searches (`FILAGORA_MCP_PER_MINUTE`,
+  `FILAGORA_MCP_SEARCHES_PER_MINUTE`). The first read of a long thread page costs about what the page itself does.
+
 ## A spam trap script
 
 A trap for address harvesters, such as the script Project Honey Pot issues for your domain, is not part of

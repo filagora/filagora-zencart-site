@@ -20,6 +20,8 @@ use App\Mail\Transport\FaiveloApiTransport;
 use App\Mail\Transport\MailtrapApiTransport;
 use App\Markdown\BlankLineGapExtension;
 use App\Markdown\ZenCartHtmlTransformer;
+use App\Mcp\ForumLabels;
+use App\Mcp\ForumLinks;
 use App\Models\User;
 use App\Notifications\BellListeners;
 use App\Notifications\EntitlementStaffAudience;
@@ -75,6 +77,8 @@ use Filagora\Forums\Events\UsersMentioned;
 use Filagora\Forums\Models\Post;
 use Filagora\Forums\Models\Thread;
 use Filagora\Forums\Support\Models;
+use Filagora\Mcp\Contracts\ForumUrls;
+use Filagora\Mcp\Contracts\Labels;
 use Filagora\Messages\Events\MessageReceived;
 use Filagora\Newsletters\Jobs\SendCampaignEmail;
 use Filagora\Notifications\Category;
@@ -138,6 +142,10 @@ class AppServiceProvider extends ServiceProvider
 
         // The CMS page form offers the background and border choices only for the pages whose templates draw them.
         $this->app->bind(PageAppearanceSupport::class, CmsPageAppearanceSupport::class);
+
+        // The forum MCP server's links, and its titles as the pages show them.
+        $this->app->bind(ForumUrls::class, ForumLinks::class);
+        $this->app->bind(Labels::class, ForumLabels::class);
 
         // Who holds an entitlement, for the staff a moderation alert goes to.
         $this->app->bind(StaffAudience::class, EntitlementStaffAudience::class);
