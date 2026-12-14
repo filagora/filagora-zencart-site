@@ -283,13 +283,15 @@
             closeSearchToggle();
         });
 
+        // Whether focus has moved into a menu, or to something around it. Safari
+        // does not focus a clicked link: focus goes to the nearest focusable
+        // ancestor, <main>, which holds the header. Closing on that would hide the
+        // link before the click lands, so the first click would do nothing.
+        const focusStaysWith = (target, menu) => target instanceof Element && !!menu && (menu.contains(target) || target.contains(menu));
+
         document.addEventListener('focusin', (event) => {
-            const target = event.target instanceof Element ? event.target : null;
             const openMenu = document.querySelector('[data-docs-menu][data-open]');
-            if (!openMenu) {
-                return;
-            }
-            if (target && openMenu.contains(target)) {
+            if (!openMenu || focusStaysWith(event.target, openMenu)) {
                 return;
             }
             closeMenus();
@@ -297,11 +299,7 @@
         });
 
         document.addEventListener('focusin', (event) => {
-            if (!isMobileNavOpen()) {
-                return;
-            }
-            const target = event.target instanceof Element ? event.target : null;
-            if (target && mobileNavWrapper?.contains(target)) {
+            if (!isMobileNavOpen() || focusStaysWith(event.target, mobileNavWrapper)) {
                 return;
             }
             closeMobileNav();
@@ -311,8 +309,7 @@
             if (!isSearchToggleOpen()) {
                 return;
             }
-            const target = event.target instanceof Element ? event.target : null;
-            if (target && (searchTogglePanel?.contains(target) || searchToggleTrigger?.contains(target))) {
+            if (focusStaysWith(event.target, searchTogglePanel) || focusStaysWith(event.target, searchToggleTrigger)) {
                 return;
             }
             closeSearchToggle();

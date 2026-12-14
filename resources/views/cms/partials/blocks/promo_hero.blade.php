@@ -9,6 +9,12 @@
     $checksumHelpUrl = trim((string) ($payload['meta_help_url'] ?? ''));
     $secondaryLinkLabel = trim((string) ($payload['secondary_link_label'] ?? ''));
     $secondaryLinkUrl = trim((string) ($payload['secondary_link_url'] ?? ''));
+    // The picture chosen for this block, or the site's product box when none is.
+    $chosenImageUrl = trim((string) ($payload['image_url'] ?? ''));
+    $imageUrl = $chosenImageUrl !== '' ? $chosenImageUrl : $productBoxImageUrl;
+    $imageAlt = $chosenImageUrl === ''
+        ? ($productBoxImageAlt ?: 'Download Zen Cart')
+        : trim((string) ($payload['image_alt'] ?? ''));
 @endphp
 
 <section class="overflow-hidden">
@@ -19,7 +25,7 @@
                     <div class="lg:col-span-8">
                         <div class="flex flex-col items-start gap-5">
                             <div class="ui-section-title w-full motion-safe:animate-[home-fade-in-up_.7s_ease-out_both] motion-reduce:animate-none">
-                                <x-cms.headings :payload="$payload" :hero="true" title-class="text-4xl font-bold text-[#0f2133]" tone="text-[#0f2133]" />
+                                <x-cms.headings :payload="$payload" :hero="true" title-class="text-4xl font-black sm:text-5xl text-[#0f2133]" tone="text-[#0f2133]" />
                                 @if(!empty($payload['body']))
                                     <div class="ui-section-desc cms-markdown">@cmsMarkdown($payload['body'])</div>
                                 @endif
@@ -69,8 +75,8 @@
                     </div>
                     <div class="motion-safe:animate-[home-fade-in-up_.7s_ease-out_both] motion-reduce:animate-none lg:col-span-4">
                         <div>
-                            @if ($productBoxImageUrl)
-                                <img src="{{ $productBoxImageUrl }}" alt="{{ $productBoxImageAlt ?: 'Download Zen Cart' }}">
+                            @if ($imageUrl)
+                                <img src="{{ $imageUrl }}" alt="{{ $imageAlt }}">
                             @endif
                         </div>
                     </div>

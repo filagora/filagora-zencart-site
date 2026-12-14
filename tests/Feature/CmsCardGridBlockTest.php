@@ -41,19 +41,32 @@ class CmsCardGridBlockTest extends TestCase
         $this->assertMatchesRegularExpression('#<img src="https://example\.test/old\.png"\s+alt=""#', $html);
     }
 
+    public function test_the_cards_sit_well_below_a_heading(): void
+    {
+        $card = [['title' => 'A card', 'body' => '', 'url' => '']];
+
+        $this->assertStringContainsString('<div class="mt-10 grid', $this->cardGridPage($card, ['subheading' => 'Requirements']));
+        $this->assertStringContainsString('<div class="mt-4 grid', $this->cardGridPage($card));
+    }
+
     /**
      * @param  list<array<string, mixed>>  $cards
+     * @param  array<string, mixed>  $data
      */
-    private function cardGridPage(array $cards): string
+    private function cardGridPage(array $cards, array $data = []): string
     {
+        // A test may draw several pages, so each gets its own address.
+        static $count = 0;
+        $slug = 'cards-page'.(++$count);
+
         $page = CmsPage::query()->create([
-            'slug' => 'cards-page',
+            'slug' => $slug,
             'title' => 'Cards',
             'status' => CmsPageStatus::PUBLISHED,
             'published_at' => now()->subMinute(),
         ]);
-        $page->blocks()->create(['type' => 'card_grid', 'sort_order' => 10, 'data' => ['cards' => $cards]]);
+        $page->blocks()->create(['type' => 'card_grid', 'sort_order' => 10, 'data' => ['cards' => $cards] + $data]);
 
-        return (string) $this->get('/pages/cards-page')->assertOk()->getContent();
+        return (string) $this->get('/pages/'.$slug)->assertOk()->getContent();
     }
 }

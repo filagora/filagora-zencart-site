@@ -49,14 +49,17 @@ class SiteMenusTest extends TestCase
         $this->assertMatchesRegularExpression('/<div[^>]*id="docs-menu-\d+"[^>]*hidden[^>]*data-docs-menu-panel/', $html);
     }
 
-    /** Temporary (planning #77): remove with `menu-debug.js`. */
-    public function test_the_menu_debug_log_only_runs_when_the_address_asks_for_it(): void
+    /**
+     * Safari does not focus a clicked link: focus goes to the nearest focusable ancestor, `<main>`,
+     * which holds the header. A menu that closes on that loses the link before the click lands
+     * (planning #77).
+     */
+    public function test_focus_moving_to_something_around_a_header_menu_does_not_close_it(): void
     {
-        $script = (string) file_get_contents(resource_path('js/modules/menu-debug.js'));
+        $script = (string) file_get_contents(resource_path('js/modules/site-header.js'));
 
-        $this->assertStringContainsString("get('menudebug') === '1'", $script);
-        $this->assertStringContainsString('pointer-events:none', $script);
-        $this->assertDoesNotMatchRegularExpression('/fetch\(|sendBeacon|XMLHttpRequest|Storage\./', $script);
+        $this->assertStringContainsString('menu.contains(target) || target.contains(menu)', $script);
+        $this->assertSame(3, substr_count($script, 'focusStaysWith(event.target,') - 1);
     }
 
     public function test_the_footer_shows_its_menus_and_blocks(): void
