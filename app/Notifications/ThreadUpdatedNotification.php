@@ -2,12 +2,11 @@
 
 namespace App\Notifications;
 
-use App\Http\Controllers\ForumController;
+use App\Forum\PostLinks;
 use App\Models\User;
 use App\Notifications\Concerns\GatesOnThreadAccess;
 use Filagora\Forums\Models\Post;
 use Filagora\Forums\Models\Thread;
-use Filagora\Forums\Support\Models;
 use Filagora\Notifications\Services\Preferences;
 use Filagora\Notifications\Services\Unsubscribe;
 use Filagora\Notifications\StandardCategories;
@@ -76,7 +75,7 @@ class ThreadUpdatedNotification extends Notification implements ShouldQueue
                 'threadTitle' => $this->thread->title,
                 'authorName' => $authorName,
                 'excerpt' => $excerpt !== '' ? $excerpt : __('notifications.thread.email.updated.fallback_excerpt'),
-                'threadUrl' => route('threads.show', ['thread' => $this->thread, 'page' => $this->targetPage()]).'#post-'.$this->post->getKey(),
+                'threadUrl' => route('threads.show', ['thread' => $this->thread, 'page' => app(PostLinks::class)->page($this->thread, $this->post)]).'#post-'.$this->post->getKey(),
                 'manageSubscriptionsUrl' => route('profile.show', ['tab' => 'subscriptions']),
                 'managePreferencesUrl' => $managePreferencesUrl,
                 'unsubscribeUrl' => $notifiable instanceof User
@@ -87,20 +86,5 @@ class ThreadUpdatedNotification extends Notification implements ShouldQueue
         return $notifiable instanceof User
             ? $unsubscribe->decorate($message, $notifiable, StandardCategories::THREAD_UPDATES_INSTANT)
             : $message;
-    }
-
-    /**
-     * The page of the thread the reply lands on, from its place among the visible replies.
-     */
-    private function targetPage(): int
-    {
-        $position = Models::class('post')::query()
-            ->where('thread_id', $this->thread->getKey())
-            ->approved()
-            ->where('is_deleted', false)
-            ->where('id', '<=', $this->post->getKey())
-            ->count();
-
-        return max(1, (int) ceil($position / ForumController::THREAD_POSTS_PER_PAGE));
     }
 }

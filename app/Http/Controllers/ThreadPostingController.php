@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Forum\PostLinks;
 use App\Http\Controllers\Concerns\ChecksInternalPaths;
 use App\Http\Requests\UpdatePostRequest;
 use App\Models\User;
@@ -18,6 +19,7 @@ use Filagora\Forums\Services\Subscriptions;
 use Filagora\ZenCart\Models\Forum;
 use Filagora\ZenCart\Models\Post;
 use Filagora\ZenCart\Models\Thread;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\ValidationException;
@@ -286,10 +288,16 @@ class ThreadPostingController extends Controller
      */
     private function postUrl(Thread $thread, Post $post, User $user): string
     {
-        $position = $this->access->scopeVisiblePosts(
-            $post::query()->where('thread_id', $thread->id),
-            $user,
-        )->where('id', '<=', $post->id)->count();
+        $posts = $post::query()->where('thread_id', $thread->id);
+
+        // As the thread page does: staff are shown every post, anyone else what they may see.
+        if (! $this->access->actsAsStaff($user)) {
+            $this->access->scopeVisiblePosts($posts, $user)->where('is_deleted', false);
+        }
+
+        $position = $posts
+            ->where(fn (Builder $query) => app(PostLinks::class)->listedUpTo($query, $post))
+            ->count();
 
         $page = max(1, (int) ceil($position / ForumController::THREAD_POSTS_PER_PAGE));
 

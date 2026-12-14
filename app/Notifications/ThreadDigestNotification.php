@@ -2,12 +2,11 @@
 
 namespace App\Notifications;
 
-use App\Http\Controllers\ForumController;
+use App\Forum\PostLinks;
 use App\Models\User;
 use App\Notifications\Concerns\GatesOnThreadAccess;
 use Filagora\Forums\Enums\DeliveryMode;
 use Filagora\Forums\Models\ThreadSubscriptionDigestItem;
-use Filagora\Forums\Support\Models;
 use Filagora\Notifications\Services\Preferences;
 use Filagora\Notifications\Services\Unsubscribe;
 use Filagora\Notifications\StandardCategories;
@@ -74,7 +73,7 @@ class ThreadDigestNotification extends Notification implements ShouldQueue
 
             $items[] = [
                 'title' => $thread->title,
-                'url' => route('threads.show', ['thread' => $thread, 'page' => $this->targetPage($thread->getKey(), $post->getKey())]).'#post-'.$post->getKey(),
+                'url' => route('threads.show', ['thread' => $thread, 'page' => app(PostLinks::class)->page($thread, $post)]).'#post-'.$post->getKey(),
             ];
         }
 
@@ -96,17 +95,5 @@ class ThreadDigestNotification extends Notification implements ShouldQueue
         return $notifiable instanceof User
             ? $unsubscribe->decorate($message, $notifiable, StandardCategories::THREAD_UPDATES_DIGEST)
             : $message;
-    }
-
-    private function targetPage(int|string $threadId, int|string $postId): int
-    {
-        $position = Models::class('post')::query()
-            ->where('thread_id', $threadId)
-            ->approved()
-            ->where('is_deleted', false)
-            ->where('id', '<=', $postId)
-            ->count();
-
-        return max(1, (int) ceil($position / ForumController::THREAD_POSTS_PER_PAGE));
     }
 }
