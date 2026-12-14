@@ -257,6 +257,7 @@ class ForumController extends Controller
 
         $posts = $posts
             ->orderBy('created_at')
+            ->orderBy('id')
             ->paginate(self::THREAD_POSTS_PER_PAGE)
             ->withQueryString();
 

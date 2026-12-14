@@ -2,12 +2,14 @@
 
 namespace App\Services;
 
+use App\Forum\PostLinks;
 use Filagora\Forums\Enums\ContentModerationStatus;
 use Filagora\Forums\Enums\PostReportStatus;
 use Filagora\Forums\Models\Post;
 use Filagora\Forums\Models\PostReport;
 use Filagora\Forums\Models\Thread;
 use Filagora\Forums\Support\Models;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
 
 class ForumModerationService
@@ -24,7 +26,7 @@ class ForumModerationService
      * anchor would silently fail to scroll for any post past the first
      * page). Every caller of this method is staff working a moderation
      * queue, and the thread view paginates through *every* post for staff
-     * (pending, rejected and soft-deleted included), ordered by created_at
+     * (pending, rejected and soft-deleted included), ordered by date then id
      * - so the page is based on how many posts precede this one in that
      * unfiltered ordering.
      */
@@ -36,12 +38,13 @@ class ForumModerationService
             return '';
         }
 
-        $precedingPosts = Models::class('post')::query()
+        $links = app(PostLinks::class);
+        $position = Models::class('post')::query()
             ->where('thread_id', $post->thread_id)
-            ->where('created_at', '<', $post->created_at)
+            ->where(fn (Builder $query) => $links->listedUpTo($query, $post))
             ->count();
 
-        $page = max(1, (int) ceil(($precedingPosts + 1) / self::THREAD_POSTS_PER_PAGE));
+        $page = max(1, (int) ceil($position / self::THREAD_POSTS_PER_PAGE));
 
         $url = $page > 1
             ? route('threads.show', ['thread' => $thread, 'page' => $page])
