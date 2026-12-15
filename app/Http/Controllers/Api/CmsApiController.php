@@ -18,7 +18,7 @@ class CmsApiController extends Controller
      * Page columns the API does not print: the preview token is a secret, and the background and border
      * choices are how the site draws a page, not part of the published contract.
      */
-    private const HIDDEN_PAGE_FIELDS = ['preview_token', 'background_style', 'border_style'];
+    private const HIDDEN_PAGE_FIELDS = ['preview_token', 'background_style', 'border_style', 'layout_style'];
 
     public function __construct(
         private readonly CmsContent $cms,
