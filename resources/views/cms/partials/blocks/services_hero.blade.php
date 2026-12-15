@@ -4,15 +4,16 @@
     $body = trim((string) ($payload['body'] ?? ''));
     $backLabel = trim((string) ($payload['back_label'] ?? ''));
     $backUrl = trim((string) ($payload['back_url'] ?? ''));
+    // A block saved before the icon could be chosen keeps the left arrow; a blank class shows none.
+    $backIcon = array_key_exists('back_icon_class', $payload) ? trim((string) $payload['back_icon_class']) : 'fa-solid fa-arrow-left';
+    $backIconOnRight = ($payload['back_icon_position'] ?? 'left') === 'right';
 @endphp
 
 <section class="bg-[color:var(--color-site-panel)] py-12 sm:py-16">
     <div class="cms-page-shell !max-w-[1140px] !py-0">
         <div class="mx-auto flex max-w-4xl flex-col items-center text-center">
             @if($eyebrow !== '')
-                <p class="inline-flex rounded-full border border-[#933c1f] bg-[#933c1f] px-5 py-1.5 text-sm font-extrabold uppercase tracking-[0.14em] text-white shadow-[0_8px_20px_rgba(147,60,31,0.28)]">
-                    {{ $eyebrow }}
-                </p>
+                <p class="ui-eyebrow">{{ $eyebrow }}</p>
             @endif
             <x-cms.headings :payload="$payload" :hero="true" title-class="mt-5 text-[clamp(2.9rem,8vw,5rem)] font-black text-[#0f2133]" tone="text-[#0f2133]" />
             @if($body !== '')
@@ -22,7 +23,13 @@
             @endif
             @if($backLabel !== '' && $backUrl !== '')
                 <a href="{{ $backUrl }}"{!! \App\Support\BlockLinks::attributes($backUrl) !!} class="mt-6 inline-flex items-center text-sm font-bold text-[#933c1f] hover:underline focus-visible:underline">
-                    &larr; {{ $backLabel }}
+                    @if($backIcon !== '' && ! $backIconOnRight)
+                        <i class="{{ $backIcon }} mr-2" aria-hidden="true"></i>
+                    @endif
+                    {{ $backLabel }}
+                    @if($backIcon !== '' && $backIconOnRight)
+                        <i class="{{ $backIcon }} ml-2" aria-hidden="true"></i>
+                    @endif
                 </a>
             @endif
         </div>
