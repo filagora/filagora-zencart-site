@@ -146,6 +146,68 @@ class CmsBlockDisplayFixesTest extends TestCase
         $this->assertDoesNotMatchRegularExpression('#<p class="mt-[35]">#', $this->between($html, 'A great choice', 'Older versions'));
     }
 
+    public function test_the_hero_draws_its_background_image_under_a_dark_wash(): void
+    {
+        $html = $this->pageWithBlock('hero', ['title' => 'Big news', 'background_image_url' => 'https://example.test/bg.jpg']);
+
+        $this->assertMatchesRegularExpression('#<section[^>]*style="[^"]*background-image:\s*url\(\'https://example\.test/bg\.jpg\'\)#', $html);
+        $this->assertStringContainsString('bg-black/50', $html);
+        $this->assertDoesNotMatchRegularExpression('#background-image#', $this->pageWithBlock('hero', ['title' => 'Plain']));
+    }
+
+    public function test_the_donation_and_services_eyebrows_are_plain_capitals_like_the_others(): void
+    {
+        foreach (['donation_hero', 'services_hero'] as $type) {
+            $html = $this->pageWithBlock($type, ['eyebrow' => 'Support us', 'title' => 'Heading']);
+
+            $this->assertMatchesRegularExpression('#<p class="ui-eyebrow[^"]*"[^>]*>\s*Support us\s*</p>#', $html, $type);
+        }
+    }
+
+    public function test_the_donation_side_panel_keeps_its_old_wording_until_edited_and_then_follows_the_editor(): void
+    {
+        $old = $this->pageWithBlock('donation_hero', ['title' => 'Give', 'note' => 'A note']);
+
+        $this->assertStringContainsString('Why It Matters', $old);
+        $this->assertStringContainsString('fa-heart', $old);
+        $this->assertStringContainsString('Community support, documentation, and core development all benefit directly.', $old);
+
+        $edited = $this->pageWithBlock('donation_hero', ['title' => 'Give', 'note' => 'A note', 'aside_heading' => 'Our promise', 'aside_icon_class' => 'fa-solid fa-star', 'aside_text' => 'Every gift counts.']);
+
+        $this->assertStringContainsString('Our promise', $edited);
+        $this->assertStringContainsString('fa-star', $edited);
+        $this->assertStringContainsString('Every gift counts.', $edited);
+        $this->assertStringNotContainsString('Why It Matters', $edited);
+        $this->assertStringNotContainsString('fa-heart', $edited);
+
+        $blank = $this->pageWithBlock('donation_hero', ['title' => 'Give', 'note' => 'A note', 'aside_heading' => '', 'aside_icon_class' => '', 'aside_text' => '']);
+
+        $this->assertStringNotContainsString('Why It Matters', $blank);
+        $this->assertStringNotContainsString('fa-heart', $blank);
+        $this->assertStringNotContainsString('Community support', $blank);
+    }
+
+    public function test_the_services_back_link_icon_is_the_editors_choice_on_either_side(): void
+    {
+        $data = ['title' => 'Services', 'back_label' => 'All services', 'back_url' => '/services'];
+
+        $old = $this->pageWithBlock('services_hero', $data);
+        $this->assertMatchesRegularExpression('#<i class="fa-solid fa-arrow-left[^"]*"[^>]*></i>\s*All services#', $old);
+
+        $right = $this->pageWithBlock('services_hero', $data + ['back_icon_class' => 'fa-solid fa-arrow-right', 'back_icon_position' => 'right']);
+        $this->assertMatchesRegularExpression('#All services\s*<i class="fa-solid fa-arrow-right[^"]*"#', $right);
+
+        $none = $this->pageWithBlock('services_hero', $data + ['back_icon_class' => '']);
+        $this->assertStringNotContainsString('<i ', $this->between($none, '<a href="/services"', '</a>'));
+    }
+
+    public function test_the_home_hero_shows_the_picture_chosen_for_it(): void
+    {
+        $html = $this->pageWithBlock('home_hero', ['title' => 'Welcome', 'image_url' => 'https://example.test/home.png', 'image_alt' => 'Our shop']);
+
+        $this->assertMatchesRegularExpression('#<img\s+src="https://example\.test/home\.png"\s+alt="Our shop"#', $html);
+    }
+
     /**
      * @param  array<string, mixed>  $data
      */

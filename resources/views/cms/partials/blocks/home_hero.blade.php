@@ -8,6 +8,12 @@
     $secondaryLabel = trim((string) ($payload['secondary_label'] ?? ''));
     $secondaryUrl = trim((string) ($payload['secondary_url'] ?? ''));
     $titleIsLong = mb_strlen($title) > 40;
+    // The picture chosen for this block, or the site's home picture when none is.
+    $chosenImageUrl = trim((string) ($payload['image_url'] ?? ''));
+    $heroImageUrl = $chosenImageUrl !== '' ? $chosenImageUrl : $homeIntroImageUrl;
+    $heroImageAlt = $chosenImageUrl !== '' ? trim((string) ($payload['image_alt'] ?? '')) : ($homeIntroImageAlt ?: 'online shopping platform');
+    $heroImageWidth = $chosenImageUrl !== '' ? null : $homeIntroImageWidth;
+    $heroImageHeight = $chosenImageUrl !== '' ? null : $homeIntroImageHeight;
     $titleClass = implode(' ', ['ui-fluid-title mt-4', $titleIsLong ? 'ui-fluid-title--long max-w-[22ch]' : 'max-w-[10ch]']);
 @endphp
 
@@ -60,12 +66,12 @@
         </div>
 
         <div class="lg:pl-4" data-home-hero-reveal data-home-delay="140">
-            @if ($homeIntroImageUrl)
+            @if ($heroImageUrl)
                 <img
-                    src="{{ $homeIntroImageUrl }}"
-                    alt="{{ $homeIntroImageAlt ?: 'online shopping platform' }}"
-                    @if($homeIntroImageWidth && $homeIntroImageHeight)
-                        width="{{ $homeIntroImageWidth }}" height="{{ $homeIntroImageHeight }}"
+                    src="{{ $heroImageUrl }}"
+                    alt="{{ $heroImageAlt }}"
+                    @if($heroImageWidth && $heroImageHeight)
+                        width="{{ $heroImageWidth }}" height="{{ $heroImageHeight }}"
                     @endif
                     fetchpriority="high"
                     class="ui-shell-panel ui-mesh-bg h-[340px] w-full rounded-[2rem] object-cover sm:h-[420px] lg:h-[560px]"
