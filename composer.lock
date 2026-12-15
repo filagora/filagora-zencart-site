@@ -2612,16 +2612,16 @@
         },
         {
             "name": "filagora/filagora-zencart",
-            "version": "v0.14.19",
+            "version": "v0.14.20",
             "source": {
                 "type": "git",
                 "url": "https://github.com/filagora/filagora-zencart.git",
-                "reference": "4e364294e4d18399e32f18aa1aab1c91af2802f1"
+                "reference": "290e212d089a431f5a3dcb54f337a61ae6b666e4"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/filagora/filagora-zencart/zipball/4e364294e4d18399e32f18aa1aab1c91af2802f1",
-                "reference": "4e364294e4d18399e32f18aa1aab1c91af2802f1",
+                "url": "https://api.github.com/repos/filagora/filagora-zencart/zipball/290e212d089a431f5a3dcb54f337a61ae6b666e4",
+                "reference": "290e212d089a431f5a3dcb54f337a61ae6b666e4",
                 "shasum": ""
             },
             "require": {
@@ -2692,10 +2692,10 @@
                 "zen-cart"
             ],
             "support": {
-                "source": "https://github.com/filagora/filagora-zencart/tree/v0.14.19",
+                "source": "https://github.com/filagora/filagora-zencart/tree/v0.14.20",
                 "issues": "https://github.com/filagora/filagora-zencart/issues"
             },
-            "time": "2026-12-15T17:12:20+00:00"
+            "time": "2026-12-15T21:37:13+00:00"
         },
         {
             "name": "filament/actions",
