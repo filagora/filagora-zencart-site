@@ -617,13 +617,15 @@ class ForumsIndexTest extends TestCase
             ->assertSee('Rejected reply body')
             ->assertSee(route('threads.moderate', $thread))
             ->assertSee(route('posts.moderate', $reply))
+            ->assertSee('mailto:'.$author->email.'?subject='.rawurlencode('Pending Queue Thread'), false)
             ->assertSeeInOrder(['data-forum-moderation-bar', '<header class="sticky top-0', 'Support Forums'], false);
 
         $this->actingAs(User::factory()->create())
             ->get('/forums')
             ->assertOk()
             ->assertDontSee('Forum Moderation Queue')
-            ->assertDontSee('Rejected reply body');
+            ->assertDontSee('Rejected reply body')
+            ->assertDontSee('mailto:'.$author->email, false);
     }
 
     public function test_forums_index_moderation_queue_links_pending_post_to_its_actual_page(): void

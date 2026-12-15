@@ -57,6 +57,7 @@
                                 {{ $pendingPlugin->type?->name ?? 'Unknown type' }} · {{ \App\Support\LocalTime::format($pendingPlugin->created_at, 'date') }} ·
                                 @if($itemAuthor?->id)
                                     <x-member-link :user="$itemAuthor->id" class="{{ $pluginLinkClass }}">{{ $itemAuthorName }}</x-member-link>
+                                    <x-email-author :user="$itemAuthor" :subject="$pendingPlugin->name" />
                                 @else
                                     {{ $itemAuthorName }}
                                 @endif
@@ -146,6 +147,7 @@
                                 {{ \App\Support\LocalTime::format($pendingRelease->created_at, 'date') }} ·
                                 @if($itemAuthor?->id)
                                     <x-member-link :user="$itemAuthor->id" class="{{ $pluginLinkClass }}">{{ $itemAuthorName }}</x-member-link>
+                                    <x-email-author :user="$itemAuthor" :subject="(string) $itemPlugin?->name" />
                                 @else
                                     {{ $itemAuthorName }}
                                 @endif

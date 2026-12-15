@@ -763,6 +763,23 @@ class PluginLibraryTest extends TestCase
         $response->assertSee('Pending Plugin');
     }
 
+    public function test_the_plugin_moderation_queue_lets_a_moderator_email_the_author_but_not_themselves(): void
+    {
+        $staff = $this->moderatorWithAPendingPlugin();
+        $author = User::factory()->create(['email' => 'author@example.test']);
+        Plugin::query()->where('slug', 'pending-plugin-bar')->update(['owner_id' => $author->id]);
+        PluginRelease::query()->update(['uploaded_by_id' => $author->id]);
+
+        $this->actingAs($staff)->get('/plugins')->assertOk()
+            ->assertSee('mailto:author@example.test?subject='.rawurlencode('Pending Plugin'), false)
+            ->assertDontSee('mailto:'.$staff->email, false);
+
+        Plugin::query()->where('slug', 'pending-plugin-bar')->update(['owner_id' => $staff->id]);
+        PluginRelease::query()->update(['uploaded_by_id' => $staff->id]);
+
+        $this->actingAs($staff)->get('/plugins')->assertOk()->assertDontSee('mailto:', false);
+    }
+
     public function test_the_plugin_moderation_queue_is_a_yellow_bar_above_the_header_on_every_plugin_page(): void
     {
         $staff = $this->moderatorWithAPendingPlugin();

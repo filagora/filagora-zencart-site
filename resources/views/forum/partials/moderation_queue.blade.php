@@ -28,7 +28,7 @@
                             <span class="inline-flex items-center rounded-pill border border-[#d8dce2] bg-white px-2.5 py-1 text-xs font-semibold text-[#304458]">{{ $threadStatus }}</span>
                         </div>
                         <small class="text-xs text-[#5c6570]">{{ $pendingThread->forum?->name ?? 'Unknown forum' }} · submitted {{ \App\Support\LocalTime::format($pendingThread->created_at) }}</small>
-                        <small class="text-xs text-[#5c6570]">Author: {{ $threadAuthor }}</small>
+                        <small class="text-xs text-[#5c6570]">Author: {{ $threadAuthor }} <x-email-author :user="$pendingThread->author" :subject="$decodeLegacyText($pendingThread->title)" /></small>
                         @if($pendingThread->moderation_reason)
                             <small class="text-xs text-[#5c6570]">Latest reason: {{ $pendingThread->moderation_reason }}</small>
                         @endif
@@ -67,7 +67,7 @@
                             <span class="inline-flex items-center rounded-pill border border-[#d8dce2] bg-white px-2.5 py-1 text-xs font-semibold text-[#304458]">{{ $postStatus }}</span>
                         </div>
                         <small class="text-xs text-[#5c6570]">{{ $pendingPost->thread?->forum?->name ?? 'Unknown forum' }} · posted {{ \App\Support\LocalTime::format($pendingPost->created_at) }}</small>
-                        <small class="text-xs text-[#5c6570]">Author: {{ $postAuthor }}</small>
+                        <small class="text-xs text-[#5c6570]">Author: {{ $postAuthor }} <x-email-author :user="$pendingPost->author" :subject="$decodeLegacyText($pendingPost->thread?->title ?? '')" /></small>
                         <p class="text-sm text-[#304458]">{{ \Illuminate\Support\Str::limit(app(\App\Support\FormattedContentRenderer::class)->plainText($pendingPost->body), 180) }}</p>
                         @if($pendingPost->moderation_reason)
                             <small class="text-xs text-[#5c6570]">Latest reason: {{ $pendingPost->moderation_reason }}</small>
@@ -117,7 +117,7 @@
                             <strong><a class="text-[#8f3f1f] hover:underline" href="{{ $group['post_show_url'] }}">{{ $decodeLegacyText($reportedReply->thread?->title ?? 'Thread') }}</a></strong>
                             <span class="inline-flex items-center rounded-pill border border-[#d99a9a] bg-[#fdeeee] px-2.5 py-1 text-xs font-semibold text-[#9f2230]">{{ trans_choice(':count report|:count reports', $group['count'], ['count' => $group['count']]) }}</span>
                         </div>
-                        <small class="text-xs text-[#5c6570]">{{ $reportedReply->thread?->forum?->name ?? 'Unknown forum' }} · reply by {{ $reportedAuthor }}</small>
+                        <small class="text-xs text-[#5c6570]">{{ $reportedReply->thread?->forum?->name ?? 'Unknown forum' }} · reply by {{ $reportedAuthor }} <x-email-author :user="$reportedReply->author" :subject="$decodeLegacyText($reportedReply->thread?->title ?? '')" /></small>
                         @if($group['is_only_post'])
                             <small class="text-xs text-[#8f7a1f]">This is the only reply in its thread.</small>
                         @endif
