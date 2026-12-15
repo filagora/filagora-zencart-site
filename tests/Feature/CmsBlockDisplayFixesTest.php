@@ -122,7 +122,15 @@ class CmsBlockDisplayFixesTest extends TestCase
     {
         $html = $this->pageWithBlock('promo_hero', ['title' => 'A great choice', 'image_url' => 'https://example.test/chosen.png', 'image_alt' => 'A chosen picture']);
 
-        $this->assertMatchesRegularExpression('#<img src="https://example\.test/chosen\.png" alt="A chosen picture">#', $html);
+        $this->assertMatchesRegularExpression('#<img src="https://example\.test/chosen\.png" alt="A chosen picture"[^>]*>#', $html);
+    }
+
+    public function test_the_promo_hero_picture_has_rounded_corners_and_a_gutter_from_the_text(): void
+    {
+        $html = $this->pageWithBlock('promo_hero', ['title' => 'A great choice', 'image_url' => 'https://example.test/chosen.png']);
+
+        $this->assertMatchesRegularExpression('#<img src="https://example\.test/chosen\.png"[^>]*class="[^"]*\brounded-2xl\b#', $html);
+        $this->assertMatchesRegularExpression('#<div class="grid grid-cols-1 gap-y-10 [^"]*\blg:gap-x-12\b#', $html);
     }
 
     public function test_the_promo_hero_parts_are_evenly_spaced(): void
