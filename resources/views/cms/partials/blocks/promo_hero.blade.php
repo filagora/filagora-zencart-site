@@ -21,7 +21,7 @@
     <div>
         <div class="mx-auto w-full max-w-[1140px] px-4">
             <div class="py-12 sm:py-16">
-                <div class="grid grid-cols-1 gap-y-10 lg:grid-cols-12 lg:items-center">
+                <div class="grid grid-cols-1 gap-y-10 lg:grid-cols-12 lg:items-center lg:gap-x-12">
                     <div class="lg:col-span-8">
                         <div class="flex flex-col items-start gap-5">
                             <div class="ui-section-title w-full motion-safe:animate-[home-fade-in-up_.7s_ease-out_both] motion-reduce:animate-none">
@@ -76,7 +76,7 @@
                     <div class="motion-safe:animate-[home-fade-in-up_.7s_ease-out_both] motion-reduce:animate-none lg:col-span-4">
                         <div>
                             @if ($imageUrl)
-                                <img src="{{ $imageUrl }}" alt="{{ $imageAlt }}">
+                                <img src="{{ $imageUrl }}" alt="{{ $imageAlt }}" class="rounded-2xl">
                             @endif
                         </div>
                     </div>
