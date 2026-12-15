@@ -28,7 +28,7 @@
                             <span class="inline-flex items-center rounded-pill border border-[#d8dce2] bg-white px-2.5 py-1 text-xs font-semibold text-[#304458]">{{ $threadStatus }}</span>
                         </div>
                         <small class="text-xs text-[#5c6570]">{{ $pendingThread->forum?->name ?? 'Unknown forum' }} · submitted {{ \App\Support\LocalTime::format($pendingThread->created_at) }}</small>
-                        <small class="text-xs text-[#5c6570]">Author: {{ $threadAuthor }} <x-email-author :user="$pendingThread->author" :subject="$decodeLegacyText($pendingThread->title)" /></small>
+                        <small class="text-xs text-[#5c6570]">Author: {{ $threadAuthor }}</small>
                         @if($pendingThread->moderation_reason)
                             <small class="text-xs text-[#5c6570]">Latest reason: {{ $pendingThread->moderation_reason }}</small>
                         @endif
@@ -46,6 +46,7 @@
                             'label' => __('forum.thread_delete.reject_open'),
                             'buttonClass' => 'inline-flex items-center border border-[#8f3f1f] bg-white px-3 py-2 text-sm font-semibold text-[#8f3f1f] transition hover:bg-[#f7e8df] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#8f3f1f]',
                         ])
+                        <x-email-author :user="$pendingThread->author" :subject="$decodeLegacyText($pendingThread->title)" classes="inline-flex items-center border border-[#d8dce2] bg-white px-3 py-2 text-sm font-semibold text-[#0f2133] transition hover:border-[#b9a68d] hover:text-[#8f3f1f] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#8f3f1f]" />
                     </div>
                 </li>
             @empty
@@ -67,7 +68,7 @@
                             <span class="inline-flex items-center rounded-pill border border-[#d8dce2] bg-white px-2.5 py-1 text-xs font-semibold text-[#304458]">{{ $postStatus }}</span>
                         </div>
                         <small class="text-xs text-[#5c6570]">{{ $pendingPost->thread?->forum?->name ?? 'Unknown forum' }} · posted {{ \App\Support\LocalTime::format($pendingPost->created_at) }}</small>
-                        <small class="text-xs text-[#5c6570]">Author: {{ $postAuthor }} <x-email-author :user="$pendingPost->author" :subject="$decodeLegacyText($pendingPost->thread?->title ?? '')" /></small>
+                        <small class="text-xs text-[#5c6570]">Author: {{ $postAuthor }}</small>
                         <p class="text-sm text-[#304458]">{{ \Illuminate\Support\Str::limit(app(\App\Support\FormattedContentRenderer::class)->plainText($pendingPost->body), 180) }}</p>
                         @if($pendingPost->moderation_reason)
                             <small class="text-xs text-[#5c6570]">Latest reason: {{ $pendingPost->moderation_reason }}</small>
@@ -96,6 +97,7 @@
                             @include('forum.partials.ban_author_fields', ['authorName' => $postAuthor, 'collapsed' => true])
                             <button type="submit" class="inline-flex items-center border border-[#8f3f1f] bg-white px-3 py-2 text-sm font-semibold text-[#8f3f1f] transition hover:bg-[#f7e8df] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#8f3f1f]">Reject Permanently</button>
                         </form>
+                        <x-email-author :user="$pendingPost->author" :subject="$decodeLegacyText($pendingPost->thread?->title ?? '')" classes="inline-flex items-center border border-[#d8dce2] bg-white px-3 py-2 text-sm font-semibold text-[#0f2133] transition hover:border-[#b9a68d] hover:text-[#8f3f1f] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#8f3f1f]" />
                     </div>
                 </li>
             @empty
@@ -117,7 +119,7 @@
                             <strong><a class="text-[#8f3f1f] hover:underline" href="{{ $group['post_show_url'] }}">{{ $decodeLegacyText($reportedReply->thread?->title ?? 'Thread') }}</a></strong>
                             <span class="inline-flex items-center rounded-pill border border-[#d99a9a] bg-[#fdeeee] px-2.5 py-1 text-xs font-semibold text-[#9f2230]">{{ trans_choice(':count report|:count reports', $group['count'], ['count' => $group['count']]) }}</span>
                         </div>
-                        <small class="text-xs text-[#5c6570]">{{ $reportedReply->thread?->forum?->name ?? 'Unknown forum' }} · reply by {{ $reportedAuthor }} <x-email-author :user="$reportedReply->author" :subject="$decodeLegacyText($reportedReply->thread?->title ?? '')" /></small>
+                        <small class="text-xs text-[#5c6570]">{{ $reportedReply->thread?->forum?->name ?? 'Unknown forum' }} · reply by {{ $reportedAuthor }}</small>
                         @if($group['is_only_post'])
                             <small class="text-xs text-[#8f7a1f]">This is the only reply in its thread.</small>
                         @endif
@@ -149,8 +151,9 @@
 
                         @include('forum.partials.ban_author_fields', ['authorName' => $reportedAuthor])
 
-                        <div>
+                        <div class="flex flex-wrap gap-2">
                             <button type="submit" class="inline-flex items-center border border-[#8f3f1f] bg-[#8f3f1f] px-3 py-2 text-sm font-semibold text-white transition hover:border-[#7f3219] hover:bg-[#7f3219] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#8f3f1f]">Resolve report</button>
+                            <x-email-author :user="$reportedReply->author" :subject="$decodeLegacyText($reportedReply->thread?->title ?? '')" classes="inline-flex items-center border border-[#d8dce2] bg-white px-3 py-2 text-sm font-semibold text-[#0f2133] transition hover:border-[#b9a68d] hover:text-[#8f3f1f] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#8f3f1f]" />
                         </div>
                     </form>
                 </li>

@@ -57,7 +57,6 @@
                                 {{ $pendingPlugin->type?->name ?? 'Unknown type' }} · {{ \App\Support\LocalTime::format($pendingPlugin->created_at, 'date') }} ·
                                 @if($itemAuthor?->id)
                                     <x-member-link :user="$itemAuthor->id" class="{{ $pluginLinkClass }}">{{ $itemAuthorName }}</x-member-link>
-                                    <x-email-author :user="$itemAuthor" :subject="$pendingPlugin->name" />
                                 @else
                                     {{ $itemAuthorName }}
                                 @endif
@@ -79,6 +78,7 @@
                             >Reject</button>
                             @if($releaseCount > 0)
                                 <a class="{{ $qBtnSecondary }}" href="{{ route('plugins.download', $pendingPlugin) }}">Download</a>
+<x-email-author :user="$itemAuthor" :subject="$pendingPlugin->name" :classes="$qBtnSecondary" />
                             @endif
                             @if($itemAuthor?->id && ! $itemAutoPublish)
                                 <form method="post" action="{{ route('plugins.grant-auto-publish', $pendingPlugin) }}">
@@ -147,7 +147,6 @@
                                 {{ \App\Support\LocalTime::format($pendingRelease->created_at, 'date') }} ·
                                 @if($itemAuthor?->id)
                                     <x-member-link :user="$itemAuthor->id" class="{{ $pluginLinkClass }}">{{ $itemAuthorName }}</x-member-link>
-                                    <x-email-author :user="$itemAuthor" :subject="(string) $itemPlugin?->name" />
                                 @else
                                     {{ $itemAuthorName }}
                                 @endif
@@ -169,6 +168,7 @@
                                     data-context="“{{ $itemPlugin->name }} {{ $versionLabel }}” by {{ $itemAuthorName }}"
                                 >Reject</button>
                                 <a class="{{ $qBtnSecondary }}" href="{{ route('plugins.release.download', ['plugin' => $itemPlugin, 'release' => $pendingRelease]) }}">Download</a>
+<x-email-author :user="$itemAuthor" :subject="(string) $itemPlugin?->name" :classes="$qBtnSecondary" />
                                 @if($itemAuthor?->id && ! $itemAutoPublish)
                                     <form method="post" action="{{ route('plugins.release.grant-auto-publish', ['plugin' => $itemPlugin, 'release' => $pendingRelease]) }}">
                                         @csrf
