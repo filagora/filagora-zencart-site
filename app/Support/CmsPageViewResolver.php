@@ -3,6 +3,7 @@
 namespace App\Support;
 
 use Filagora\Cms\Models\CmsPage;
+use Filagora\Cms\Support\PageAppearance;
 
 class CmsPageViewResolver
 {
@@ -12,6 +13,8 @@ class CmsPageViewResolver
         $slug = trim((string) $page->slug);
 
         return match (true) {
+            // The editor chose the standard framed page, whatever address it is at.
+            $page->layout_style === PageAppearance::LAYOUT_FRAMED => 'cms.page',
             $customRoute === '/', $slug === 'home' => 'cms.templates.home',
             $customRoute === '/privacy', $slug === 'privacy' => 'cms.templates.privacy',
             $customRoute === '/compare', $slug === 'compare' => 'cms.templates.compare',

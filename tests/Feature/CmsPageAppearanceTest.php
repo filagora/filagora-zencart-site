@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Models\User;
 use App\Support\CmsPageAppearanceSupport;
 use Filagora\Cms\Contracts\PageAppearanceSupport;
+use Filagora\Cms\Contracts\PageLayoutSupport;
 use Filagora\Cms\Enums\CmsPageStatus;
 use Filagora\Cms\Models\CmsPage;
 use Filagora\Cms\Services\PageDrafts;
@@ -34,12 +35,12 @@ class CmsPageAppearanceTest extends TestCase
 
     private function framedPage(string $slug, array $appearance = []): CmsPage
     {
-        $page = CmsPage::query()->updateOrCreate(['slug' => $slug], [
+        $page = CmsPage::query()->updateOrCreate(['slug' => $slug], array_merge([
             'custom_route' => $slug === 'privacy' ? '/privacy' : null,
             'title' => 'Appearance '.$slug,
             'status' => CmsPageStatus::PUBLISHED,
             'published_at' => now()->subMinute(),
-        ] + $appearance);
+        ], $appearance));
 
         $page->blocks()->create(['type' => 'raw_html', 'sort_order' => 10, 'data' => ['html' => '<p>Block text</p>']]);
 
@@ -152,6 +153,37 @@ class CmsPageAppearanceTest extends TestCase
         ] as $name => [$slug, $route, $expected]) {
             $this->assertSame($expected, $support->supportsAppearance($slug, $route), $name);
         }
+    }
+
+    public function test_a_page_set_to_the_framed_layout_is_framed_at_an_address_that_has_its_own_template(): void
+    {
+        foreach (['/download' => 'download', '/about' => 'about', '/donate' => 'donate'] as $route => $slug) {
+            $page = $this->framedPage($slug, ['custom_route' => $route, 'layout_style' => 'framed']);
+
+            $html = (string) $this->get($route)->assertOk()->assertViewIs('cms.page')->getContent();
+
+            $this->assertStringContainsString('cms-page-frame', $html, $route);
+            $page->update(['layout_style' => null]);
+            $this->get($route)->assertOk()->assertViewIs('cms.templates.'.$slug);
+        }
+    }
+
+    public function test_a_framed_page_draws_the_background_and_border_choices(): void
+    {
+        $this->framedPage('download', ['custom_route' => '/download', 'layout_style' => 'framed', 'background_style' => 'white', 'border_style' => 'none']);
+
+        $html = (string) $this->get('/download')->assertOk()->getContent();
+
+        $this->assertSame('cms-page-frame cms-page-frame--bg-white cms-page-frame--border-none', trim($this->frameClasses($html)));
+    }
+
+    public function test_the_site_offers_the_page_layout_choice_and_keeps_it_out_of_the_api(): void
+    {
+        $this->assertTrue(app(PageLayoutSupport::class)->offersLayoutChoice());
+
+        $page = $this->framedPage('appearance-page', ['layout_style' => 'framed']);
+
+        $this->getJson('/api/cms/pages/'.$page->slug)->assertOk()->assertJsonMissingPath('data.layout_style');
     }
 
     private function staff(): User

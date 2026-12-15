@@ -41,6 +41,7 @@ use App\QueueMonitor\GuardedFailedJob;
 use App\Search\ForumSearchIndex;
 use App\Services\UserPostCountService;
 use App\Support\CmsPageAppearanceSupport;
+use App\Support\CmsPageLayoutSupport;
 use App\Support\FormattedContentRenderer;
 use App\Support\ForumsIndexCache;
 use App\Support\ForumStaffPreview;
@@ -52,6 +53,7 @@ use App\View\Composers\ModerationQueueComposer;
 use App\View\Composers\PluginModerationQueueComposer;
 use Croustibat\FilamentJobsMonitor\Models\FailedJob;
 use Filagora\Cms\Contracts\PageAppearanceSupport;
+use Filagora\Cms\Contracts\PageLayoutSupport;
 use Filagora\Compliance\Events\PrivacyReplySent;
 use Filagora\Compliance\Events\PrivacyRequestStatusChanged;
 use Filagora\Compliance\Events\PrivacyRequestSubmitted;
@@ -142,6 +144,7 @@ class AppServiceProvider extends ServiceProvider
 
         // The CMS page form offers the background and border choices only for the pages whose templates draw them.
         $this->app->bind(PageAppearanceSupport::class, CmsPageAppearanceSupport::class);
+        $this->app->bind(PageLayoutSupport::class, CmsPageLayoutSupport::class);
 
         // The forum MCP server's links, and its titles as the pages show them.
         $this->app->bind(ForumUrls::class, ForumLinks::class);
