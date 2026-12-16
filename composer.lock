@@ -1920,16 +1920,16 @@
         },
         {
             "name": "filagora/filagora-forums",
-            "version": "v0.6.16",
+            "version": "v0.6.17",
             "source": {
                 "type": "git",
                 "url": "https://github.com/filagora/filagora-forums.git",
-                "reference": "66ebb8d8befc019fac0e526a05fb064ba7370d2c"
+                "reference": "6ef88bb00f22e3a1365f348110bd0749257e019d"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/filagora/filagora-forums/zipball/66ebb8d8befc019fac0e526a05fb064ba7370d2c",
-                "reference": "66ebb8d8befc019fac0e526a05fb064ba7370d2c",
+                "url": "https://api.github.com/repos/filagora/filagora-forums/zipball/6ef88bb00f22e3a1365f348110bd0749257e019d",
+                "reference": "6ef88bb00f22e3a1365f348110bd0749257e019d",
                 "shasum": ""
             },
             "require": {
@@ -1981,10 +1981,10 @@
             ],
             "support": {
                 "issues": "https://github.com/filagora/filagora-forums/issues",
-                "source": "https://github.com/filagora/filagora-forums/tree/v0.6.16"
+                "source": "https://github.com/filagora/filagora-forums/tree/v0.6.17"
             },
-            "time": "2026-12-12T18:41:52+00:00",
-            "published-time": "2026-12-12T18:43:26+00:00"
+            "time": "2026-12-16T00:02:40+00:00",
+            "published-time": "2026-12-16T00:04:28+00:00"
         },
         {
             "name": "filagora/filagora-logs",

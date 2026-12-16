@@ -88,18 +88,25 @@ class ForumSearchController extends Controller
 
         $results = null;
         $unapproved = collect();
+        $showPosts = $this->param($request, 'show') === 'posts';
+        $page = max(1, (int) $this->param($request, 'page'));
 
         if ($hasCriteria && ! $authorNotFound) {
-            $results = $this->search->threads($criteria, $user, max(1, (int) $this->param($request, 'page')));
+            if ($showPosts) {
+                $results = $this->search->postsAcross($criteria, $user, $page);
+            } else {
+                $results = $this->search->threads($criteria, $user, $page);
 
-            if ($criteria->includeUnapproved) {
-                $unapproved = $this->search->unapproved($criteria);
+                if ($criteria->includeUnapproved) {
+                    $unapproved = $this->search->unapproved($criteria);
+                }
             }
         }
 
         return view('forum.search', [
             'criteria' => $criteria,
             'results' => $results,
+            'showPosts' => $showPosts,
             'unapprovedThreads' => $unapproved,
             'activeForum' => $activeForum,
             'authorName' => $authorName,

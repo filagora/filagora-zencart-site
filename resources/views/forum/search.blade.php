@@ -22,8 +22,11 @@
             $criteria->mineUserId !== null ? [__('forum.search.chip_mine'), ['mine']] : null,
             $criteria->includeUnapproved ? [__('forum.search.chip_unapproved'), ['include_unapproved']] : null,
         ]));
+        $showPosts = $showPosts ?? false;
+        $modeUrl = static fn (string $mode): string => request()->fullUrlWithQuery(['show' => $mode === 'posts' ? 'posts' : null, 'page' => null]);
         $heading = match (true) {
             $results === null => '',
+            $showPosts => __('forum.search.post_results_heading'),
             $results->total() >= \App\Http\Controllers\ForumSearchController::COUNTED_RESULTS_CAP => __('forum.search.results_heading_capped', ['count' => number_format(\App\Http\Controllers\ForumSearchController::COUNTED_RESULTS_CAP)]),
             default => trans_choice('forum.search.results_heading', $results->total(), ['count' => number_format($results->total())]),
         };
@@ -36,6 +39,7 @@
                 'searchForum' => $activeForum,
                 'searchCriteria' => $criteria,
                 'searchAuthorName' => $authorName,
+                'searchShow' => $showPosts ? 'posts' : null,
             ])
         </div>
 
@@ -55,7 +59,16 @@
                 <h1 class="text-2xl font-semibold text-[#0f2133]">
                     {{ $criteria->query !== '' ? __('forum.search.results_for', ['heading' => $heading, 'query' => $criteria->query]) : $heading }}
                 </h1>
-                <p class="text-sm text-[#5c6570]">{{ __('forum.search.sort_label') }}: {{ __('forum.search.sort.' . $criteria->effectiveSort()) }}</p>
+                <p class="text-sm text-[#5c6570]">
+                    {{ __('forum.search.show_label') }}:
+                    @if($showPosts)
+                        <a class="font-semibold text-[#8f3f1f] hover:underline" href="{{ $modeUrl('threads') }}">{{ __('forum.search.show_threads') }}</a> · <strong class="text-[#0f2133]">{{ __('forum.search.show_posts') }}</strong>
+                        · {{ __('forum.search.posts_sort_note') }}
+                    @else
+                        <strong class="text-[#0f2133]">{{ __('forum.search.show_threads') }}</strong> · <a class="font-semibold text-[#8f3f1f] hover:underline" href="{{ $modeUrl('posts') }}">{{ __('forum.search.show_posts') }}</a>
+                        · {{ __('forum.search.sort_label') }}: {{ __('forum.search.sort.' . $criteria->effectiveSort()) }}
+                    @endif
+                </p>
             </header>
 
             @if($chips !== [])
@@ -92,7 +105,43 @@
                 </section>
             @endif
 
-            @if($results->total() > 0)
+            @if($showPosts)
+                @if($results->isEmpty() && $results->currentPage() === 1)
+                    <p class="rounded-surface border border-[#d8dce2] bg-[#faf8f4] px-4 py-6 text-sm text-[#5c6570]">{{ __('forum.search.no_posts') }}</p>
+                @else
+                    <ol class="border border-[#d8dce2]">
+                        @foreach($results as $matchedPost)
+                            @php $postThread = $matchedPost->thread; @endphp
+                            @continue($postThread === null)
+                            @php $postUrl = app(\App\Forum\PostLinks::class)->urlFor($postThread, $matchedPost); @endphp
+                            <li class="grid gap-x-4 gap-y-1 border-t border-[#e2e6ea] px-4 py-3 first:border-t-0 sm:grid-cols-[minmax(0,1fr)_auto]">
+                                <p class="min-w-0 text-xs text-[#5c6570] [overflow-wrap:anywhere]">
+                                    <a class="text-sm font-semibold text-[#8f3f1f] hover:underline" href="{{ $postUrl }}">{{ $decodeLegacyText($postThread->title) }}</a>
+                                    <br>
+                                    {{ __('forum.search.post_meta', [
+                                        'author' => $matchedPost->author?->username ?: ($matchedPost->author?->name ?: __('forum.search.unknown_author')),
+                                        'date' => \App\Support\LocalTime::format($matchedPost->created_at),
+                                        'forum' => $decodeLegacyText($postThread->forum?->name),
+                                    ]) }}
+                                </p>
+                                <a class="text-xs font-semibold text-[#8f3f1f] hover:underline sm:text-right" href="{{ $postUrl }}">{{ __('forum.search.go_to_post') }} &rarr;</a>
+                                <p class="text-sm text-[#304458] sm:col-span-2 [overflow-wrap:anywhere]">{{ \App\Support\SearchSnippet::highlight(app(\App\Support\FormattedContentRenderer::class)->plainText($matchedPost->body), $criteria->query) }}</p>
+                            </li>
+                        @endforeach
+                    </ol>
+
+                    @if($results->previousPageUrl() || $results->hasMorePages())
+                        <nav class="mt-4 flex items-center gap-3 border border-[#d8dce2] bg-white p-3 text-sm" aria-label="Post results pagination">
+                            @if($results->previousPageUrl())
+                                <a class="inline-flex items-center border border-[#d8dce2] px-2.5 py-1.5 font-medium text-[#0f2133] hover:border-[#b9a68d] hover:text-[#8f3f1f]" href="{{ $results->previousPageUrl() }}">&larr; {{ __('forum.search.posts_newer') }}</a>
+                            @endif
+                            @if($results->hasMorePages())
+                                <a class="inline-flex items-center border border-[#d8dce2] px-2.5 py-1.5 font-medium text-[#0f2133] hover:border-[#b9a68d] hover:text-[#8f3f1f]" href="{{ $results->nextPageUrl() }}">{{ __('forum.search.posts_older') }} &rarr;</a>
+                            @endif
+                        </nav>
+                    @endif
+                @endif
+            @elseif($results->total() > 0)
                 <ol class="border border-[#d8dce2]">
                     @foreach($results as $resultThread)
                         <li class="grid gap-x-4 gap-y-1 border-t border-[#e2e6ea] px-4 py-3 first:border-t-0 sm:grid-cols-[minmax(0,1fr)_auto]">

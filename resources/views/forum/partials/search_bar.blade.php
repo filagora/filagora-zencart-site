@@ -54,6 +54,9 @@
     data-forum-search-bar
     data-forum-options-url="{{ route('forums.search.forum-options') }}"
 >
+    @if(($searchShow ?? null) === 'posts')
+        <input type="hidden" name="show" value="posts">
+    @endif
     <div class="flex items-stretch gap-2">
         <div class="flex min-w-0 flex-1 items-stretch rounded-control border border-[#d8dce2] bg-white focus-within:border-[#8f3f1f] focus-within:ring-2 focus-within:ring-[#8f3f1f]/20">
             <label for="forum-search-scope" class="sr-only">{{ __('forum.search.scope_label') }}</label>
