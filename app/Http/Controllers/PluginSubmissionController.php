@@ -16,6 +16,7 @@ use Filagora\Plugins\Models\Plugin;
 use Filagora\Plugins\Models\PluginRelease;
 use Filagora\Plugins\Release\ReleaseInput;
 use Filagora\Plugins\Services\Releases;
+use Filagora\Plugins\Support\Gates;
 use Filagora\Plugins\Support\Models;
 use Filagora\ZenCart\Enums\Encapsulated;
 use Filagora\ZenCart\Models\ZcVersion;
@@ -281,7 +282,8 @@ class PluginSubmissionController extends Controller
             return $this->toLogin($request);
         }
 
-        abort_unless($plugin->status === PluginStatus::ACTIVE && $plugin->type?->is_active, 404);
+        // Moderators see, and may correct, plugins the public does not.
+        abort_unless(Gate::forUser($user)->allows(Gates::MODERATE) || ($plugin->status === PluginStatus::ACTIVE && $plugin->type?->is_active), 404);
         abort_unless($release->plugin_id === $plugin->id, 404);
         abort_unless(Gate::forUser($user)->allows('updateZcVersions', $release), 403);
 
@@ -290,7 +292,10 @@ class PluginSubmissionController extends Controller
             'zc_versions.*' => ['integer', Rule::exists(ZcVersion::class, 'id')->where('is_active', true)],
         ]);
 
-        $release->zcVersions()->sync(array_values(array_unique(array_map('intval', $validated['zc_versions'] ?? []))));
+        // The form offers active versions only, so retired ones already on the release stay.
+        $retired = $release->zcVersions()->where('is_active', false)->get()->modelKeys();
+
+        $release->zcVersions()->sync(array_values(array_unique([...array_map('intval', $validated['zc_versions'] ?? []), ...$retired])));
 
         return redirect()
             ->route('plugins.show', $plugin)

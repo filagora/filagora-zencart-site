@@ -161,7 +161,7 @@ class PluginLibraryController extends Controller
             'canModerate' => $canModerate,
             'canEditReleaseZcVersions' => $canEditReleaseZcVersions,
             'editableZcVersionsReleaseId' => $editableZcVersionsReleaseId,
-            'zcVersionOptions' => $canEditReleaseZcVersions
+            'zcVersionOptions' => $canModerate || $canEditReleaseZcVersions
                 ? ZcVersion::query()->where('is_active', true)->orderBy('position')->orderByDesc('version')->get()
                 : collect(),
             'canSubmitRelease' => $user instanceof User && Gate::forUser($user)->allows('submitRelease', $plugin),

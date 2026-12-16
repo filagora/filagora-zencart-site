@@ -382,7 +382,7 @@
                                     <a class="mt-3 inline-flex items-center text-sm font-semibold text-[#8f3f1f] hover:underline" href="{{ \Filagora\Plugins\Filament\Resources\PluginReleases\PluginReleaseResource::getUrl('edit', ['record' => $release]) }}">Full scan history in dashboard</a>
                                 </details>
                             @endif
-                            @if(($canEditReleaseZcVersions ?? false) && (int) $release->id === (int) ($editableZcVersionsReleaseId ?? 0))
+                            @if($canModerate || (($canEditReleaseZcVersions ?? false) && (int) $release->id === (int) ($editableZcVersionsReleaseId ?? 0)))
                                 @php
                                     $selectedZcVersionIds = $release->zcVersions->pluck('id')->map(static fn ($id) => (int) $id)->all();
                                 @endphp
