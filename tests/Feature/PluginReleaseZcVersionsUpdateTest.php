@@ -257,4 +257,75 @@ class PluginReleaseZcVersionsUpdateTest extends TestCase
             ->assertOk()
             ->assertDontSee('Edit compatible Zen Cart versions');
     }
+
+    public function test_moderator_gets_the_edit_form_on_every_release_and_can_save_an_older_one(): void
+    {
+        ['plugin' => $plugin, 'oldRelease' => $oldRelease, 'latestRelease' => $latestRelease, 'zc158' => $zc158] = $this->makePlugin();
+        $moderator = $this->makeModerator();
+
+        $this->actingAs($moderator)
+            ->get(route('plugins.show', $plugin))
+            ->assertOk()
+            ->assertSee(route('plugins.release.zc-versions.update', ['plugin' => $plugin, 'release' => $oldRelease]))
+            ->assertSee(route('plugins.release.zc-versions.update', ['plugin' => $plugin, 'release' => $latestRelease]));
+
+        $this->actingAs($moderator)
+            ->post(route('plugins.release.zc-versions.update', ['plugin' => $plugin, 'release' => $oldRelease]), [
+                'zc_versions' => [$zc158->id],
+            ])
+            ->assertRedirect(route('plugins.show', $plugin));
+
+        $this->assertSame(['1.5.8'], $oldRelease->fresh()->zcVersions->pluck('version')->all());
+    }
+
+    public function test_owner_still_gets_the_edit_form_on_the_newest_release_only(): void
+    {
+        ['owner' => $owner, 'plugin' => $plugin, 'oldRelease' => $oldRelease, 'latestRelease' => $latestRelease] = $this->makePlugin();
+
+        $this->actingAs($owner)
+            ->get(route('plugins.show', $plugin))
+            ->assertOk()
+            ->assertSee(route('plugins.release.zc-versions.update', ['plugin' => $plugin, 'release' => $latestRelease]))
+            ->assertDontSee(route('plugins.release.zc-versions.update', ['plugin' => $plugin, 'release' => $oldRelease]));
+    }
+
+    public function test_moderator_can_edit_a_release_of_a_plugin_that_is_not_active(): void
+    {
+        ['owner' => $owner, 'plugin' => $plugin, 'latestRelease' => $latestRelease, 'zc158' => $zc158] = $this->makePlugin();
+        $plugin->forceFill(['status' => PluginStatus::MODERATED->value])->saveQuietly();
+        $url = route('plugins.release.zc-versions.update', ['plugin' => $plugin, 'release' => $latestRelease]);
+
+        $this->actingAs($owner)->post($url, ['zc_versions' => [$zc158->id]])->assertNotFound();
+        $this->actingAs($this->makeModerator())->post($url, ['zc_versions' => [$zc158->id]])
+            ->assertRedirect(route('plugins.show', $plugin));
+
+        $this->assertSame(['1.5.8'], $latestRelease->fresh()->zcVersions->pluck('version')->all());
+    }
+
+    public function test_saving_keeps_retired_zc_versions_already_on_the_release(): void
+    {
+        ['plugin' => $plugin, 'oldRelease' => $oldRelease, 'zc158' => $zc158, 'inactiveZc' => $inactiveZc] = $this->makePlugin();
+        $oldRelease->zcVersions()->attach($inactiveZc->id);
+
+        $this->actingAs($this->makeModerator())
+            ->post(route('plugins.release.zc-versions.update', ['plugin' => $plugin, 'release' => $oldRelease]), [
+                'zc_versions' => [$zc158->id],
+            ])
+            ->assertRedirect(route('plugins.show', $plugin));
+
+        $this->assertEqualsCanonicalizing(['1.3.9', '1.5.8'], $oldRelease->fresh()->zcVersions->pluck('version')->all());
+    }
+
+    private function makeModerator(): User
+    {
+        $moderator = User::factory()->create();
+        UserEntitlementGrant::query()->create([
+            'user_id' => $moderator->id,
+            'entitlement_key' => 'operator.plugin.moderate',
+            'grant_type' => 'manual',
+            'granted_by_id' => $moderator->id,
+        ]);
+
+        return $moderator;
+    }
 }
