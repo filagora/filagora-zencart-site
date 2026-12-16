@@ -692,7 +692,7 @@ class PluginSubmissionTest extends TestCase
         Notification::assertSentTo($user, PluginMailNotification::class, fn (PluginMailNotification $notification): bool => $notification->kind === 'submitted');
     }
 
-    public function test_broken_php_does_not_block_a_new_plugin_submission(): void
+    public function test_php_that_does_not_parse_is_refused_on_a_new_plugin_submission(): void
     {
         Notification::fake();
         Storage::fake('public');
@@ -705,7 +705,7 @@ class PluginSubmissionTest extends TestCase
             'position' => 95,
         ]);
 
-        // Broken PHP is the async scanner's problem now, not a synchronous gate.
+        // A file php -l fails is refused at upload (planning site #260), naming the file and line.
         $this->actingAs($user)->post(route('plugins.store'), [
             'name' => 'Broken PHP Plugin',
             'plugin_type_id' => $type->id,
@@ -714,12 +714,14 @@ class PluginSubmissionTest extends TestCase
                 'includes/broken.php' => "<?php\necho 'oops'\n",
             ]),
             'release_encapsulated' => 'unknown',
-        ])->assertRedirect(route('plugins.index'));
+        ])->assertSessionHasErrors();
 
-        $this->assertTrue(PluginRelease::query()->exists());
+        $this->assertStringContainsString('includes/broken.php line 3', collect(session('errors')->all())->implode(' '));
+        $this->assertFalse(PluginRelease::query()->exists());
+        $this->assertFalse(Plugin::query()->where('name', 'Broken PHP Plugin')->exists());
     }
 
-    public function test_broken_php_does_not_block_a_release_submission(): void
+    public function test_php_that_does_not_parse_is_refused_on_a_release_submission(): void
     {
         Notification::fake();
         Storage::fake('public');
@@ -745,9 +747,10 @@ class PluginSubmissionTest extends TestCase
                 'includes/broken.php' => "<?php\necho 'oops'\n",
             ]),
             'encapsulated' => 'unknown',
-        ])->assertRedirect(route('plugins.show', $plugin));
+        ])->assertSessionHasErrors();
 
-        $this->assertTrue(
+        $this->assertStringContainsString('includes/broken.php line 3', collect(session('errors')->all())->implode(' '));
+        $this->assertFalse(
             PluginRelease::query()->where('plugin_id', $plugin->id)->where('version', 'v2.0.0')->exists(),
         );
     }
