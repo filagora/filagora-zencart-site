@@ -1,4 +1,5 @@
 @php
+    $eyebrow = trim((string) ($payload['eyebrow'] ?? ''));
     $benefits = is_array($payload['benefits'] ?? null) ? $payload['benefits'] : [];
     $ctaLabel = trim((string) ($payload['cta_label'] ?? ''));
     $ctaUrl = trim((string) ($payload['cta_url'] ?? ''));
@@ -25,6 +26,9 @@
                     <div class="lg:col-span-8">
                         <div class="flex flex-col items-start gap-5">
                             <div class="ui-section-title w-full motion-safe:animate-[home-fade-in-up_.7s_ease-out_both] motion-reduce:animate-none">
+                                @if($eyebrow !== '')
+                                    <p class="ui-eyebrow">{{ $eyebrow }}</p>
+                                @endif
                                 <x-cms.headings :payload="$payload" :hero="true" title-class="text-4xl font-black sm:text-5xl text-[#0f2133]" tone="text-[#0f2133]" />
                                 @if(!empty($payload['body']))
                                     <div class="ui-section-desc cms-markdown">@cmsMarkdown($payload['body'])</div>
