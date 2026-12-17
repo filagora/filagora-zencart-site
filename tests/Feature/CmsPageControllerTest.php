@@ -196,6 +196,32 @@ class CmsPageControllerTest extends TestCase
             ->assertNotFound();
     }
 
+    public function test_a_comparison_matrix_row_follows_the_highlighted_header_unless_it_names_a_column(): void
+    {
+        $page = CmsPage::query()->create([
+            'slug' => 'matrix-highlight-page',
+            'title' => 'Matrix highlight',
+            'status' => CmsPageStatus::PUBLISHED,
+            'published_at' => now()->subMinute(),
+        ]);
+        $page->blocks()->create(['type' => 'comparison_matrix', 'sort_order' => 10, 'data' => [
+            'headers' => [['label' => 'Feature'], ['label' => 'Zen Cart', 'emphasize' => true], ['label' => 'Other'], ['label' => 'Added later']],
+            'rows' => [
+                ['feature' => 'New row', 'values' => ['alpha', 'beta', 'gamma'], 'highlight_column' => null],
+                ['feature' => 'Named column', 'values' => ['delta', 'epsilon', 'zeta'], 'highlight_column' => 2],
+                ['feature' => 'Short row', 'values' => ['eta']],
+            ],
+        ]]);
+
+        $html = (string) $this->get(route('cms.pages.show', $page->slug))->assertOk()->getContent();
+        $highlighted = 'border-x font-bold text-emerald-600';
+
+        preg_match_all('#<td class="[^"]*'.$highlighted.'[^"]*">([^<]*)</td>#', $html, $cells);
+        $this->assertSame(['alpha', 'epsilon', 'eta'], $cells[1]);
+        // A column added after the row was written still gets its cells.
+        $this->assertSame(12, substr_count($html, '<td '));
+    }
+
     public function test_comparison_matrix_block_renders_structured_table_content(): void
     {
         $page = CmsPage::query()->create([
