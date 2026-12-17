@@ -8,6 +8,14 @@
     $imagePosition = trim((string) ($payload['image_position'] ?? 'end'));
     $imageUrl = trim((string) ($payload['image_url'] ?? ''));
     $imageAlt = trim((string) ($payload['image_alt'] ?? ''));
+    // The eyebrow has its own alignment, whatever the heading's is.
+    $eyebrowClasses = match ((string) ($payload['eyebrow_align'] ?? '')) {
+        'center' => 'justify-center text-center',
+        'right' => 'justify-end text-right',
+        default => 'justify-start text-left',
+    };
+    $noteIcon = trim((string) ($payload['aside_icon_class'] ?? ''));
+    $noteText = trim((string) ($payload['aside_text'] ?? ''));
     $sectionClasses = match ($sectionTone) {
         'gray' => 'bg-[#ddd] py-12 sm:py-16',
         default => 'bg-[#fffff0] py-12 sm:py-16',
@@ -30,7 +38,7 @@
         <div class="grid grid-cols-1 gap-y-8 lg:grid-cols-12 lg:items-center">
             <div class="{{ $textColumnClasses }}">
                 @if(!empty($payload['eyebrow']))
-                    <div class="ui-section-kicker mb-2 text-[#933c1f] uppercase font-bold">{{ $payload['eyebrow'] }}</div>
+                    <div class="ui-section-kicker mb-4 flex w-full {{ $eyebrowClasses }} text-[#933c1f] uppercase font-bold">{{ $payload['eyebrow'] }}</div>
                 @endif
                 <x-cms.headings :payload="$payload" title-class="text-4xl font-black text-[#0f2133]" />
                 @foreach($paragraphs as $paragraph)
@@ -90,6 +98,18 @@
                                 @endif
                             @endforeach
                         </ul>
+                    </div>
+                @endif
+                @if($noteIcon !== '' || $noteText !== '')
+                    <div class="mt-6 flex items-start gap-4" data-aside-note>
+                        @if($noteIcon !== '')
+                            <span class="mt-1 inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#933c1f] text-white">
+                                <i class="{{ $noteIcon }}" aria-hidden="true"></i>
+                            </span>
+                        @endif
+                        @if($noteText !== '')
+                            <p class="text-sm font-semibold leading-6 text-[#435060]">{{ $noteText }}</p>
+                        @endif
                     </div>
                 @endif
             </div>
