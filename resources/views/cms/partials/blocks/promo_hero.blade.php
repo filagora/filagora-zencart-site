@@ -27,7 +27,7 @@
                         <div class="flex flex-col items-start gap-5">
                             <div class="ui-section-title w-full motion-safe:animate-[home-fade-in-up_.7s_ease-out_both] motion-reduce:animate-none">
                                 @if($eyebrow !== '')
-                                    <p class="ui-eyebrow">{{ $eyebrow }}</p>
+                                    <p class="ui-eyebrow mb-2">{{ $eyebrow }}</p>
                                 @endif
                                 <x-cms.headings :payload="$payload" :hero="true" title-class="text-4xl font-black sm:text-5xl text-[#0f2133]" tone="text-[#0f2133]" />
                                 @if(!empty($payload['body']))
