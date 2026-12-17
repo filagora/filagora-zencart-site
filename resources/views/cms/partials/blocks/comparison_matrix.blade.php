@@ -1,6 +1,11 @@
 @php
     $headers = is_array($payload['headers'] ?? null) ? $payload['headers'] : [];
     $rows = is_array($payload['rows'] ?? null) ? $payload['rows'] : [];
+    // The columns whose header is highlighted. The first header labels the rows, so it is not one.
+    $highlightedHeaders = collect(array_values($headers))
+        ->filter(fn ($header, int $index): bool => $index > 0 && is_array($header) && (bool) ($header['emphasize'] ?? false))
+        ->keys()
+        ->all();
 @endphp
 
 <section class="overflow-hidden py-12 sm:py-16">
@@ -49,6 +54,9 @@
                                     $feature = is_array($row) ? trim((string) ($row['feature'] ?? '')) : '';
                                     $values = is_array($row) && is_array($row['values'] ?? null) ? $row['values'] : [];
                                     $highlightColumn = is_array($row) ? (int) ($row['highlight_column'] ?? 0) : 0;
+                                    // A row follows the headers unless it names a column of its own.
+                                    $highlightColumns = $highlightColumn > 0 ? [$highlightColumn] : $highlightedHeaders;
+                                    $values = array_pad(array_values($values), max(0, count($headers) - 1), '');
                                 @endphp
                                 <tr class="border-t">
                                     <td class="px-4 py-3 font-bold">{{ $feature }}</td>
@@ -58,7 +66,7 @@
                                             $text = trim((string) (is_array($value) ? ($value['value'] ?? '') : $value));
                                             $classes = 'px-4 py-3 text-center';
 
-                                            if ($highlightColumn === $columnNumber) {
+                                            if (in_array($columnNumber, $highlightColumns, true)) {
                                                 $classes .= ' border-x font-bold text-emerald-600';
                                             }
 
