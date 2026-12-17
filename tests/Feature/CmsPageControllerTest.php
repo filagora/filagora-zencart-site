@@ -222,6 +222,34 @@ class CmsPageControllerTest extends TestCase
         $this->assertSame(12, substr_count($html, '<td '));
     }
 
+    public function test_comparison_panel_aligns_its_eyebrow_and_draws_a_side_line_under_the_card(): void
+    {
+        $page = CmsPage::query()->create([
+            'slug' => 'comparison-panel-side-page',
+            'title' => 'Comparison panel side',
+            'status' => CmsPageStatus::PUBLISHED,
+            'published_at' => now()->subMinute(),
+        ]);
+        $block = $page->blocks()->create(['type' => 'comparison_panel', 'sort_order' => 10, 'data' => [
+            'eyebrow' => 'The ownership', 'eyebrow_align' => 'center', 'title' => 'Zen Cart vs. Shopify',
+            'aside_rows' => [['label' => 'License', 'value' => '$39']],
+            'aside_icon_class' => 'fa-solid fa-heart', 'aside_text' => 'Community support benefits.',
+        ]]);
+
+        $html = (string) $this->get(route('cms.pages.show', $page->slug))->assertOk()->getContent();
+
+        $this->assertMatchesRegularExpression('#<div class="ui-section-kicker mb-4 flex w-full justify-center text-center[^"]*">The ownership</div>#', $html);
+        // Under the card, inside the card's own column.
+        $this->assertMatchesRegularExpression('#License.*</ul>\s*</div>\s*<div class="mt-6 flex items-start gap-4" data-aside-note>.*fa-solid fa-heart.*Community support benefits\.#s', $html);
+
+        // A block saved before these fields: eyebrow on the left and no side line.
+        $block->update(['data' => ['eyebrow' => 'The ownership', 'title' => 'Zen Cart vs. Shopify']]);
+        $html = (string) $this->get(route('cms.pages.show', $page->slug))->assertOk()->getContent();
+
+        $this->assertStringContainsString('flex w-full justify-start text-left', $html);
+        $this->assertStringNotContainsString('data-aside-note', $html);
+    }
+
     public function test_comparison_matrix_block_renders_structured_table_content(): void
     {
         $page = CmsPage::query()->create([
