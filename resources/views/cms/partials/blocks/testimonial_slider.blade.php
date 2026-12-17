@@ -4,6 +4,10 @@
         ->filter(fn ($item): bool => is_array($item) && trim((string) ($item['name'] ?? '')) !== '' && trim((string) ($item['quote'] ?? '')) !== '')
         ->values();
     $hasHeading = trim((string) ($payload['title'] ?? '')) !== '' || filled($payload['heading'] ?? null);
+    // Read at draw time, so a photo's alt text follows the media library without the page being saved again.
+    $photoAlts = \Filagora\Cms\Support\Models::class('media_asset')::query()
+        ->whereKey($items->pluck('image_asset_id')->filter()->all())
+        ->pluck('alt_text', 'id');
 @endphp
 
 @if($items->isNotEmpty() || $hasHeading || $body !== '')
@@ -38,14 +42,20 @@
                         $role = trim((string) ($item['role'] ?? ''));
                         $quote = trim((string) $item['quote']);
                         $photo = trim((string) ($item['image_url'] ?? ''));
+                        $photoAlt = trim((string) ($photoAlts[$item['image_asset_id'] ?? 0] ?? ''));
                         $stars = max(0, min(5, (int) ($item['stars'] ?? 5)));
+                        $cardBackground = match ((string) ($item['card_background'] ?? '')) {
+                            'white' => 'bg-white',
+                            'none' => 'bg-transparent',
+                            default => 'bg-[#F2F2F2]',
+                        };
                         $initials = collect(preg_split('/\s+/u', $name, -1, PREG_SPLIT_NO_EMPTY))->take(2)->map(fn ($word): string => mb_strtoupper(mb_substr((string) $word, 0, 1)))->implode('');
                     @endphp
                     <article class="w-full shrink-0 snap-start md:w-[calc((100%-1rem)/2)] xl:w-[calc((100%-2rem)/3)]" data-testimonial-card>
-                        <div class="flex h-full flex-col rounded-3xl border border-[#d7cfc2] bg-[#f8f5ea] p-6">
+                        <div class="flex h-full flex-col rounded-3xl border border-[#d7cfc2] {{ $cardBackground }} p-6">
                             <div class="flex items-center gap-4">
                                 @if($photo !== '')
-                                    <img src="{{ $photo }}" alt="" class="h-14 w-14 shrink-0 rounded-full object-cover" loading="lazy" decoding="async">
+                                    <img src="{{ $photo }}" alt="{{ $photoAlt }}" class="h-14 w-14 shrink-0 rounded-full object-cover" loading="lazy" decoding="async">
                                 @else
                                     <span class="inline-flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-[#933c1f] text-lg font-bold text-white" aria-hidden="true" data-testimonial-initials>{{ $initials }}</span>
                                 @endif
@@ -66,7 +76,7 @@
                                 </p>
                             @endif
 
-                            <blockquote class="mt-4 text-[1rem] leading-7 text-[#3c342d] [overflow-wrap:anywhere]">{{ $quote }}</blockquote>
+                            <blockquote class="mt-4 text-[1rem] leading-7 text-[#3c342d] [overflow-wrap:anywhere] cms-markdown">@cmsMarkdown($quote)</blockquote>
                         </div>
                     </article>
                 @endforeach
