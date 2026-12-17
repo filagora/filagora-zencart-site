@@ -6,6 +6,7 @@ use App\Models\User;
 use Database\Seeders\SitePagesSeeder;
 use Filagora\Cms\Enums\CmsPageStatus;
 use Filagora\Cms\Models\CmsBlock;
+use Filagora\Cms\Models\CmsMediaAsset;
 use Filagora\Cms\Models\CmsNavigation;
 use Filagora\Cms\Models\CmsPage;
 use Filagora\Cms\Models\CmsTag;
@@ -311,6 +312,49 @@ class CmsPageControllerTest extends TestCase
         $this->assertSame(2, substr_count($html, 'data-testimonial-card'));
         $this->assertStringNotContainsString('Nobody', $html);
         $this->assertStringContainsString('data-testimonial-prev', $html);
+    }
+
+    public function test_testimonial_photo_takes_its_alt_text_from_the_media_library(): void
+    {
+        $asset = CmsMediaAsset::query()->create(['disk' => 'public', 'path' => 'cms/ada.jpg', 'filename' => 'ada.jpg', 'mime_type' => 'image/jpeg', 'alt_text' => 'Ada at a desk']);
+        $page = CmsPage::query()->create([
+            'slug' => 'testimonial-alt-page',
+            'title' => 'Testimonial alt',
+            'status' => CmsPageStatus::PUBLISHED,
+            'published_at' => now()->subMinute(),
+        ]);
+        $page->blocks()->create(['type' => 'testimonial_slider', 'sort_order' => 10, 'data' => ['items' => [
+            ['name' => 'Ada', 'quote' => 'Great.', 'image_asset_id' => $asset->id, 'image_url' => 'https://cdn.example.test/ada.jpg'],
+        ]]]);
+
+        $this->get(route('cms.pages.show', $page->slug))->assertOk()->assertSee('<img src="https://cdn.example.test/ada.jpg" alt="Ada at a desk"', false);
+
+        // An edit in the library shows without the page being saved again.
+        $asset->update(['alt_text' => 'Ada Lovelace smiling']);
+
+        $this->get(route('cms.pages.show', $page->slug))->assertOk()->assertSee('alt="Ada Lovelace smiling"', false);
+    }
+
+    public function test_testimonial_quote_takes_markdown_and_each_card_its_own_background(): void
+    {
+        $page = CmsPage::query()->create([
+            'slug' => 'testimonial-card-page',
+            'title' => 'Testimonial cards',
+            'status' => CmsPageStatus::PUBLISHED,
+            'published_at' => now()->subMinute(),
+        ]);
+        $page->blocks()->create(['type' => 'testimonial_slider', 'sort_order' => 10, 'data' => ['items' => [
+            ['name' => 'Ada', 'quote' => '**Solid** and <em>free</em>.<script>alert(1)</script>'],
+            ['name' => 'Grace', 'quote' => 'White card.', 'card_background' => 'white'],
+            ['name' => 'Joan', 'quote' => 'Bare card.', 'card_background' => 'none'],
+        ]]]);
+
+        $html = (string) $this->get(route('cms.pages.show', $page->slug))->assertOk()->getContent();
+
+        $this->assertStringContainsString('<strong>Solid</strong> and <em>free</em>.', $html);
+        $this->assertStringNotContainsString('<script>alert(1)', $html);
+        preg_match_all('#data-testimonial-card>\s*<div class="[^"]*\b(bg-\[\#F2F2F2\]|bg-white|bg-transparent)#', $html, $cards);
+        $this->assertSame(['bg-[#F2F2F2]', 'bg-white', 'bg-transparent'], $cards[1]);
     }
 
     public function test_tag_listing_only_includes_published_pages(): void
