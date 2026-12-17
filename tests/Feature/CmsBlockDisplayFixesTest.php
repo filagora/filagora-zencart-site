@@ -137,8 +137,8 @@ class CmsBlockDisplayFixesTest extends TestCase
     {
         $html = $this->pageWithBlock('promo_hero', ['eyebrow' => 'New release', 'title' => 'A great choice']);
 
-        $this->assertMatchesRegularExpression('#<p class="ui-eyebrow">New release</p>\s*<h1\b#', $html);
-        $this->assertDoesNotMatchRegularExpression('#class="ui-eyebrow">[^<]*</p>\s*<h1\b#', $this->pageWithBlock('promo_hero', ['title' => 'A great choice']));
+        $this->assertMatchesRegularExpression('#<p class="ui-eyebrow mb-2">New release</p>\s*<h1\b#', $html);
+        $this->assertDoesNotMatchRegularExpression('#class="ui-eyebrow mb-2">[^<]*</p>\s*<h1\b#', $this->pageWithBlock('promo_hero', ['title' => 'A great choice']));
     }
 
     public function test_the_promo_hero_parts_are_evenly_spaced(): void
