@@ -23,7 +23,8 @@
             $criteria->includeUnapproved ? [__('forum.search.chip_unapproved'), ['include_unapproved']] : null,
         ]));
         $showPosts = $showPosts ?? false;
-        $modeUrl = static fn (string $mode): string => request()->fullUrlWithQuery(['show' => $mode === 'posts' ? 'posts' : null, 'page' => null]);
+        // Posts is the default, so its link carries no choice, except where the unapproved threads a moderator asked for would turn the default back to threads.
+        $modeUrl = static fn (string $mode): string => request()->fullUrlWithQuery(['show' => $mode === 'posts' ? ($criteria->includeUnapproved ? 'posts' : null) : 'threads', 'page' => null]);
         $heading = match (true) {
             $results === null => '',
             $showPosts => __('forum.search.post_results_heading'),
@@ -39,7 +40,7 @@
                 'searchForum' => $activeForum,
                 'searchCriteria' => $criteria,
                 'searchAuthorName' => $authorName,
-                'searchShow' => $showPosts ? 'posts' : null,
+                'searchShow' => $showPosts ? null : 'threads',
             ])
         </div>
 

@@ -58,16 +58,37 @@ class ForumSearchPostsListTest extends TestCase
         $this->assertStringContainsString('<mark', $html);
     }
 
-    public function test_without_the_choice_the_search_still_lists_threads(): void
+    public function test_without_a_choice_the_search_lists_posts_and_offers_the_threads(): void
     {
         $forum = $this->forum('Modules');
         $post = $this->makePost($forum, 'Thread about ot_gv', 'The ot_gv total is wrong', '2024-02-01 10:00:00');
 
         $html = (string) $this->get(route('forums.search', ['in' => 'all', 'q' => 'ot_gv']))->assertOk()->getContent();
 
+        $this->assertStringContainsString('#post-'.$post->id, $html);
+        $this->assertStringContainsString('show=threads', $html);
+    }
+
+    public function test_the_threads_choice_still_lists_threads(): void
+    {
+        $forum = $this->forum('Modules');
+        $post = $this->makePost($forum, 'Thread about ot_gv', 'The ot_gv total is wrong', '2024-02-01 10:00:00');
+
+        $html = (string) $this->get(route('forums.search', ['in' => 'all', 'q' => 'ot_gv', 'show' => 'threads']))->assertOk()->getContent();
+
         $this->assertStringContainsString(route('threads.show', $post->thread_id), $html);
         $this->assertStringNotContainsString('#post-'.$post->id, $html);
-        $this->assertStringContainsString('show=posts', $html);
+        $this->assertStringContainsString('name="show" value="threads"', $html);
+    }
+
+    public function test_a_forum_scoped_search_also_opens_on_posts(): void
+    {
+        $one = $this->forum('One');
+        $post = $this->makePost($one, 'A thread', 'shared phrase here', '2024-01-01 10:00:00');
+
+        $html = (string) $this->get(route('forums.search', ['in' => 'forum:'.$one->id, 'q' => 'shared phrase']))->assertOk()->getContent();
+
+        $this->assertStringContainsString('#post-'.$post->id, $html);
     }
 
     public function test_a_forum_scoped_search_lists_only_that_forums_posts(): void
@@ -97,8 +118,8 @@ class ForumSearchPostsListTest extends TestCase
     {
         $this->makePost($this->forum('Modules'), 'A thread', 'needle text', '2024-01-01 10:00:00');
 
-        $html = (string) $this->get(route('forums.search', ['in' => 'all', 'q' => 'needle', 'show' => 'posts']))->assertOk()->getContent();
+        $html = (string) $this->get(route('forums.search', ['in' => 'all', 'q' => 'needle']))->assertOk()->getContent();
 
-        $this->assertStringContainsString('name="show" value="posts"', $html);
+        $this->assertStringNotContainsString('name="show"', $html);
     }
 }
