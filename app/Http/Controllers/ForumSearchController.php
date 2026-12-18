@@ -88,7 +88,10 @@ class ForumSearchController extends Controller
 
         $results = null;
         $unapproved = collect();
-        $showPosts = $this->param($request, 'show') === 'posts';
+        // A search opens on its matching posts (planning site #178); show=threads asks for the thread list.
+        // The unapproved threads a moderator asked for are only listed there, so that choice keeps the threads.
+        $show = $this->param($request, 'show');
+        $showPosts = $show === 'posts' || ($show !== 'threads' && ! $criteria->includeUnapproved);
         $page = max(1, (int) $this->param($request, 'page'));
 
         if ($hasCriteria && ! $authorNotFound) {
