@@ -792,7 +792,7 @@ class PluginLibraryTest extends TestCase
                 ->assertSee('Plugin Moderation Queue')
                 ->assertSee('Pending Plugin')
                 ->assertSee('border-[#d4a900] bg-[#f5d547]', false)
-                ->assertSeeInOrder(['id="moderation-queue"', '<header class="sticky top-0'], false);
+                ->assertSeeInOrder(['id="moderation-queue"', '<header class="site-header sticky top-0'], false);
 
             $this->assertSame(1, substr_count($response->getContent(), 'id="moderation-queue"'), "{$url} should show the queue once");
         }

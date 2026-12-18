@@ -6,7 +6,7 @@
 
 <section @class(['relative mt-4 overflow-hidden rounded-xl px-5 py-6', 'border border-[#d8d1c8] bg-[#ececed]' => ! $hasBackground, 'bg-cover bg-center' => $hasBackground])@if($hasBackground) style="background-image: url('{{ $backgroundUrl }}')"@endif>
     @if($hasBackground)
-        <div class="absolute inset-0 bg-black/50" aria-hidden="true"></div>
+        <div class="absolute inset-0 bg-black/35" aria-hidden="true"></div>
     @endif
     <div class="relative">
         <x-cms.headings :payload="$payload" title-class="text-2xl font-black {{ $ink }}" tone="{{ $ink }}" />

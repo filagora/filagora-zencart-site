@@ -1,4 +1,4 @@
-<footer class="border-t border-[var(--color-site-line)] bg-[color:var(--color-site-bg)] text-[color:var(--color-site-ink)]">
+<footer class="site-footer border-t text-[color:var(--color-site-ink)]">
     <div class="mx-auto max-w-[1220px] px-6 py-12 md:px-10 md:py-14">
         <div class="mb-8 flex flex-col gap-3 md:flex-row md:items-end md:justify-between">
             <div class="max-w-[540px]">
@@ -63,7 +63,7 @@
         </div>
     </div>
 
-    <div class="border-t border-[var(--color-site-line)] bg-[color:var(--color-site-panel)]">
+    <div class="site-footer-base border-t">
         <div class="mx-auto max-w-[1220px] px-6 py-5 md:px-10">
             <p class="text-[13px] leading-relaxed text-[color:var(--color-site-muted)]">
                 Content and Graphics Copyright (c) 2003 - {{ date('Y') }} Zen Ventures, LLC - all rights reserved
