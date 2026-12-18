@@ -188,7 +188,7 @@ class CmsBlockDisplayFixesTest extends TestCase
         $html = $this->pageWithBlock('hero', ['title' => 'Big news', 'background_image_url' => 'https://example.test/bg.jpg']);
 
         $this->assertMatchesRegularExpression('#<section[^>]*style="[^"]*background-image:\s*url\(\'https://example\.test/bg\.jpg\'\)#', $html);
-        $this->assertStringContainsString('bg-black/50', $html);
+        $this->assertStringContainsString('bg-black/35', $html);
         $this->assertDoesNotMatchRegularExpression('#background-image#', $this->pageWithBlock('hero', ['title' => 'Plain']));
     }
 

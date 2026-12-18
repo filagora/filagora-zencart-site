@@ -1,4 +1,4 @@
-<header class="sticky top-0 z-[1100] border-b border-[var(--color-site-line)] bg-[color:var(--color-site-bg)]/95 backdrop-blur-sm">
+<header class="site-header sticky top-0 z-[1100] border-b backdrop-blur-sm">
     @php
         $headerItems = array_values($headerMenuItems ?? []);
         // The results page has no search field of its own, so the header's stays open there.
@@ -112,7 +112,7 @@
              the row centers the nav in the space between them instead. --}}
         <div class="ml-auto flex items-center gap-2 sm:gap-2.5 xl:ml-0">
         <div class="group relative order-last xl:hidden" data-mobile-nav>
-            <button type="button" class="flex cursor-pointer list-none items-center justify-center rounded-full border border-[var(--color-site-line)] bg-[color:var(--color-site-panel)] p-3 text-[color:var(--color-site-ink)] transition hover:border-[color:var(--color-site-brand-text)] hover:text-[color:var(--color-site-brand-text)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--color-site-brand)]" aria-label="Toggle site navigation" aria-expanded="false" aria-controls="mobile-nav-panel" data-mobile-nav-trigger>
+            <button type="button" class="site-header-btn flex cursor-pointer list-none items-center justify-center rounded-full border border-[var(--color-site-line)] bg-[color:var(--color-site-panel)] p-3 text-[color:var(--color-site-ink)] transition hover:border-[color:var(--color-site-brand-text)] hover:text-[color:var(--color-site-brand-text)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--color-site-brand)]" aria-label="Toggle site navigation" aria-expanded="false" aria-controls="mobile-nav-panel" data-mobile-nav-trigger>
                 <span class="sr-only">Open navigation menu</span>
                 <span class="flex h-5 w-5 flex-col items-center justify-center gap-[3px]" aria-hidden="true">
                     <span class="block h-0.5 w-5 rounded-full bg-current transition-transform duration-200 group-[.is-open]:translate-y-[5px] group-[.is-open]:rotate-45"></span>
@@ -211,7 +211,7 @@
 
         <div class="flex items-center gap-2 sm:gap-2.5">
             {{-- A link, so it still reaches the search page without JavaScript; site-header.js opens the bar instead. --}}
-            <a href="{{ route('search.index') }}" class="inline-flex cursor-pointer items-center justify-center rounded-full border border-[var(--color-site-line)] bg-[color:var(--color-site-panel)] p-3 text-[color:var(--color-site-ink)] transition hover:border-[color:var(--color-site-brand-text)] hover:text-[color:var(--color-site-brand-text)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--color-site-brand)]" aria-label="Toggle search" aria-expanded="{{ $searchPanelOpen ? 'true' : 'false' }}" aria-controls="desktop-search-panel" data-search-toggle-trigger>
+            <a href="{{ route('search.index') }}" class="site-header-btn inline-flex cursor-pointer items-center justify-center rounded-full border border-[var(--color-site-line)] bg-[color:var(--color-site-panel)] p-3 text-[color:var(--color-site-ink)] transition hover:border-[color:var(--color-site-brand-text)] hover:text-[color:var(--color-site-brand-text)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--color-site-brand)]" aria-label="Toggle search" aria-expanded="{{ $searchPanelOpen ? 'true' : 'false' }}" aria-controls="desktop-search-panel" data-search-toggle-trigger>
                 <span class="sr-only">Toggle search</span>
                 <span class="flex h-5 w-5 items-center justify-center" aria-hidden="true">
                     <i class="fa fa-search"></i>
@@ -229,7 +229,7 @@
                     $bellItems = collect($recentNotifications ?? []);
                 @endphp
                 <details class="relative" data-notif-menu data-user-menu>
-                    <summary class="relative inline-flex cursor-pointer list-none items-center justify-center rounded-full border border-[var(--color-site-line)] bg-[color:var(--color-site-panel)] p-3 text-[color:var(--color-site-ink)] transition hover:border-[color:var(--color-site-brand-text)] hover:text-[color:var(--color-site-brand-text)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#8f3f1f] [&::-webkit-details-marker]:hidden" aria-label="{{ $unreadNotifCount > 0 ? __('notifications.bell.unread_badge_label', ['count' => $unreadNotifBadge]) : __('notifications.bell.open') }}" title="Notifications">
+                    <summary class="site-header-btn relative inline-flex cursor-pointer list-none items-center justify-center rounded-full border border-[var(--color-site-line)] bg-[color:var(--color-site-panel)] p-3 text-[color:var(--color-site-ink)] transition hover:border-[color:var(--color-site-brand-text)] hover:text-[color:var(--color-site-brand-text)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#8f3f1f] [&::-webkit-details-marker]:hidden" aria-label="{{ $unreadNotifCount > 0 ? __('notifications.bell.unread_badge_label', ['count' => $unreadNotifBadge]) : __('notifications.bell.open') }}" title="Notifications">
                         <span class="flex h-5 w-5 items-center justify-center" aria-hidden="true">
                             <i class="fa-regular fa-bell"></i>
                         </span>
@@ -291,7 +291,7 @@
                     </div>
                 </details>
                 <details class="relative" data-user-menu>
-                    <summary class="relative inline-flex cursor-pointer list-none items-center rounded-full border border-[var(--color-site-line)] bg-[color:var(--color-site-panel)] p-1 transition hover:border-[color:var(--color-site-brand-text)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#8f3f1f] [&::-webkit-details-marker]:hidden" aria-label="Open user menu{{ $unreadPmCount > 0 ? ', '.$unreadPmBadge.' unread messages' : '' }}" title="Account menu">
+                    <summary class="site-header-btn relative inline-flex cursor-pointer list-none items-center rounded-full border border-[var(--color-site-line)] bg-[color:var(--color-site-panel)] p-1 transition hover:border-[color:var(--color-site-brand-text)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#8f3f1f] [&::-webkit-details-marker]:hidden" aria-label="Open user menu{{ $unreadPmCount > 0 ? ', '.$unreadPmBadge.' unread messages' : '' }}" title="Account menu">
                         <span class="inline-flex h-[38px] w-[38px] items-center justify-center overflow-hidden rounded-full border border-[#c97746] bg-[radial-gradient(circle_at_25%_20%,#ffd7b6_0%,transparent_42%),linear-gradient(145deg,#fef2e6_0%,#ffdcbf_46%,#ffc897_100%)] text-[12px] font-bold tracking-[0.04em] text-[#9f4413] shadow-[inset_0_1px_0_rgba(255,255,255,0.75),0_1px_4px_rgba(55,30,10,0.16)]">
                             <img src="{{ $authUser?->avatarUrl(80) }}" alt="{{ $avatarInitials }}" class="block h-full w-full object-cover">
                         </span>

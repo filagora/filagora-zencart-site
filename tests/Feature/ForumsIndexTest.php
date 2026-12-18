@@ -618,7 +618,7 @@ class ForumsIndexTest extends TestCase
             ->assertSee(route('threads.moderate', $thread))
             ->assertSee(route('posts.moderate', $reply))
             ->assertSee('mailto:'.$author->email.'?subject='.rawurlencode('Pending Queue Thread'), false)
-            ->assertSeeInOrder(['data-forum-moderation-bar', '<header class="sticky top-0', 'Support Forums'], false);
+            ->assertSeeInOrder(['data-forum-moderation-bar', '<header class="site-header sticky top-0', 'Support Forums'], false);
 
         $this->actingAs(User::factory()->create())
             ->get('/forums')
