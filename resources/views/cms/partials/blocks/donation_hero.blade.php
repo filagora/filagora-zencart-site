@@ -9,7 +9,7 @@
     $asideText = array_key_exists('aside_text', $payload) ? trim((string) $payload['aside_text']) : 'Community support, documentation, and core development all benefit directly.';
 @endphp
 
-<section class="bg-[color:var(--color-site-panel)] pb-12 pt-6 sm:pb-16 sm:pt-8">
+<section class="cms-block-pad bg-[color:var(--color-site-panel)] pb-12 pt-6 sm:pb-16 sm:pt-8">
     <div class="cms-page-shell !max-w-[1140px] !py-0">
         <div class="grid gap-10 lg:grid-cols-[minmax(0,1.45fr)_minmax(280px,0.95fr)] lg:items-center">
             <div>

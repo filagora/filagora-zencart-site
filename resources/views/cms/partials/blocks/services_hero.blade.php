@@ -9,7 +9,7 @@
     $backIconOnRight = ($payload['back_icon_position'] ?? 'left') === 'right';
 @endphp
 
-<section class="bg-[color:var(--color-site-panel)] py-12 sm:py-16">
+<section class="cms-block-pad bg-[color:var(--color-site-panel)] py-12 sm:py-16">
     <div class="cms-page-shell !max-w-[1140px] !py-0">
         <div class="mx-auto flex max-w-4xl flex-col items-center text-center">
             @if($eyebrow !== '')

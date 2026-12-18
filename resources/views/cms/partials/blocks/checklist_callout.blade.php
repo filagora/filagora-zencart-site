@@ -9,7 +9,7 @@
 <section class="overflow-hidden bg-gradient-1">
     <div>
         <div class="mx-auto w-full max-w-[1140px] px-4">
-            <div class="py-12 sm:py-16">
+            <div class="cms-block-pad py-12 sm:py-16">
                 <div class="mb-10 flex justify-center text-center">
                     <div class="w-full lg:w-10/12">
                         <div class="ui-section-title motion-safe:animate-[home-fade-in-up_.7s_ease-out_both] motion-reduce:animate-none">

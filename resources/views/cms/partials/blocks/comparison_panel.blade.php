@@ -17,8 +17,8 @@
     $noteIcon = trim((string) ($payload['aside_icon_class'] ?? ''));
     $noteText = trim((string) ($payload['aside_text'] ?? ''));
     $sectionClasses = match ($sectionTone) {
-        'gray' => 'bg-[#ddd] py-12 sm:py-16',
-        default => 'bg-[#fffff0] py-12 sm:py-16',
+        'gray' => 'cms-block-pad bg-[#ddd] py-12 sm:py-16',
+        default => 'cms-block-pad bg-[#fffff0] py-12 sm:py-16',
     };
     $textColumnClasses = $imagePosition === 'start'
         ? 'order-1 motion-safe:animate-[home-fade-in-up_.7s_ease-out_both] motion-reduce:animate-none lg:order-2 lg:col-span-7 lg:pl-12'

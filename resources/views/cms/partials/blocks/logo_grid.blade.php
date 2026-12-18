@@ -4,7 +4,7 @@
     $items = is_array($payload['items'] ?? null) ? $payload['items'] : [];
 @endphp
 
-<section class="bg-[#fffdf5] py-12 sm:py-16">
+<section class="cms-block-pad bg-[#fffdf5] py-12 sm:py-16">
     <div class="cms-page-shell !max-w-[1140px] !py-0">
         @if($title !== '' || $body !== '' || filled($payload['heading'] ?? null))
             <div class="mx-auto mb-10 max-w-3xl text-center">

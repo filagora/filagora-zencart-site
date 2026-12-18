@@ -8,7 +8,7 @@
         ->all();
 @endphp
 
-<section class="overflow-hidden py-12 sm:py-16">
+<section class="cms-block-pad overflow-hidden py-12 sm:py-16">
     <div class="mx-auto w-full max-w-[1140px] px-4">
         <div class="mb-10 flex justify-center text-center">
             <div class="w-full lg:w-10/12">

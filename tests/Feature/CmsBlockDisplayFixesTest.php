@@ -141,6 +141,35 @@ class CmsBlockDisplayFixesTest extends TestCase
         $this->assertDoesNotMatchRegularExpression('#class="ui-eyebrow mb-2">[^<]*</p>\s*<h1\b#', $this->pageWithBlock('promo_hero', ['title' => 'A great choice']));
     }
 
+    /**
+     * The white frame sets one spacing for every block through this class, so a block that pads itself
+     * has to carry it; a block that does not is padded by its wrapper instead.
+     */
+    public function test_blocks_that_pad_themselves_carry_the_class_the_frames_spacing_uses(): void
+    {
+        $text = ['title' => 'Heading', 'body' => 'Body copy.'];
+        $blocks = [
+            'about_hero' => $text,
+            'accordion_list' => ['title' => 'Heading', 'items' => [['title' => 'One', 'points' => ['a']]]],
+            'checklist_callout' => $text,
+            'comparison_matrix' => ['title' => 'Heading', 'headers' => [['label' => 'F'], ['label' => 'Z']], 'rows' => [['feature' => 'Fee', 'values' => ['0']]]],
+            'comparison_panel' => $text,
+            'cta_band' => $text,
+            'donation_hero' => $text,
+            'icon_callout' => $text,
+            'icon_card_grid' => ['title' => 'Heading', 'items' => [['title' => 'Card', 'body' => 'Body', 'icon_class' => 'fa-solid fa-heart']]],
+            'link_grid' => ['title' => 'Heading', 'items' => [['title' => 'Link', 'url' => '/x']]],
+            'logo_grid' => ['title' => 'Heading', 'items' => [['name' => 'Logo', 'image_url' => 'https://example.test/l.png']]],
+            'promo_hero' => $text,
+            'split_info_panel' => $text,
+            'testimonial_slider' => ['title' => 'Heading', 'items' => [['name' => 'Ada', 'quote' => 'Q']]],
+        ];
+
+        foreach ($blocks as $type => $data) {
+            $this->assertMatchesRegularExpression('#class="[^"]*\bcms-block-pad\b#', $this->pageWithBlock($type, $data), "{$type} lost its spacing class");
+        }
+    }
+
     public function test_the_promo_hero_parts_are_evenly_spaced(): void
     {
         $html = $this->pageWithBlock('promo_hero', [
