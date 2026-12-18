@@ -9,9 +9,9 @@
     // Both of these have a pale or no background, so take dark text.
     $light = in_array($theme, ['warm', 'none'], true);
     $sectionClasses = match ($theme) {
-        'none' => 'py-12 text-center sm:py-16',
-        'warm' => 'bg-[color:var(--color-site-panel)] py-12 text-center sm:py-16',
-        default => 'bg-[#212529] py-12 text-center text-white sm:py-16',
+        'none' => 'cms-block-pad py-12 text-center sm:py-16',
+        'warm' => 'cms-block-pad bg-[color:var(--color-site-panel)] py-12 text-center sm:py-16',
+        default => 'cms-block-pad bg-[#212529] py-12 text-center text-white sm:py-16',
     };
     $headingClass = $light
         ? 'mb-4 text-4xl font-black text-[color:var(--color-site-ink)]'

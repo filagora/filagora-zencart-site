@@ -32,19 +32,19 @@
 
     $providerConfig = match ($provider) {
         'zelle' => [
-            'section' => 'bg-[color:var(--color-site-panel)] py-12 sm:py-16',
+            'section' => 'cms-block-pad bg-[color:var(--color-site-panel)] py-12 sm:py-16',
             'badge' => 'text-[#6d1ed4]',
             'card' => 'rounded-2xl border border-[#e6dccb] bg-white px-7 py-6 shadow-[0_14px_28px_rgba(15,33,51,0.06)]',
             'card_label' => 'text-[#7a6558]',
         ],
         'github' => [
-            'section' => 'bg-[#fffdf5] py-12 sm:py-16',
+            'section' => 'cms-block-pad bg-[#fffdf5] py-12 sm:py-16',
             'badge' => 'text-[#24292f]',
             'card' => 'rounded-2xl border border-[#d0d7de] bg-white px-7 py-6 shadow-[0_14px_28px_rgba(15,33,51,0.06)]',
             'card_label' => 'text-[#57606a]',
         ],
         default => [
-            'section' => 'bg-[#fffdf5] py-12 sm:py-16',
+            'section' => 'cms-block-pad bg-[#fffdf5] py-12 sm:py-16',
             'badge' => 'text-[#0f4c9b]',
             'card' => 'rounded-2xl border border-[#e6dccb] bg-white px-7 py-6 shadow-[0_14px_28px_rgba(15,33,51,0.06)]',
             'card_label' => 'text-[#7a6558]',

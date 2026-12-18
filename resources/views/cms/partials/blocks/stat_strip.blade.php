@@ -2,7 +2,7 @@
     $items = is_array($payload['items'] ?? null) ? $payload['items'] : [];
 @endphp
 
-<section class="bg-[#dddddf] pb-12 sm:pb-16" data-home-reveal>
+<section class="cms-block-pad bg-[#dddddf] pb-12 sm:pb-16" data-home-reveal>
     <div class="mx-auto max-w-[1320px] px-6 md:px-10">
         <x-cms.headings :payload="$payload" title-class="text-center text-5xl font-extrabold text-[#051a30]" tone="text-center text-[#051a30]" data-home-reveal />
 

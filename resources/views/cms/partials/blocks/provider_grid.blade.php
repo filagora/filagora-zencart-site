@@ -5,8 +5,8 @@
     $surface = trim((string) ($payload['surface'] ?? 'panel'));
     $columns = (int) ($payload['columns'] ?? 2);
     $sectionClass = $surface === 'soft'
-        ? 'bg-[#fffdf5] py-12 sm:py-16'
-        : 'bg-[color:var(--color-site-panel)] py-12 sm:py-16';
+        ? 'cms-block-pad bg-[#fffdf5] py-12 sm:py-16'
+        : 'cms-block-pad bg-[color:var(--color-site-panel)] py-12 sm:py-16';
     $gridClass = $columns >= 3
         ? 'grid gap-6 md:grid-cols-2 xl:grid-cols-3'
         : 'grid gap-6 md:grid-cols-2';

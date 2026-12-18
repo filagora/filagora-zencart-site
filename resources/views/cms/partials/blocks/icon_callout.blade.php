@@ -7,7 +7,7 @@
     $ctaIcon = array_key_exists('cta_icon_class', $payload) ? trim((string) $payload['cta_icon_class']) : 'fa-solid fa-comments';
 @endphp
 
-<section class="bg-[#ddd] py-12 sm:py-16">
+<section class="cms-block-pad bg-[#ddd] py-12 sm:py-16">
     <div class="mx-auto w-full max-w-[1140px] px-4">
         <div class="flex justify-center">
             <div class="w-full lg:w-10/12">

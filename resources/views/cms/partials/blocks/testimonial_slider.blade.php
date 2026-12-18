@@ -11,7 +11,7 @@
 @endphp
 
 @if($items->isNotEmpty() || $hasHeading || $body !== '')
-    <section class="bg-[#f2efe3] py-12 sm:py-16" data-testimonial-slider>
+    <section class="cms-block-pad bg-[#f2efe3] py-12 sm:py-16" data-testimonial-slider>
         <div class="cms-page-shell !max-w-[1140px] !py-0">
             <div class="mb-8 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
                 <div class="min-w-0 flex-1">
