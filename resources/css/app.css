@@ -1052,7 +1052,7 @@ summary,
     }
 }
 
-/* The page background is white, the header a translucent dark grey and the footer a mid grey
+/* The page background is white, the header a translucent light grey and the footer light grey
    (planning site #90). Unlayered so they beat the utilities the markup carries. */
 html,
 body {
@@ -1060,32 +1060,13 @@ body {
 }
 
 .site-header {
-    background-color: rgba(82, 82, 82, 0.7);
-    border-color: rgba(255, 255, 255, 0.25);
-}
-
-.site-header .ui-nav-link {
-    color: #fff;
-}
-
-.site-header .ui-nav-link:hover,
-.site-header .ui-nav-link.is-active {
-    color: var(--color-site-gold);
-}
-
-.site-header .site-header-btn {
-    background-color: rgba(255, 255, 255, 0.12);
-    border-color: rgba(255, 255, 255, 0.4);
-    color: #fff;
-}
-
-.site-header .site-header-btn:hover {
-    background-color: rgba(255, 255, 255, 0.22);
+    background-color: rgba(173, 173, 173, 0.7);
+    border-color: rgba(0, 0, 0, 0.2);
 }
 
 .site-footer {
-    background-color: #999;
-    border-color: rgba(0, 0, 0, 0.18);
+    background-color: #adadad;
+    border-color: rgba(0, 0, 0, 0.2);
     /* Darker secondary text and brand colour keep their contrast on the grey. */
     --color-site-muted: #1f1f1f;
     --color-site-brand-text: #3d1a00;
@@ -1096,6 +1077,12 @@ body {
 }
 
 .site-footer .site-footer-base {
-    background-color: #999;
-    border-color: rgba(0, 0, 0, 0.18);
+    background-color: #adadad;
+    border-color: rgba(0, 0, 0, 0.2);
+}
+
+/* The GitHub logo box in the footer has no border. */
+.site-footer .ui-shell-panel {
+    border-color: transparent;
+    box-shadow: none;
 }
