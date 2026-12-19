@@ -61,6 +61,16 @@ Allow: /pages/
 Allow: /showthread.php
 Allow: /content.php
 
+User-agent: PerplexityBot
+Crawl-delay: 10
+Disallow: /
+Allow: /$
+Allow: /sitemap.xml
+Allow: /threads/
+Allow: /pages/
+Allow: /showthread.php
+Allow: /content.php
+
 User-agent: ChatGPT-User
 Disallow: /
 Allow: /$
@@ -121,9 +131,6 @@ User-agent: SleepBot
 Disallow: /
 
 User-agent: Meta-ExternalAgent
-Disallow: /
-
-User-agent: PerplexityBot
 Disallow: /
 
 Sitemap: https://www.zen-cart.com/sitemap.xml

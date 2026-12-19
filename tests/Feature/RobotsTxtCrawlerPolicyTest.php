@@ -58,7 +58,7 @@ class RobotsTxtCrawlerPolicyTest extends TestCase
     {
         $robotsTxt = $this->robotsTxt();
 
-        foreach (['ClaudeBot' => 25, 'Claude-SearchBot' => 10, 'GPTBot' => 25, 'OAI-SearchBot' => 10] as $agent => $crawlDelay) {
+        foreach (['ClaudeBot' => 25, 'Claude-SearchBot' => 10, 'GPTBot' => 25, 'OAI-SearchBot' => 10, 'PerplexityBot' => 10] as $agent => $crawlDelay) {
             $this->assertStringContainsString(
                 "User-agent: {$agent}\nCrawl-delay: {$crawlDelay}\nDisallow: /\nAllow: /\$\nAllow: /sitemap.xml\nAllow: /threads/\nAllow: /pages/\nAllow: /showthread.php\nAllow: /content.php",
                 $robotsTxt
