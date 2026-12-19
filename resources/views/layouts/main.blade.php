@@ -14,6 +14,10 @@
         // A page that has no description of its own (or sets an empty one, as a CMS
         // page without an SEO description does) falls back to the site default.
         $metaDescriptionContent = trim((string) $__env->yieldContent('meta_description'));
+        if ($metaDescriptionContent === '') {
+            $metaDescriptionContent = 'Official site for the popular Zen Cart e-commerce shopping cart software.';
+        }
+        $titleContent = trim((string) $__env->yieldContent('title', config('app.name', 'Forum')));
         // Pages name their canonical URL; CMS pages carry it in their structured data.
         $canonicalContent = trim((string) $__env->yieldContent('canonical'));
         if ($canonicalContent === '' && isset($structuredData) && is_array($structuredData)) {
@@ -22,10 +26,24 @@
     @endphp
     {{-- Inline @section values are already escaped; e(..., false) escapes anything raw
          (a block-form @section) without double-encoding what already is. --}}
-    <meta name="description" content="{!! e($metaDescriptionContent !== '' ? $metaDescriptionContent : 'Official site for the popular Zen Cart e-commerce shopping cart software.', false) !!}">
+    <meta name="description" content="{!! e($metaDescriptionContent, false) !!}">
     @if($canonicalContent !== '')
         <link rel="canonical" href="{!! e($canonicalContent, false) !!}">
     @endif
+    {{-- What a shared link shows: the page's own title and description with the site's image.
+         The image must stay out of /images/, which robots.txt closes to the crawlers that fetch it. --}}
+    <meta property="og:site_name" content="{{ config('app.name') }}">
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="{!! e($titleContent, false) !!}">
+    <meta property="og:description" content="{!! e($metaDescriptionContent, false) !!}">
+    @if($canonicalContent !== '')
+        <meta property="og:url" content="{!! e($canonicalContent, false) !!}">
+    @endif
+    <meta property="og:image" content="{{ asset('assets/images/social-preview.jpg') }}">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="Zen Cart: the art of e-commerce">
+    <meta name="twitter:card" content="summary_large_image">
     {{--
         Google Fonts + Font Awesome used to be CSS @import lines inside
         app.css, which chains them as sequential blocking requests behind
