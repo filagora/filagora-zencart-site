@@ -33,6 +33,7 @@ use Filagora\Newsletters\NewslettersPlugin;
 use Filagora\Notifications\NotificationsPlugin;
 use Filagora\Plugins\FilagoraPluginsPlugin;
 use Filagora\PluginsSecurity\FilagoraPluginsSecurityPlugin;
+use Filagora\ZenCart\Filament\FilagoraZenCartPlugin;
 use Filament\Http\Middleware\Authenticate;
 use Filament\Http\Middleware\AuthenticateSession;
 use Filament\Http\Middleware\DisableBladeIconComponents;
@@ -97,6 +98,7 @@ class AdminPanelProvider extends PanelProvider
                 ...(AiChatFeature::installed() ? [FilagoraAiPlugin::make()] : []),
                 FilagoraPluginsPlugin::make(),
                 FilagoraPluginsSecurityPlugin::make(),
+                FilagoraZenCartPlugin::make(),
             ])
             ->pages([
                 Dashboard::class,
