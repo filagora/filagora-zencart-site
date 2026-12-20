@@ -103,6 +103,17 @@ Disallow: /archived_contributions/
 Disallow: *redlink*
 Crawl-delay: 15
 
+User-agent: bingbot
+Disallow: /images/
+Disallow: /search
+Disallow: /members/
+Disallow: /members$
+Disallow: /*?auth=
+Disallow: /plugins/*/download
+Disallow: /archived_contributions/
+Disallow: *redlink*
+Crawl-delay: 5
+
 User-agent: Yandex
 Disallow: /
 
