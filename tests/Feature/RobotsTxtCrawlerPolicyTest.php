@@ -27,7 +27,7 @@ class RobotsTxtCrawlerPolicyTest extends TestCase
     {
         $robotsTxt = $this->robotsTxt();
 
-        $this->assertSame(3, substr_count($robotsTxt, "Disallow: /members/\nDisallow: /members\$\n"));
+        $this->assertSame(4, substr_count($robotsTxt, "Disallow: /members/\nDisallow: /members\$\n"));
         $this->assertStringNotContainsString("Disallow: /members\n", $robotsTxt);
     }
 
@@ -39,7 +39,7 @@ class RobotsTxtCrawlerPolicyTest extends TestCase
      */
     public function test_login_modal_urls_and_plugin_downloads_are_disallowed_for_the_default_crawlers(): void
     {
-        $this->assertSame(3, substr_count($this->robotsTxt(), "Disallow: /*?auth=\nDisallow: /plugins/*/download\n"));
+        $this->assertSame(4, substr_count($this->robotsTxt(), "Disallow: /*?auth=\nDisallow: /plugins/*/download\n"));
     }
 
     public function test_robots_txt_points_crawlers_at_the_sitemap(): void
@@ -94,6 +94,18 @@ class RobotsTxtCrawlerPolicyTest extends TestCase
                 $robotsTxt
             );
         }
+    }
+
+    /**
+     * Bing Webmaster Tools reads the bingbot group; without one it falls back to the
+     * slower shared delay. Same disallows as the others, a shorter delay.
+     */
+    public function test_bingbot_has_its_own_group_with_a_shorter_crawl_delay(): void
+    {
+        $this->assertStringContainsString(
+            "User-agent: bingbot\nDisallow: /images/\nDisallow: /search\nDisallow: /members/\nDisallow: /members$\nDisallow: /*?auth=\nDisallow: /plugins/*/download\nDisallow: /archived_contributions/\nDisallow: *redlink*\nCrawl-delay: 5",
+            $this->robotsTxt()
+        );
     }
 
     public function test_unallowlisted_bots_are_fully_disallowed(): void
