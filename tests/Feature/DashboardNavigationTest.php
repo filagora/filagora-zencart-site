@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Models\User;
 use Filagora\Core\Navigation\NavigationGroupRegistry;
+use Filagora\ZenCart\Filament\Resources\ZcVersions\ZcVersionResource;
 use Filament\Facades\Filament;
 use Filament\Pages\Dashboard;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -39,6 +40,14 @@ class DashboardNavigationTest extends TestCase
 
             $this->assertStringNotContainsString('navigation_items.', $class::getNavigationLabel(), "{$class} has an untranslated navigation label.");
         }
+    }
+
+    public function test_zen_cart_versions_resource_is_registered_on_the_dashboard(): void
+    {
+        $this->assertContains(
+            ZcVersionResource::class,
+            Filament::getPanel('dashboard')->getResources(),
+        );
     }
 
     public function test_super_admin_sees_every_group_in_order(): void
