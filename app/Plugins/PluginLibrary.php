@@ -66,6 +66,7 @@ class PluginLibrary
 
         $typeCounts = Models::class('plugin')::query()
             ->where('status', PluginStatus::ACTIVE->value)
+            ->whereHas('releases', fn ($query) => $query->where('status', PluginStatus::ACTIVE->value))
             ->selectRaw('plugin_type_id, COUNT(*) as aggregate')
             ->groupBy('plugin_type_id')
             ->pluck('aggregate', 'plugin_type_id')
@@ -93,6 +94,7 @@ class PluginLibrary
 
         $latestPlugins = Models::class('plugin')::query()
             ->where('status', PluginStatus::ACTIVE->value)
+            ->whereHas('releases', fn ($query) => $query->where('status', PluginStatus::ACTIVE->value))
             ->whereHas('type', fn ($query) => $query->where('is_active', true))
             ->tap(fn ($query) => $this->selectLatestReleaseEncapsulation($query))
             ->withMax([
