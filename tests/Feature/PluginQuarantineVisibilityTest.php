@@ -59,6 +59,18 @@ class PluginQuarantineVisibilityTest extends TestCase
 
         $this->release->fresh()->forceFill(['status' => PluginStatus::QUARANTINED, 'quarantine_scan_id' => $scan->id, 'quarantined_at' => now()])->save();
         $this->release->refresh();
+
+        // An earlier release is still live, so the plugin is public (it is not without one).
+        PluginRelease::query()->create([
+            'plugin_id' => $this->plugin->id,
+            'uploaded_by_id' => User::factory()->create()->id,
+            'version' => '4.1.0',
+            'internal_version' => 0,
+            'zip_path' => 'plugins/held-plugin-old.zip',
+            'zip_filename' => 'held-plugin-old.zip',
+            'encapsulated' => 'unknown',
+            'status' => PluginStatus::ACTIVE->value,
+        ]);
     }
 
     public function test_public_plugin_page_hides_a_quarantined_release(): void

@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "3d0e688eb9316aa63ad3482cbfb84d8a",
+    "content-hash": "3d7a28a7de0a959c7ddfc7e3bf891022",
     "packages": [
         {
             "name": "anourvalar/eloquent-serialize",
@@ -2366,16 +2366,16 @@
         },
         {
             "name": "filagora/filagora-plugins",
-            "version": "v0.6.7",
+            "version": "v0.7.1",
             "source": {
                 "type": "git",
                 "url": "https://github.com/filagora/filagora-plugins.git",
-                "reference": "0f803235c719ba3db9484e5bca154ae4ea709304"
+                "reference": "68b95b652d5445691b0400aaf9ad7a44a6e1a100"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/filagora/filagora-plugins/zipball/0f803235c719ba3db9484e5bca154ae4ea709304",
-                "reference": "0f803235c719ba3db9484e5bca154ae4ea709304",
+                "url": "https://api.github.com/repos/filagora/filagora-plugins/zipball/68b95b652d5445691b0400aaf9ad7a44a6e1a100",
+                "reference": "68b95b652d5445691b0400aaf9ad7a44a6e1a100",
                 "shasum": ""
             },
             "require": {
@@ -2420,10 +2420,9 @@
             ],
             "support": {
                 "issues": "https://github.com/filagora/filagora-plugins/issues",
-                "source": "https://github.com/filagora/filagora-plugins/tree/v0.6.7"
+                "source": "https://github.com/filagora/filagora-plugins/tree/v0.7.1"
             },
-            "time": "2026-12-20T20:31:34+00:00",
-            "published-time": "2026-12-20T20:33:11+00:00"
+            "time": "2026-12-20T22:43:44+00:00"
         },
         {
             "name": "filagora/filagora-plugins-security",

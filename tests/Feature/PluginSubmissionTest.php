@@ -70,7 +70,7 @@ class PluginSubmissionTest extends TestCase
         $this->assertSame($user->id, $plugin->owner_id);
         $this->assertNull($plugin->legacy_vbulletin_file_id);
         $this->assertNull($plugin->zip_root);
-        $this->assertSame(PluginStatus::MODERATED, $plugin->status);
+        $this->assertSame(PluginStatus::ACTIVE, $plugin->status);
         $this->assertSame('v1.0.0', $release->version);
         $this->assertSame($user->id, $release->uploaded_by_id);
         $this->assertSame(PluginStatus::MODERATED, $release->status);
@@ -241,7 +241,7 @@ class PluginSubmissionTest extends TestCase
         $plugin = Plugin::query()->where('name', 'Pending Widget')->firstOrFail();
         $release = PluginRelease::query()->where('plugin_id', $plugin->id)->firstOrFail();
 
-        $this->assertSame(PluginStatus::MODERATED, $plugin->status);
+        $this->assertSame(PluginStatus::ACTIVE, $plugin->status);
         $this->assertStringContainsString(
             "'pluginId' => 0,",
             $this->readManifestFromStoredZip($release->zip_path, $manifestEntry)
