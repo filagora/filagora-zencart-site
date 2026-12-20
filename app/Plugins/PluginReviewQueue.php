@@ -9,10 +9,12 @@ use Filagora\Plugins\Models\Plugin;
 use Filagora\Plugins\Models\PluginRelease;
 use Filagora\Plugins\Support\Gates;
 use Filagora\Plugins\Support\Models;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
 
 /**
- * The plugins and releases waiting for a moderator, as the library's front page lists them. Each
+ * The plugins and releases waiting for a moderator, as the library's front page lists them. A new
+ * plugin is public only once a release is approved, so it is reviewed through that release. Each
  * author also carries `can_auto_publish`, which the page shows beside them and offers to grant.
  */
 class PluginReviewQueue
@@ -29,7 +31,7 @@ class PluginReviewQueue
     public function counts(): array
     {
         return [
-            'plugins' => Models::class('plugin')::query()->where('status', PluginStatus::MODERATED->value)->count(),
+            'plugins' => $this->plugins()->count(),
             'releases' => Models::class('release')::query()->where('status', PluginStatus::MODERATED->value)->count(),
         ];
     }
@@ -49,13 +51,25 @@ class PluginReviewQueue
     }
 
     /**
+     * A plugin waits for review only when it has no release waiting: a new plugin is reviewed
+     * through its release, and approving that release approves the plugin too.
+     *
+     * @return Builder<Plugin>
+     */
+    private function plugins(): Builder
+    {
+        return Models::class('plugin')::query()
+            ->where('status', PluginStatus::MODERATED->value)
+            ->whereDoesntHave('releases', fn (Builder $releases) => $releases->where('status', PluginStatus::MODERATED->value));
+    }
+
+    /**
      * @return array{0: Collection<int, Plugin>, 1: Collection<int, PluginRelease>}
      */
     public function forModerator(): array
     {
-        $plugins = Models::class('plugin')::query()
+        $plugins = $this->plugins()
             ->select(['id', 'name', 'slug', 'plugin_type_id', 'owner_id', 'status', 'updated_at', 'created_at'])
-            ->where('status', PluginStatus::MODERATED->value)
             ->with([
                 'type:id,name,slug',
                 'owner:id,username,name,email',

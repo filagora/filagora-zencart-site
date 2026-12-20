@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Models\User;
 use App\Notifications\PluginMailNotification;
+use App\Plugins\PluginReviewQueue;
 use Filagora\Entitlements\Models\UserEntitlementGrant;
 use Filagora\Plugins\Enums\PluginStatus;
 use Filagora\Plugins\Filament\Resources\PluginReleases\PluginReleaseResource;
@@ -264,22 +265,48 @@ class PluginModerationTest extends TestCase
             ->assertForbidden();
     }
 
-    public function test_staff_moderation_queue_shows_plugin_and_release_authors(): void
+    public function test_staff_moderation_queue_shows_release_author_and_plugin_author_for_a_plugin_without_a_waiting_release(): void
     {
         [$staff, $plugin, $release] = $this->createPendingPluginWithRelease();
+        $release->update(['status' => PluginStatus::REJECTED_FINAL->value]);
 
         $plugin->load('owner');
-        $release->load('uploadedBy');
 
         $this->actingAs($staff)
             ->get(route('plugins.index'))
             ->assertOk()
             ->assertSeeText('Author:')
             ->assertSeeText($plugin->owner->username)
+            ->assertSee('data-action="'.route('plugins.moderate', $plugin).'"', false)
+            ->assertSee(route('members.show', ['user' => $plugin->owner->id]), false);
+    }
+
+    public function test_new_plugin_is_listed_in_the_queue_as_its_release_only(): void
+    {
+        [$staff, $plugin, $release] = $this->createPendingPluginWithRelease();
+        $plugin->update(['status' => PluginStatus::ACTIVE->value]);
+        $release->load('uploadedBy');
+
+        $this->actingAs($staff)
+            ->get(route('plugins.index'))
+            ->assertOk()
             ->assertSeeText('Release author:')
             ->assertSeeText($release->uploadedBy->username)
-            ->assertSee(route('members.show', ['user' => $plugin->owner->id]), false)
-            ->assertSee(route('members.show', ['user' => $release->uploadedBy->id]), false);
+            ->assertSeeText('New plugin')
+            ->assertDontSeeText('Reject this plugin?')
+            ->assertSee(route('plugins.release.moderate', ['plugin' => $plugin, 'release' => $release]), false)
+            ->assertDontSee('action="'.route('plugins.moderate', $plugin).'"', false);
+    }
+
+    public function test_a_moderated_plugin_with_a_waiting_release_is_not_listed_or_counted_twice(): void
+    {
+        [, $plugin] = $this->createPendingPluginWithRelease();
+
+        $this->assertSame(['plugins' => 0, 'releases' => 1], app(PluginReviewQueue::class)->counts());
+        [$plugins, $releases] = app(PluginReviewQueue::class)->forModerator();
+        $this->assertCount(0, $plugins);
+        $this->assertCount(1, $releases);
+        $this->assertSame($plugin->id, $releases->first()->plugin_id);
     }
 
     public function test_staff_can_delete_plugin_with_releases_and_zip_files(): void
@@ -426,7 +453,7 @@ class PluginModerationTest extends TestCase
             ->assertOk()
             ->assertSee('data-plugin-reject-dialog', false)
             ->assertSee('data-plugin-reject-open', false)
-            ->assertSee('data-action="'.route('plugins.moderate', $plugin).'"', false)
+            ->assertDontSee('data-action="'.route('plugins.moderate', $plugin).'"', false)
             ->assertSee('data-action="'.route('plugins.release.moderate', ['plugin' => $plugin, 'release' => $release]).'"', false);
     }
 
@@ -725,7 +752,6 @@ class PluginModerationTest extends TestCase
         $this->actingAs($staff)
             ->get(route('plugins.index'))
             ->assertOk()
-            ->assertSee(route('plugins.download', $plugin), false)
             ->assertSee(route('plugins.release.download', ['plugin' => $plugin, 'release' => $release]), false);
     }
 

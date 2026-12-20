@@ -57,7 +57,7 @@ class PluginStatsWidgetTest extends TestCase
     {
         $moderator = $this->moderator();
         $type = PluginType::query()->create(['name' => 'Payments', 'slug' => 'payments', 'is_active' => true]);
-        $plugin = $this->plugin($type, 'waiting', PluginStatus::MODERATED);
+        $plugin = $this->plugin($type, 'waiting', PluginStatus::ACTIVE);
 
         PluginRelease::query()->create([
             'plugin_id' => $plugin->id,
@@ -74,7 +74,7 @@ class PluginStatsWidgetTest extends TestCase
 
         Livewire::withoutLazyLoading()
             ->test(PluginStats::class)
-            ->assertSee('1 plugin and 1 release pending review');
+            ->assertSee('0 plugins and 1 release pending review');
     }
 
     public function test_the_review_queue_counts_everything_waiting_and_says_when_it_lists_only_some(): void

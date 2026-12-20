@@ -141,6 +141,9 @@
                                 @else
                                     <span class="text-sm font-semibold">Unknown plugin {{ $versionLabel }}</span>
                                 @endif
+                                @if($itemPlugin && ! $itemPlugin->releases()->where('status', \Filagora\Plugins\Enums\PluginStatus::ACTIVE->value)->exists())
+                                    <span class="rounded-control bg-[#eef1f5] px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wide text-[#5c6570]">New plugin</span>
+                                @endif
                                 <span class="inline-flex items-center rounded-pill border px-2 py-0.5 text-[11px] font-semibold {{ $qPill[$pendingRelease->status->value] ?? 'border-[#cabca8] bg-white text-[#3a4a5b]' }}">{{ $pendingRelease->status->label() }}</span>
                             </div>
                             <p class="mt-0.5 text-xs text-[#5c6570]">
