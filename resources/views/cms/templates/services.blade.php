@@ -6,8 +6,11 @@
 @section('back_to_top', '1')
 
 @section('content')
+    <div class="cms-blocks">
     @forelse($page->blocks as $block)
-        @include('cms.partials.block', ['block' => $block])
+        <div class="cms-block">
+            @include('cms.partials.block', ['block' => $block])
+        </div>
     @empty
         <section class="cms-page-shell">
             <div class="cms-page-frame">
@@ -16,4 +19,5 @@
             </div>
         </section>
     @endforelse
+    </div>
 @endsection

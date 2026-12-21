@@ -18,7 +18,7 @@
 @endphp
 
 <section class="overflow-hidden bg-[color:var(--color-site-bg)]" data-home-reveal>
-    <div class="mx-auto grid max-w-[1600px] gap-10 px-6 py-12 md:px-10 lg:grid-cols-[minmax(0,1fr)_minmax(320px,1.02fr)] lg:items-center lg:gap-14 lg:py-16">
+    <div class="mx-auto grid max-w-[1600px] gap-10 px-6 py-10 md:px-10 lg:grid-cols-[minmax(0,1fr)_minmax(320px,1.02fr)] lg:items-center lg:gap-14">
         <div>
             @if($eyebrow !== '')
                 <p class="ui-eyebrow" data-home-hero-reveal data-home-delay="20">{{ $eyebrow }}</p>

@@ -988,14 +988,26 @@ summary,
 }
 
 /*
- * Spacing between content blocks on a page in the white frame. Each block used to bring its own
- * 64px top and bottom, on top of the stack's 32px gap and the stack's 32px top margin, so the same
- * block sat 136px below the frame's edge and 160px from the next. A block carries `cms-block-pad` on
- * the element that holds its own vertical padding; here that is one value for every block (a block
- * with a tint of its own keeps a little more, inside the colour), the gap between blocks is 16px,
- * and the first block starts at the frame's own padding. Deliberately outside any @layer so it beats
- * the padding utilities on the blocks. Pages that draw blocks as full-width bands are not in the frame.
+ * Spacing around content blocks (planning site #87): a boxed first block or the white frame starts 10px
+ * below the header; a full-width band touches it, so no white stripe shows above its colour. Between blocks there is room to breathe; staff add Spacer blocks where they want more.
+ * A block carries `cms-block-pad` on the element that holds its own vertical padding.
+ * `cms-blocks` is a page whose blocks are full-width bands, which touch so no white stripe shows
+ * between two colours; `cms-page-frame` is the white frame, where blocks sit apart.
+ * Deliberately outside any @layer so it beats the padding and margin utilities on the blocks.
  */
+.cms-blocks {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+}
+
+.cms-page-shell:has(> .cms-page-frame) {
+    padding-top: 10px;
+}
+
+.cms-page-frame--border-none {
+    padding-top: 0;
+}
+
 .cms-page-frame .cms-page-stack {
     row-gap: 1rem;
 }
@@ -1004,26 +1016,29 @@ summary,
     margin-top: 0;
 }
 
-.cms-page-frame .cms-block-pad {
-    padding-block: 1.5rem;
+/* A block's own leading margin would add to the padding. */
+:is(.cms-blocks > .cms-block, .cms-page-frame .cms-page-stack > section) > :first-child,
+:is(.cms-blocks, .cms-page-frame) :is(.cms-block-bg, .cms-block-pad) > :first-child {
+    margin-top: 0;
 }
 
-.cms-page-frame .cms-block-pad[class*='bg-'],
-.cms-page-frame .cms-block-pad[class*='ui-surface'] {
-    padding-block: 2.5rem;
-}
-
-/* A block whose Background is White or None draws no colour of its own. */
-.cms-page-frame .cms-block-bg .cms-block-pad {
-    padding-block: 1.5rem;
-}
-
-/* A block with no padded element of its own (cards, raw HTML) gets the same room around it. */
+:is(.cms-blocks, .cms-page-frame) .cms-block-pad,
+.cms-blocks > [data-home-contained-block],
 .cms-page-frame .cms-page-stack > section:not(:has(.cms-block-pad, .cms-block-bg--white)) {
     padding-block: 1.5rem;
 }
 
-/* The first block starts where the frame's padding ends, unless it has a colour to pad inside. */
+:is(.cms-blocks, .cms-page-frame) .cms-block-pad:is([class*='bg-'], [class*='ui-surface']) {
+    padding-block: 2.5rem;
+}
+
+/* A block whose Background is White or None draws no colour of its own. */
+:is(.cms-blocks, .cms-page-frame) .cms-block-bg .cms-block-pad {
+    padding-block: 1.5rem;
+}
+
+/* The first block starts at the top, unless it has a colour to pad inside. */
+.cms-blocks > .cms-block:first-child :is(.cms-block-pad:not([class*='bg-'], [class*='ui-surface']), .cms-block-bg .cms-block-pad),
 .cms-page-frame > .cms-page-stack:first-child > section:first-child :is(.cms-block-pad:not([class*='bg-'], [class*='ui-surface']), .cms-block-bg .cms-block-pad) {
     padding-top: 0;
 }
@@ -1032,23 +1047,14 @@ summary,
     padding-top: 0;
 }
 
+/* A first block that is not a full-width band keeps clear of the header. */
+.cms-blocks > .cms-block:first-child:not(:has(.cms-block-pad, [data-home-reveal])) {
+    padding-top: 10px;
+}
+
 @media (max-width: 639.98px) {
-    .cms-page-frame .cms-block-pad {
-        padding-block: 1rem;
-    }
-
-    .cms-page-frame .cms-block-pad[class*='bg-'],
-    .cms-page-frame .cms-block-pad[class*='ui-surface'] {
+    :is(.cms-blocks, .cms-page-frame) .cms-block-pad:is([class*='bg-'], [class*='ui-surface']) {
         padding-block: 1.5rem;
-    }
-
-    .cms-page-frame .cms-block-bg .cms-block-pad,
-    .cms-page-frame .cms-page-stack > section:not(:has(.cms-block-pad, .cms-block-bg--white)) {
-        padding-block: 1rem;
-    }
-
-    .cms-page-frame > .cms-page-stack:first-child > section:first-child :is(.cms-block-pad:not([class*='bg-'], [class*='ui-surface']), .cms-block-bg .cms-block-pad) {
-        padding-top: 0;
     }
 }
 

@@ -4,7 +4,7 @@
     $items = is_array($payload['items'] ?? null) ? $payload['items'] : [];
 @endphp
 
-<section class="ui-surface-panel pb-12 sm:pb-16" data-home-reveal>
+<section class="cms-block-pad ui-surface-panel pb-12 sm:pb-16" data-home-reveal>
     <div class="mx-auto max-w-[1320px] px-6 md:px-10">
         <div class="mx-auto max-w-[760px] text-center">
             @if($eyebrow !== '')

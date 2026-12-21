@@ -19,7 +19,7 @@
     }, $requirementsBodyParagraphs), static fn (string $paragraph): bool => $paragraph !== '')));
 @endphp
 
-<section class="ui-surface-base py-12 sm:py-16" data-home-reveal>
+<section class="cms-block-pad ui-surface-base py-12 sm:py-16" data-home-reveal>
     <div class="mx-auto max-w-[1320px] px-6 md:px-10">
         <div class="mx-auto max-w-[980px] text-center">
             @if($eyebrow !== '')

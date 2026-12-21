@@ -18,7 +18,7 @@
     $iconColorClass = $surface === 'panel_strong' ? 'text-[color:var(--color-site-brand-text)]' : 'text-[#a6461f]';
 @endphp
 
-<section class="{{ $sectionClass }}" data-home-reveal>
+<section class="cms-block-pad {{ $sectionClass }}" data-home-reveal>
     <div class="mx-auto max-w-[1320px] px-6 md:px-10">
         <div class="mx-auto max-w-[960px] text-center">
             @if($eyebrow !== '')
