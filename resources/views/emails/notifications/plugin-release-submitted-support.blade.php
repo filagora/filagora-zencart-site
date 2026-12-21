@@ -1,4 +1,4 @@
-<x-mail::message>
+<x-mail::message :preheader="$preheader ?? null">
 # {{ \Filagora\Core\Support\MailText::plain($autoPublished ? __('notifications.plugin.email.release_submitted_support.title_auto_published') : __('notifications.plugin.email.release_submitted_support.title')) }}
 
 {{ \Filagora\Core\Support\MailText::plain($autoPublished ? __('notifications.plugin.email.release_submitted_support.intro_auto_published') : __('notifications.plugin.email.release_submitted_support.intro')) }}

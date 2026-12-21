@@ -36,6 +36,10 @@ width: 100% !important;
 {!! $head ?? '' !!}
 </head>
 <body>
+@if (filled($preheader ?? null))
+{{-- The inbox preview: hidden in the opened mail (mso-hide for Outlook on Windows). --}}
+<div style="display: none; max-height: 0; max-width: 0; overflow: hidden; opacity: 0; font-size: 1px; line-height: 1px; mso-hide: all;">{{ $preheader }}</div>
+@endif
 
 <table class="wrapper" width="100%" cellpadding="0" cellspacing="0" role="presentation">
 <tr>
