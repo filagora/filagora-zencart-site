@@ -122,7 +122,7 @@ function enhance(host) {
     // textarea. It starts on the user's `prefers_rich_editor` profile default
     // (data-rich-editor-default) and is a transient per-composer override -
     // reloading returns to the profile default.
-    const switcher = el('div', 'flex items-center justify-end border-b border-[#d8dce2] bg-[#f7f4ef] px-3 py-1.5');
+    const switcher = el('div', 'flex items-center justify-end border-b border-[#d8dce2] bg-[#f2f2f2] px-3 py-1.5');
     const switcherLabel = el('label', 'inline-flex cursor-pointer select-none items-center gap-2 text-xs font-semibold text-[#5c6570]');
     const switcherCheckbox = el('input', 'h-3.5 w-3.5 accent-[#8f3f1f] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#8f3f1f]', { type: 'checkbox' });
     switcherLabel.append(switcherCheckbox, document.createTextNode('Rich text editor'));
@@ -135,7 +135,7 @@ function enhance(host) {
     host.prepend(switcher);
 
     const shell = el('div', 'flex flex-col');
-    const toolbar = el('div', 'flex flex-wrap items-center gap-0.5 border-b border-[#d8dce2] bg-[#f7f4ef] px-2 py-1.5', {
+    const toolbar = el('div', 'flex flex-wrap items-center gap-0.5 border-b border-[#d8dce2] bg-[#f2f2f2] px-2 py-1.5', {
         role: 'toolbar',
         'aria-label': 'Formatting',
     });
