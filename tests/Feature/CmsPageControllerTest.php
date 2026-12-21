@@ -1451,7 +1451,11 @@ class CmsPageControllerTest extends TestCase
             ->assertSee('https://www.paypalobjects.com/donate/sdk/donate-sdk.js', false)
             ->assertSee('PayPal.Donation.Button', false)
             ->assertSee("hosted_button_id: 'WW3377SE3CEJU'", false)
-            ->assertSee('<noscript>', false);
+            ->assertSee('<noscript>', false)
+            ->assertSee('assets\\/images\\/donate\\/donate-now-with-paypal.webp', false)
+            ->assertDontSee('btn_donateCC_LG.gif', false);
+
+        $this->assertFileExists(public_path('assets/images/donate/donate-now-with-paypal.webp'));
 
         $paypal->update(['data' => array_merge($paypal->data, ['donate_button_id' => 'bad"});alert(1);//'])]);
 
