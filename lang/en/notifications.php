@@ -35,7 +35,7 @@ return [
             'release_rejected' => 'Plugin release rejected: :plugin v:version',
             'auto_publish_granted' => 'Plugin auto-publish access enabled',
             'submitted_support' => '[Plugin:New] :plugin by :user',
-            'release_submitted_support' => '[Plugin release] :plugin v:version',
+            'release_submitted_support' => '[Plugin release] :plugin v:version by :user',
         ],
         'preheaders' => [
             'submitted_support' => ':user submitted new plugin: :plugin',

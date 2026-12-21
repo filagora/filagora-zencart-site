@@ -83,7 +83,7 @@ class PluginMailTest extends TestCase
             $message = $mail->toMail($notifiable);
 
             return $message->subject === '[Plugin:New] Admin Audit Trail by audit_author'
-                && $this->preheader($message) === 'audit_author submitted new plugin: Admin Audit Trail Logs every admin action.';
+                && $this->preheader($message) === 'audit_author submitted new plugin: Admin Audit Trail - Logs every admin action.';
         });
     }
 
@@ -101,8 +101,8 @@ class PluginMailTest extends TestCase
         Notification::assertSentOnDemand(PluginMailNotification::class, function (PluginMailNotification $mail, array $channels, object $notifiable): bool {
             $message = $mail->toMail($notifiable);
 
-            return $message->subject === '[Plugin release] Admin Audit Trail v1.1.0'
-                && $this->preheader($message) === 'audit_author submitted new release: Admin Audit Trail v1.1.0 Fixes the export.';
+            return $message->subject === '[Plugin release] Admin Audit Trail v1.1.0 by audit_author'
+                && $this->preheader($message) === 'audit_author submitted new release: Admin Audit Trail v1.1.0 - Fixes the export.';
         });
     }
 
@@ -116,7 +116,9 @@ class PluginMailTest extends TestCase
         $html = (string) $with->render();
         $text = (string) app(Markdown::class)->renderText($with->markdown, $with->data());
 
-        $this->assertStringContainsString('mso-hide: all;">A &lt;b&gt;short&lt;/b&gt; summary</div>', $html);
+        $this->assertStringContainsString('mso-hide: all;">A &lt;b&gt;short&lt;/b&gt; summary', $html);
+        $this->assertSame('A <b>short</b> summary', $this->preheader($with), 'the padding after the preview is only invisible characters');
+        $this->assertGreaterThanOrEqual(90, mb_substr_count(html_entity_decode($html, ENT_QUOTES | ENT_HTML5), "\u{200C}"));
         $this->assertLessThan(strpos($html, 'class="header"'), strpos($html, 'A &lt;b&gt;short'));
         $this->assertStringNotContainsString('summary', $text);
         $this->assertStringNotContainsString('<div', $text);
@@ -165,7 +167,7 @@ class PluginMailTest extends TestCase
             'plugin_id' => $plugin->id,
             'plugin_release_id' => $release->id,
             'reporter_id' => $reporter->id,
-            'reason' => 'It phones home.',
+            'reason' => 'It **phones** home.',
             'status' => 'reviewed',
             'resolution_note' => 'Removed the call.',
         ]);
@@ -176,9 +178,9 @@ class PluginMailTest extends TestCase
         $submittedHtml = html_entity_decode((string) $submitted->render());
 
         $this->assertSame('[Plugin Reported] #'.$report->id.' Admin Audit Trail by the_reporter', $submitted->subject);
-        $this->assertSame('[Plugin Reported] #'.$report->id.' Admin Audit Trail by the_reporter It phones home.', $this->preheader($submitted));
+        $this->assertSame('[Plugin Reported] #'.$report->id.' Admin Audit Trail by the_reporter - It phones home.', $this->preheader($submitted));
         $this->assertStringContainsString('Reporter: the_reporter', $submittedHtml);
-        $this->assertStringContainsString('Reason: It phones home.', $submittedHtml);
+        $this->assertStringContainsString('Reason: It **phones** home.', $submittedHtml);
         $this->assertStringContainsString('Release: 1.0.0', $submittedHtml);
         $this->assertStringContainsString(route('filament.dashboard.resources.plugin-reports.index'), $submittedHtml);
         $this->assertSame('Your plugin report has been updated', $reviewed->subject);
@@ -236,7 +238,7 @@ class PluginMailTest extends TestCase
     private function preheader(MailMessage $mail): ?string
     {
         return preg_match('#mso-hide: all;">(.*?)</div>#s', (string) $mail->render(), $match) === 1
-            ? html_entity_decode($match[1], ENT_QUOTES | ENT_HTML5)
+            ? (string) preg_replace('/[\x{200C}\x{00A0}]+$/u', '', html_entity_decode($match[1], ENT_QUOTES | ENT_HTML5))
             : null;
     }
 
