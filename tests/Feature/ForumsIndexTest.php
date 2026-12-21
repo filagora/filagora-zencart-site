@@ -44,6 +44,18 @@ class ForumsIndexTest extends TestCase
         $response->assertDontSee('Registered Forum');
     }
 
+    public function test_forum_section_headers_are_pale_grey(): void
+    {
+        $group = ForumGroup::query()->create(['name' => 'Header Colour', 'slug' => 'header-colour', 'is_active' => true]);
+        $this->createForum($group, 'Header Colour Forum', ForumVisibility::PUBLIC);
+
+        $this->get('/forums')->assertOk()->assertSee('<header class="forum-group-header ', false);
+        $this->assertMatchesRegularExpression(
+            '/^\.forum-group-header \{\s*background: #e8e8e8;/m',
+            (string) file_get_contents(resource_path('css/app.css')),
+        );
+    }
+
     public function test_forum_index_strips_legacy_inline_styles_from_descriptions(): void
     {
         $group = ForumGroup::query()->create([
@@ -1025,7 +1037,7 @@ class ForumsIndexTest extends TestCase
 
         $this->get('/forums')
             ->assertOk()
-            ->assertSee('class="ui-surface-panel border-b border-[#d8dce2] px-4 py-3"', false)
+            ->assertSee('class="forum-group-header ui-surface-panel border-b border-[#d8dce2] px-4 py-3"', false)
             ->assertSee('class="divide-y divide-[#d8dce2] bg-white"', false);
     }
 
