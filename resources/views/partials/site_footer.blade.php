@@ -2,20 +2,20 @@
     <div class="mx-auto max-w-[1220px] px-6 py-8 md:px-10">
         <div class="mb-4 flex flex-col gap-3 md:flex-row md:items-end md:justify-between">
             <div class="max-w-[540px]">
-                <p class="ui-eyebrow">Built for Independent Commerce</p>
+                <p class="ui-eyebrow">{{ $footerEyebrow ?? 'Built for Independent Commerce' }}</p>
             </div>
         </div>
 
-        <div class="grid gap-8 md:grid-cols-2 xl:grid-cols-12">
+        <div class="site-footer-columns grid gap-8 md:grid-cols-2">
             @if(($footerGithubBlockHtml ?? '') !== '')
                 {!! $footerGithubBlockHtml !!}
             @elseif(($footerGithubBlock ?? null) !== null)
-                <section class="xl:col-span-4">
+                <section class="site-footer-compact">
                     @include('cms.partials.block', ['block' => $footerGithubBlock])
                 </section>
             @endif
 
-            <section class="xl:col-span-2">
+            <section class="site-footer-menu">
                 <h3 class="ui-footer-heading">{{ $footerUsefulMenuTitle ?? 'Useful Links' }}</h3>
                 <ul class="ui-footer-link-list mt-4">
                     @foreach(($footerUsefulMenuItems ?? []) as $item)
@@ -34,7 +34,7 @@
                 </ul>
             </section>
 
-            <section class="xl:col-span-2">
+            <section class="site-footer-menu">
                 <h3 class="ui-footer-heading">{{ $footerLegalMenuTitle ?? 'Legal' }}</h3>
                 <ul class="ui-footer-link-list mt-4">
                     @foreach(($footerLegalMenuItems ?? []) as $item)
@@ -56,7 +56,7 @@
             @if(($footerNewsletterBlockHtml ?? '') !== '')
                 {!! $footerNewsletterBlockHtml !!}
             @elseif(($footerNewsletterBlock ?? null) !== null)
-                <section class="xl:col-span-4">
+                <section class="site-footer-compact">
                     @include('cms.partials.block', ['block' => $footerNewsletterBlock])
                 </section>
             @endif

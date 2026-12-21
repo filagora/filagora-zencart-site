@@ -114,6 +114,29 @@ class SiteFooterBlocksTest extends TestCase
         }
     }
 
+    public function test_the_eyebrow_is_the_usual_line_until_a_block_replaces_it(): void
+    {
+        $this->get(route('about'))->assertOk()->assertSee('<p class="ui-eyebrow">Built for Independent Commerce</p>', false);
+
+        $this->footerBlock('footer_eyebrow', '<p>Our shop &amp; yours</p>');
+
+        $this->get(route('about'))->assertOk()->assertSee('<p class="ui-eyebrow">Our shop &amp; yours</p>', false);
+    }
+
+    public function test_an_image_in_a_footer_slot_takes_a_narrow_column(): void
+    {
+        CmsBlock::query()->updateOrCreate(['slug' => 'footer_newsletter'], [
+            'type' => 'image',
+            'name' => null,
+            'sort_order' => 0,
+            'data' => ['url' => 'https://example.test/logo.webp', 'alt' => 'Logo'],
+            'is_reusable' => true,
+            'is_published' => true,
+        ]);
+
+        $this->get(route('about'))->assertOk()->assertSee('<section class="site-footer-compact">', false);
+    }
+
     public function test_footer_images_have_no_border(): void
     {
         $css = (string) file_get_contents(resource_path('css/app.css'));
