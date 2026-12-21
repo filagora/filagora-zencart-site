@@ -37,8 +37,9 @@ width: 100% !important;
 </head>
 <body>
 @if (filled($preheader ?? null))
-{{-- The inbox preview: hidden in the opened mail (mso-hide for Outlook on Windows). --}}
-<div style="display: none; max-height: 0; max-width: 0; overflow: hidden; opacity: 0; font-size: 1px; line-height: 1px; mso-hide: all;">{{ $preheader }}</div>
+{{-- The inbox preview: hidden in the opened mail (mso-hide for Outlook on Windows). The invisible
+     padding after it keeps clients from filling the rest of the preview with the header and heading. --}}
+<div style="display: none; max-height: 0; max-width: 0; overflow: hidden; opacity: 0; font-size: 1px; line-height: 1px; mso-hide: all;">{{ $preheader }}{!! str_repeat('&zwnj;&nbsp;', 90) !!}</div>
 @endif
 
 <table class="wrapper" width="100%" cellpadding="0" cellspacing="0" role="presentation">

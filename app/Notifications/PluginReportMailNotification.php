@@ -2,6 +2,7 @@
 
 namespace App\Notifications;
 
+use App\Listeners\SendPluginMail;
 use App\Notifications\Concerns\RespectsEmailChoice;
 use Filagora\Core\Support\MailText;
 use Filagora\Plugins\Models\PluginReport;
@@ -10,7 +11,6 @@ use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;
 use Illuminate\Queue\SerializesModels;
-use Illuminate\Support\Str;
 
 /**
  * A plugin report, mailed to support when it is filed and to the reporter when staff review it, with
@@ -60,7 +60,7 @@ class PluginReportMailNotification extends Notification implements ShouldQueue
         return (new MailMessage)
             ->subject($subject)
             ->markdown('emails.notifications.plugin-report-submitted', [
-                'preheader' => $subject.' '.Str::limit(Str::squish($reason), 160),
+                'preheader' => SendPluginMail::preview($subject, $reason),
                 'reportId' => $this->report->getKey(),
                 'pluginName' => $pluginName,
                 'releaseVersion' => $releaseVersion,

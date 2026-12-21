@@ -183,7 +183,7 @@ class SendPluginMail
         // The preview line: who submitted what, then what it is (the plugin's description for a new
         // plugin, the release's changelog for a new release).
         $detail = $supportSubjectKey === 'submitted_support' ? $plugin->description : $release->changelog;
-        $preheader = trim(__('notifications.plugin.preheaders.'.$supportSubjectKey, $supportReplace).' '.Str::limit(app(FormattedContentRenderer::class)->plainText($detail), 160));
+        $preheader = self::preview(__('notifications.plugin.preheaders.'.$supportSubjectKey, $supportReplace), $detail);
 
         $this->staffAlerts->send(
             StaffCategories::PLUGIN_SUBMISSIONS,
@@ -202,6 +202,16 @@ class SendPluginMail
                 StaffCategories::PLUGIN_SUBMISSIONS,
             ),
         );
+    }
+
+    /**
+     * A preview line: the summary, then the detail as plain text, cut short, after a separator.
+     */
+    public static function preview(string $summary, ?string $detail): string
+    {
+        $text = Str::limit(app(FormattedContentRenderer::class)->plainText($detail), 160);
+
+        return $text === '' ? $summary : $summary.' - '.$text;
     }
 
     /**
