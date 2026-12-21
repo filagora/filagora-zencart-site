@@ -21,16 +21,18 @@
         $statStripBlock = $page->blocks->first(fn ($block): bool => $blockTypes->is($block->type, 'stat_strip'));
     @endphp
 
-    <div data-home-motion-root>
+    <div class="cms-blocks" data-home-motion-root>
         @if($hasHomeBlocks)
             @foreach($page->blocks as $block)
                 @php($blockType = $blockTypes->normalize($block->type))
                 @if(in_array($blockType, $containedBlockTypes, true))
-                    <div class="mx-auto w-full max-w-[1320px] px-6 pb-6 md:px-10" data-home-contained-block="{{ $blockType }}">
+                    <div class="cms-block mx-auto w-full max-w-[1320px] px-6 md:px-10" data-home-contained-block="{{ $blockType }}">
                         @include('cms.partials.block', ['block' => $block])
                     </div>
                 @else
-                    @include('cms.partials.block', ['block' => $block])
+                    <div class="cms-block">
+                        @include('cms.partials.block', ['block' => $block])
+                    </div>
                 @endif
             @endforeach
         @else

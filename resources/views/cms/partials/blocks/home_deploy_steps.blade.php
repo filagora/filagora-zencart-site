@@ -6,7 +6,7 @@
     $firstImageKey = is_array($firstStep) ? trim((string) ($firstStep['image_key'] ?? '')) : '';
 @endphp
 
-<section class="ui-surface-base py-12 sm:py-16" data-home-reveal>
+<section class="cms-block-pad ui-surface-base py-12 sm:py-16" data-home-reveal>
     <div class="mx-auto grid max-w-[1320px] gap-8 px-6 md:px-10 xl:grid-cols-[0.92fr_1.35fr] xl:items-center">
         <div>
             @if($eyebrow !== '')

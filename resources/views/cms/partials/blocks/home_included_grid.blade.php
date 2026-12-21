@@ -4,7 +4,7 @@
     $rightItems = is_array($payload['right_items'] ?? null) ? $payload['right_items'] : [];
 @endphp
 
-<section class="ui-surface-panel-strong py-12 sm:py-16" data-home-reveal>
+<section class="cms-block-pad ui-surface-panel-strong py-12 sm:py-16" data-home-reveal>
     <div class="mx-auto max-w-[1320px] px-6 md:px-10">
         <x-cms.headings :payload="$payload" title-class="text-center text-4xl font-extrabold tracking-[-0.05em] text-[color:var(--color-site-ink)] sm:text-5xl" tone="text-center text-[color:var(--color-site-ink)]" data-home-reveal />
 
