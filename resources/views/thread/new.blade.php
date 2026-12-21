@@ -99,7 +99,7 @@
                     data-markdown-preview-panel="thread-body-preview"
                 >Preview</button>
             </div>
-            <section id="thread-body-preview" class="rounded-control border border-[#d8dce2] bg-[#f8f6f1] p-3" hidden>
+            <section id="thread-body-preview" class="rounded-control border border-[#d8dce2] bg-[#f2f2f2] p-3" hidden>
                 <h3 class="text-sm font-semibold text-[#304458]">Preview</h3>
                 <div class="forum-rendered-content mt-2 text-sm text-[#304458]" data-reply-preview-content></div>
             </section>
@@ -120,7 +120,7 @@
                 <p id="thread-attachments-error" class="text-sm text-[#dc3545]">{{ $errors->first('attachments') }}</p>
             @endif
 
-            <label class="mt-3 flex items-center gap-3 rounded-surface border border-[#cabca8] bg-[#f7e8df] px-3.5 py-3 text-base font-bold text-[#0f2133]">
+            <label class="mt-3 flex items-center gap-3 rounded-surface border border-[#a9cfae] bg-[#e1f2e3] px-3.5 py-3 text-base font-bold text-[#0f2133]">
                 <input type="hidden" name="subscribe" value="0">
                 <input
                     class="h-5 w-5 shrink-0 rounded-control border-[#933c1f] text-[#933c1f] focus:ring-[#8f3f1f]"
@@ -133,7 +133,7 @@
             </label>
 
             @if($canCreateThreadAsUnapproved ?? false)
-                <label class="mt-2 flex items-start gap-2 rounded-surface border border-[#d8dce2] bg-[#f8f6f1] px-3 py-2 text-sm text-[#304458]">
+                <label class="mt-2 flex items-start gap-2 rounded-surface border border-[#d8dce2] bg-[#f2f2f2] px-3 py-2 text-sm text-[#304458]">
                     <input
                         class="mt-1 rounded-control border-[#d8dce2] text-[#933c1f] focus:ring-[#8f3f1f]"
                         type="checkbox"
@@ -149,7 +149,7 @@
             @endif
 
             @if($canLockThreadOnCreate ?? false)
-                <label class="mt-2 flex items-start gap-2 rounded-surface border border-[#d8dce2] bg-[#f8f6f1] px-3 py-2 text-sm text-[#304458]">
+                <label class="mt-2 flex items-start gap-2 rounded-surface border border-[#d8dce2] bg-[#f2f2f2] px-3 py-2 text-sm text-[#304458]">
                     <input
                         class="mt-1 rounded-control border-[#d8dce2] text-[#933c1f] focus:ring-[#8f3f1f]"
                         type="checkbox"
@@ -165,7 +165,7 @@
             @endif
 
             @if($canCreatePollWithThread ?? false)
-                <label class="mt-2 flex items-start gap-2 rounded-surface border border-[#d8dce2] bg-[#f8f6f1] px-3 py-2 text-sm text-[#304458]">
+                <label class="mt-2 flex items-start gap-2 rounded-surface border border-[#d8dce2] bg-[#f2f2f2] px-3 py-2 text-sm text-[#304458]">
                     <input
                         class="mt-1 rounded-control border-[#d8dce2] text-[#933c1f] focus:ring-[#8f3f1f]"
                         type="checkbox"
@@ -179,7 +179,7 @@
                         <span class="block text-[#5c6570]">Attach a poll with one or more questions.</span>
                     </span>
                 </label>
-                <div data-poll-toggle-fields @unless(old('create_poll')) hidden @endunless class="mt-1 rounded-surface border border-[#d8dce2] bg-[#f8f6f1] p-3">
+                <div data-poll-toggle-fields @unless(old('create_poll')) hidden @endunless class="mt-1 rounded-surface border border-[#d8dce2] bg-[#f2f2f2] p-3">
                     @include('thread.partials.poll_builder_fields', ['pollFieldsDisabled' => ! old('create_poll')])
                 </div>
             @endif

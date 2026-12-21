@@ -637,7 +637,7 @@
                     $authorPostsCount = (int) ($author?->forum_posts_count ?? 0);
                     $authorPluginCount = (int) ($author?->forum_plugins_count ?? 0);
                 @endphp
-                <div class="border-b border-[#d8dce2] bg-[#f8f6f1] px-3.5 py-3">
+                <div class="border-b border-[#d8dce2] bg-[#f2f2f2] px-3.5 py-3">
                     <div class="flex flex-col gap-3 md:flex-row md:items-start md:justify-between">
                         <div class="flex items-start gap-3">
                             <div class="shrink-0">

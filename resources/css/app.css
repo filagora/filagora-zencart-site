@@ -1124,3 +1124,19 @@ body {
 .forum-group-header {
     background: #e8e8e8;
 }
+
+/* A quote in a post has a grey bar and ground (planning site #90). */
+.forum-rendered-content blockquote {
+    border-left-color: #c4c4c4;
+    background-color: #e0e0e0;
+}
+
+/* The header's round buttons are light grey with a pale grey border (planning site #90). */
+.site-header :is([data-search-toggle-trigger], [data-mobile-nav-trigger], [data-user-menu] > summary) {
+    background-color: #f2f2f2;
+    border-color: #e0e0e0;
+}
+
+.site-header :is([data-search-toggle-trigger], [data-mobile-nav-trigger], [data-user-menu] > summary):hover {
+    border-color: #c4c4c4;
+}
