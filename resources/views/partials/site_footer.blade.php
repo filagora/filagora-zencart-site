@@ -1,6 +1,6 @@
 <footer class="site-footer border-t text-[color:var(--color-site-ink)]">
-    <div class="mx-auto max-w-[1220px] px-6 py-12 md:px-10 md:py-14">
-        <div class="mb-8 flex flex-col gap-3 md:flex-row md:items-end md:justify-between">
+    <div class="mx-auto max-w-[1220px] px-6 py-8 md:px-10">
+        <div class="mb-4 flex flex-col gap-3 md:flex-row md:items-end md:justify-between">
             <div class="max-w-[540px]">
                 <p class="ui-eyebrow">Built for Independent Commerce</p>
             </div>

@@ -114,6 +114,13 @@ class SiteFooterBlocksTest extends TestCase
         }
     }
 
+    public function test_footer_images_have_no_border(): void
+    {
+        $css = (string) file_get_contents(resource_path('css/app.css'));
+
+        $this->assertMatchesRegularExpression('/^\.site-footer figure img \{\s*border: 0;/m', $css);
+    }
+
     private function footerBlock(string $slug, string $html, bool $published = true): void
     {
         CmsBlock::query()->updateOrCreate(['slug' => $slug], [

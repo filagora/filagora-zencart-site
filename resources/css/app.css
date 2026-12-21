@@ -1086,3 +1086,13 @@ body {
     border-color: transparent;
     box-shadow: none;
 }
+
+/* Images in the footer, the Zen Cart box among them, have no border (planning site #90). */
+.site-footer figure img {
+    border: 0;
+}
+
+/* The forum index's section headers are the palest grey (planning site #90). */
+.forum-group-header {
+    background: #e8e8e8;
+}
