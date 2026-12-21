@@ -7,6 +7,7 @@ use App\Notifications\PluginMailNotification;
 use App\Notifications\PluginReportMailNotification;
 use App\Notifications\StaffAlerts;
 use App\Notifications\StaffCategories;
+use App\Support\FormattedContentRenderer;
 use Filagora\Plugins\Enums\ModerationAction;
 use Filagora\Plugins\Events\PluginModerated;
 use Filagora\Plugins\Events\PluginReported;
@@ -177,15 +178,21 @@ class SendPluginMail
         }
 
         $submitter = data_get($by, 'username') ?: (data_get($by, 'name') ?: data_get($by, 'email'));
+        $supportReplace = $this->replace($plugin, $release) + ['user' => (string) ($submitter ?: 'Unknown user')];
+
+        // The preview line: who submitted what, then what it is (the plugin's description for a new
+        // plugin, the release's changelog for a new release).
+        $detail = $supportSubjectKey === 'submitted_support' ? $plugin->description : $release->changelog;
+        $preheader = trim(__('notifications.plugin.preheaders.'.$supportSubjectKey, $supportReplace).' '.Str::limit(app(FormattedContentRenderer::class)->plainText($detail), 160));
 
         $this->staffAlerts->send(
             StaffCategories::PLUGIN_SUBMISSIONS,
             fn () => new PluginMailNotification(
                 'submitted_support',
                 $supportSubjectKey,
-                $this->replace($plugin, $release),
+                $supportReplace,
                 $supportView,
-                $data + ['submittedBy' => $submitter, 'actionUrl' => $actionUrl],
+                $data + ['submittedBy' => $submitter, 'actionUrl' => $actionUrl, 'preheader' => $preheader],
             ),
             [$this->supportEmail()],
             fn () => new BellNotification(

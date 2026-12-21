@@ -10,6 +10,7 @@ use Filagora\Plugins\Enums\PluginStatus;
 use Filagora\Plugins\Events\PluginModerated;
 use Filagora\Plugins\Events\PluginSubmitted;
 use Filagora\Plugins\Events\ReleaseRejected;
+use Filagora\Plugins\Events\ReleaseSubmitted;
 use Filagora\Plugins\Events\SubscribersToNotify;
 use Filagora\Plugins\Models\PluginReport;
 use Filagora\Plugins\Models\PluginType;
@@ -17,6 +18,8 @@ use Filagora\Plugins\Notifications\PluginNotification;
 use Filagora\ZenCart\Models\Plugin;
 use Filagora\ZenCart\Models\PluginRelease;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Mail\Markdown;
+use Illuminate\Notifications\AnonymousNotifiable;
 use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Support\Facades\Notification;
 use Symfony\Component\Mime\Email;
@@ -67,12 +70,59 @@ class PluginMailTest extends TestCase
         Notification::fake();
         config(['filagora-plugins.mail.support_email' => 'plugin-support@example.test']);
         [$plugin, $release, $owner] = $this->pluginWithRelease();
+        $owner->forceFill(['username' => 'audit_author'])->save();
+        $plugin->forceFill(['description' => 'Logs every **admin** action.'])->save();
 
         event(new PluginSubmitted($plugin, $release, $owner));
 
         Notification::assertSentTo($owner, PluginMailNotification::class);
-        Notification::assertSentOnDemand(PluginMailNotification::class, fn (PluginMailNotification $mail, array $channels, object $notifiable): bool => $notifiable->routes['mail'] === 'plugin-support@example.test'
-            && $mail->toMail($notifiable)->subject === 'Plugin submitted for moderation: Admin Audit Trail');
+        Notification::assertSentOnDemand(PluginMailNotification::class, function (PluginMailNotification $mail, array $channels, object $notifiable): bool {
+            if ($notifiable->routes['mail'] !== 'plugin-support@example.test') {
+                return false;
+            }
+            $message = $mail->toMail($notifiable);
+
+            return $message->subject === '[Plugin:New] Admin Audit Trail by audit_author'
+                && $this->preheader($message) === 'audit_author submitted new plugin: Admin Audit Trail Logs every admin action.';
+        });
+    }
+
+    public function test_a_new_release_tells_support_in_a_short_subject_with_a_preview(): void
+    {
+        Notification::fake();
+        config(['filagora-plugins.mail.support_email' => 'plugin-support@example.test']);
+        [$plugin, $release, $owner] = $this->pluginWithRelease();
+        $owner->forceFill(['username' => 'audit_author'])->save();
+        $next = $release->replicate()->fill(['version' => '1.1.0', 'internal_version' => 2, 'changelog' => 'Fixes the export.']);
+        $next->save();
+
+        event(new ReleaseSubmitted($plugin, $next, $owner));
+
+        Notification::assertSentOnDemand(PluginMailNotification::class, function (PluginMailNotification $mail, array $channels, object $notifiable): bool {
+            $message = $mail->toMail($notifiable);
+
+            return $message->subject === '[Plugin release] Admin Audit Trail v1.1.0'
+                && $this->preheader($message) === 'audit_author submitted new release: Admin Audit Trail v1.1.0 Fixes the export.';
+        });
+    }
+
+    public function test_the_preheader_is_hidden_first_in_the_html_and_absent_from_the_text_part(): void
+    {
+        [$plugin, $release] = $this->pluginWithRelease();
+        $data = ['pluginName' => $plugin->name, 'releaseVersion' => '1.0.0', 'actionUrl' => route('plugins.index'), 'autoPublished' => false, 'submittedBy' => 'audit_author'];
+        $notifiable = (new AnonymousNotifiable)->route('mail', 'plugin-support@example.test');
+
+        $with = (new PluginMailNotification('submitted_support', 'submitted_support', ['plugin' => $plugin->name, 'user' => 'audit_author'], 'plugin-submitted-support', $data + ['preheader' => 'A <b>short</b> summary']))->toMail($notifiable);
+        $html = (string) $with->render();
+        $text = (string) app(Markdown::class)->renderText($with->markdown, $with->data());
+
+        $this->assertStringContainsString('mso-hide: all;">A &lt;b&gt;short&lt;/b&gt; summary</div>', $html);
+        $this->assertLessThan(strpos($html, 'class="header"'), strpos($html, 'A &lt;b&gt;short'));
+        $this->assertStringNotContainsString('summary', $text);
+        $this->assertStringNotContainsString('<div', $text);
+
+        $without = (new PluginMailNotification('submitted_support', 'submitted_support', ['plugin' => $plugin->name, 'user' => 'audit_author'], 'plugin-submitted-support', $data))->toMail($notifiable);
+        $this->assertStringNotContainsString('mso-hide', (string) $without->render());
     }
 
     public function test_a_plugin_update_carries_the_unsubscribe_footer_and_headers(): void
@@ -123,9 +173,14 @@ class PluginMailTest extends TestCase
         $submitted = (new PluginReportMailNotification($report, PluginReportMailNotification::SUBMITTED))->toMail($owner);
         $reviewed = (new PluginReportMailNotification($report, PluginReportMailNotification::STATUS_UPDATED))->toMail($reporter);
 
-        $this->assertSame('New plugin report submitted', $submitted->subject);
-        $this->assertContains('Reporter: the_reporter', $this->lines($submitted));
-        $this->assertContains('Reason: It phones home.', $this->lines($submitted));
+        $submittedHtml = html_entity_decode((string) $submitted->render());
+
+        $this->assertSame('[Plugin Reported] #'.$report->id.' Admin Audit Trail by the_reporter', $submitted->subject);
+        $this->assertSame('[Plugin Reported] #'.$report->id.' Admin Audit Trail by the_reporter It phones home.', $this->preheader($submitted));
+        $this->assertStringContainsString('Reporter: the_reporter', $submittedHtml);
+        $this->assertStringContainsString('Reason: It phones home.', $submittedHtml);
+        $this->assertStringContainsString('Release: 1.0.0', $submittedHtml);
+        $this->assertStringContainsString(route('filament.dashboard.resources.plugin-reports.index'), $submittedHtml);
         $this->assertSame('Your plugin report has been updated', $reviewed->subject);
         $this->assertSame(route('plugins.show', $plugin), $reviewed->actionUrl);
         $this->assertTrue(collect($this->lines($reviewed))->contains(fn (string $line): bool => str_contains($line, 'Removed the call.')));
@@ -173,6 +228,16 @@ class PluginMailTest extends TestCase
             $this->assertStringNotContainsString('src="https://evil.example', $html);
             $this->assertStringContainsString('Sign in', $html);
         }
+    }
+
+    /**
+     * The hidden preview text at the top of the HTML part, decoded, or null when there is none.
+     */
+    private function preheader(MailMessage $mail): ?string
+    {
+        return preg_match('#mso-hide: all;">(.*?)</div>#s', (string) $mail->render(), $match) === 1
+            ? html_entity_decode($match[1], ENT_QUOTES | ENT_HTML5)
+            : null;
     }
 
     /**

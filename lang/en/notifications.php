@@ -34,8 +34,12 @@ return [
             'release_approved' => 'Plugin release approved: :plugin v:version',
             'release_rejected' => 'Plugin release rejected: :plugin v:version',
             'auto_publish_granted' => 'Plugin auto-publish access enabled',
-            'submitted_support' => 'Plugin submitted for moderation: :plugin',
-            'release_submitted_support' => 'Plugin release submitted for moderation: :plugin v:version',
+            'submitted_support' => '[Plugin:New] :plugin by :user',
+            'release_submitted_support' => '[Plugin release] :plugin v:version',
+        ],
+        'preheaders' => [
+            'submitted_support' => ':user submitted new plugin: :plugin',
+            'release_submitted_support' => ':user submitted new release: :plugin v:version',
         ],
         'email' => [
             'scan' => [
@@ -353,7 +357,7 @@ return [
     ],
     'plugin_report' => [
         'subjects' => [
-            'submitted' => 'New plugin report submitted',
+            'submitted' => '[Plugin Reported] #:id :plugin by :user',
             'status_updated' => 'Your plugin report has been updated',
         ],
         'email' => [

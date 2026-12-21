@@ -10,6 +10,7 @@ use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;
 use Illuminate\Queue\SerializesModels;
+use Illuminate\Support\Str;
 
 /**
  * A plugin report, mailed to support when it is filed and to the reporter when staff review it, with
@@ -53,20 +54,20 @@ class PluginReportMailNotification extends Notification implements ShouldQueue
         $reason = trim((string) $this->report->reason);
         $reasonPreview = mb_strlen($reason) > 400 ? mb_substr($reason, 0, 400).'...' : $reason;
 
-        $message = (new MailMessage)
-            ->subject(__('notifications.plugin_report.subjects.submitted'))
-            ->line(MailText::line('notifications.plugin_report.email.submitted.intro'))
-            ->line(MailText::line('notifications.plugin_report.email.submitted.report_id', ['id' => $this->report->getKey()]))
-            ->line(MailText::line('notifications.plugin_report.email.submitted.plugin_name', ['plugin' => $pluginName]));
+        $subject = __('notifications.plugin_report.subjects.submitted', ['id' => $this->report->getKey(), 'plugin' => $pluginName, 'user' => $reporter]);
 
-        if ($releaseVersion !== null) {
-            $message->line(MailText::line('notifications.plugin_report.email.submitted.release_version', ['version' => $releaseVersion]));
-        }
-
-        return $message
-            ->line(MailText::line('notifications.plugin_report.email.submitted.reporter', ['reporter' => $reporter]))
-            ->line(MailText::line('notifications.plugin_report.email.submitted.reason', ['reason' => $reasonPreview]))
-            ->action(__('notifications.plugin_report.email.submitted.action'), route('filament.dashboard.resources.plugin-reports.index'));
+        // A view rather than lines, so the layout can carry the preview: the subject, then the reason.
+        return (new MailMessage)
+            ->subject($subject)
+            ->markdown('emails.notifications.plugin-report-submitted', [
+                'preheader' => $subject.' '.Str::limit(Str::squish($reason), 160),
+                'reportId' => $this->report->getKey(),
+                'pluginName' => $pluginName,
+                'releaseVersion' => $releaseVersion,
+                'reporter' => $reporter,
+                'reason' => $reasonPreview,
+                'actionUrl' => route('filament.dashboard.resources.plugin-reports.index'),
+            ]);
     }
 
     private function statusUpdated(): MailMessage
