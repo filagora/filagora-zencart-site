@@ -11,7 +11,7 @@ return [
         'query_parameter' => 'preview',
         'carry_token' => true,
         // A preview token follows links to other pages of the site, but not into the staff area,
-        // the account pages or sign-out.
-        'carry_token_except' => ['/staff', '/'.env('SITE_PANEL_PATH', 'dashboard'), '/login', '/logout', '/register', '/profile', '/preview'],
+        // the member's own pages (account, notifications, messages), moderation or sign-out.
+        'carry_token_except' => ['/staff', '/'.env('SITE_PANEL_PATH', 'dashboard'), '/login', '/logout', '/register', '/profile', '/account', '/notifications', '/messages', '/moderation', '/ai-chat', '/push', '/preview'],
     ],
 ];

@@ -124,6 +124,29 @@ class CmsPreviewSessionTest extends TestCase
         $this->assertStringNotContainsString('preview='.$token, $plain);
     }
 
+    public function test_links_into_private_member_pages_do_not_carry_the_token(): void
+    {
+        $page = $this->pageWithDraft('linked', 'Live linked copy', 'Draft linked copy');
+        $menu = $this->headerMenu('Old Entry', '/pages/linked');
+        app(NavigationDrafts::class)->saveDraft($menu, [
+            ['label' => 'Notes', 'type' => 'url', 'url' => '/notifications', 'target' => '_self'],
+            ['label' => 'Open', 'type' => 'url', 'url' => '/notifications/abc/go', 'target' => '_self'],
+            ['label' => 'Billing', 'type' => 'url', 'url' => '/account/billing', 'target' => '_self'],
+            ['label' => 'Inbox', 'type' => 'url', 'url' => '/messages', 'target' => '_self'],
+            ['label' => 'Other', 'type' => 'url', 'url' => '/pages/other', 'target' => '_self'],
+        ], $this->staff);
+        $token = $this->token(menus: ['header'], pages: [$page->id]);
+
+        $html = $this->get('/pages/linked?preview='.$token)->assertOk()->getContent();
+
+        $this->assertStringContainsString('href="/pages/other?preview='.$token.'"', $html);
+        foreach (['/notifications', '/notifications/abc/go', '/account/billing', '/messages'] as $private) {
+            $this->assertStringContainsString('href="'.$private.'"', $html);
+        }
+        $this->assertStringNotContainsString('/notifications?preview=', $html);
+        $this->assertStringNotContainsString('/go?preview=', $html);
+    }
+
     public function test_a_page_that_is_not_published_yet_is_visible_only_with_the_token(): void
     {
         $page = $this->pageWithDraft('coming-soon', 'Not live yet', 'Not live yet', status: CmsPageStatus::DRAFT);
