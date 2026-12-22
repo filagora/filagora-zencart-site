@@ -9,8 +9,9 @@ use ReflectionMethod;
 use Tests\TestCase;
 
 /**
- * The old site refused migrate:fresh, db:wipe and the like in production unless
- * ALLOW_DESTRUCTIVE_COMMANDS_IN_PRODUCTION was set; the production .env carries that key.
+ * In production, Laravel's migrate:fresh, migrate:refresh, migrate:reset, migrate:rollback and db:wipe commands
+ * refuse to run unless ALLOW_DESTRUCTIVE_COMMANDS_IN_PRODUCTION is true. Normal production state is false or undeclared.
+ * Production's .env leaves the key out: set it only for a deliberate one-off, then remove it.
  */
 class ProductionDestructiveCommandGuardTest extends TestCase
 {
