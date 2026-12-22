@@ -9,6 +9,86 @@ use Symfony\Component\Process\Process;
 class DeployScriptsTest extends TestCase
 {
     /**
+     * The deploy scripts are for Debian and use GNU tools (`mv -T`, `find -printf`, `realpath -e`, `getent`), and the tests pick
+     * functions out with GNU sed's `\|`. On macOS, Homebrew's GNU tools go first on the PATH for this test only, so it
+     * behaves the same however it is started, and a Mac without them skips those tests and says what to install.
+     */
+    private const GNU_TOOLS = ['coreutils', 'findutils', 'gnu-sed'];
+
+    /**
+     * @var list<string>
+     */
+    private array $missingGnuTools = [];
+
+    /**
+     * @var array{getenv: string|false, env: string|null, server: string|null}|null
+     */
+    private ?array $savedPath = null;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        if (PHP_OS_FAMILY !== 'Darwin') {
+            return;
+        }
+
+        $brew = getenv('HOMEBREW_PREFIX') ?: '/opt/homebrew';
+        $dirs = [];
+
+        foreach (self::GNU_TOOLS as $tool) {
+            $dir = $brew.'/opt/'.$tool.'/libexec/gnubin';
+
+            if (is_dir($dir)) {
+                $dirs[] = $dir;
+            } else {
+                $this->missingGnuTools[] = $tool;
+            }
+        }
+
+        if ($this->missingGnuTools !== []) {
+            return;
+        }
+
+        // macOS has no getent at all. The helper only asks it whether the web group exists, which dscl can answer.
+        $dirs[] = $this->fakeBin('getent', '[ "${1:-}" = group ] && [ -n "${2:-}" ] && dscl . -read "/Groups/$2" >/dev/null 2>&1');
+
+        // Symfony Process passes on $_ENV, and getenv() for the names $_SERVER holds, so all three are set.
+        $this->savedPath = ['getenv' => getenv('PATH'), 'env' => $_ENV['PATH'] ?? null, 'server' => $_SERVER['PATH'] ?? null];
+        $path = implode(':', $dirs).':'.getenv('PATH');
+        putenv('PATH='.$path);
+        $_ENV['PATH'] = $_SERVER['PATH'] = $path;
+    }
+
+    protected function tearDown(): void
+    {
+        if ($this->savedPath !== null) {
+            putenv($this->savedPath['getenv'] === false ? 'PATH' : 'PATH='.$this->savedPath['getenv']);
+
+            if ($this->savedPath['env'] === null) {
+                unset($_ENV['PATH']);
+            } else {
+                $_ENV['PATH'] = $this->savedPath['env'];
+            }
+
+            if ($this->savedPath['server'] === null) {
+                unset($_SERVER['PATH']);
+            } else {
+                $_SERVER['PATH'] = $this->savedPath['server'];
+            }
+        }
+
+        parent::tearDown();
+    }
+
+    private function needsGnuTools(): void
+    {
+        if ($this->missingGnuTools !== []) {
+            $this->markTestSkipped('On macOS this needs GNU tools: brew install '.implode(' ', $this->missingGnuTools));
+        }
+    }
+
+    /**
      * @return array<string, array{string}>
      */
     public static function scripts(): array
@@ -237,6 +317,7 @@ class DeployScriptsTest extends TestCase
 
     public function test_the_code_cache_is_readable_by_the_web_group_and_writable_by_nobody_else(): void
     {
+        $this->needsGnuTools();
         [$root, $bin, $group] = $this->permissionTree();
         $path = $bin.':'.getenv('PATH');
 
@@ -257,6 +338,7 @@ class DeployScriptsTest extends TestCase
 
     public function test_storage_is_private_and_public_assets_stay_readable(): void
     {
+        $this->needsGnuTools();
         [$root, $bin, $group] = $this->permissionTree();
         $path = $bin.':'.getenv('PATH');
 
@@ -297,6 +379,7 @@ class DeployScriptsTest extends TestCase
      */
     private function rollBack(string $failing = '', string $releaseId = 'r1'): array
     {
+        $this->needsGnuTools();
         $root = sys_get_temp_dir().'/rollback-'.bin2hex(random_bytes(6));
 
         foreach (['r1', 'r2'] as $release) {
@@ -467,6 +550,7 @@ class DeployScriptsTest extends TestCase
      */
     private function helperSite(): array
     {
+        $this->needsGnuTools();
         $root = sys_get_temp_dir().'/helper-site-'.bin2hex(random_bytes(6));
         mkdir($root.'/shared/storage/app', 0777, true);
         mkdir($root.'/releases/r1/bootstrap/cache', 0777, true);
