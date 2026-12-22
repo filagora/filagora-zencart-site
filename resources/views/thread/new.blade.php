@@ -16,9 +16,9 @@
 
         @include('forum.partials.breadcrumb', ['forum' => $forum, 'forumUrl' => route('forums.show', $forum), 'current' => 'New Thread'])
 
-        <header class="mb-5">
-            <h1 class="ui-page-title">Start New Thread</h1>
-            <p class="ui-page-subtitle mt-2">Create a new discussion in "{{ $decodedForumName }}".</p>
+        <header class="mb-4 border border-[#d8dce2] bg-white p-4">
+            <h1 class="text-3xl font-semibold text-[#0f2133]">Start New Thread</h1>
+            <p class="mt-2 text-sm text-[#5c6570]">Create a new discussion in "{{ $decodedForumName }}".</p>
         </header>
 
         {{-- The forum search is left out here (#106); the shortcut links stay. --}}
@@ -34,7 +34,7 @@
             <div class="mb-3 rounded-surface border border-[#f1b6bc] bg-[#fff1f2] px-3 py-2 text-sm text-[#9f2230]" role="alert" aria-live="assertive">{{ $errors->first() }}</div>
         @endif
 
-        <form method="post" action="{{ route('threads.create', $forum) }}" enctype="multipart/form-data" class="grid max-w-[900px] gap-2 rounded-surface border border-[#d8dce2] bg-white p-4" data-lock-on-submit>
+        <form method="post" action="{{ route('threads.create', $forum) }}" enctype="multipart/form-data" class="grid gap-2 rounded-surface border border-[#d8dce2] bg-white p-4" data-lock-on-submit>
             @csrf
             <p id="thread-create-required-help" class="text-sm text-[#5c6570]">Fields marked “(required)” must be completed.</p>
 

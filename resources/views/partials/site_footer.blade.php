@@ -1,11 +1,5 @@
 <footer class="site-footer border-t text-[color:var(--color-site-ink)]">
     <div class="mx-auto max-w-[1220px] px-6 py-8 md:px-10">
-        <div class="mb-4 flex flex-col gap-3 md:flex-row md:items-end md:justify-between">
-            <div class="max-w-[540px]">
-                <p class="ui-eyebrow">{{ $footerEyebrow ?? 'Built for Independent Commerce' }}</p>
-            </div>
-        </div>
-
         <div class="site-footer-columns grid gap-8 md:grid-cols-2">
             @if(($footerGithubBlockHtml ?? '') !== '')
                 {!! $footerGithubBlockHtml !!}

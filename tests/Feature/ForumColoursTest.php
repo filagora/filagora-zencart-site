@@ -31,7 +31,7 @@ class ForumColoursTest extends TestCase
     {
         $show = (string) file_get_contents(resource_path('views/thread/show.blade.php'));
 
-        $this->assertStringContainsString('<section id="reply" class="mt-4 max-w-[900px] rounded-surface border', $show);
+        $this->assertStringContainsString('<section id="reply" class="mt-4 rounded-surface border', $show);
         $this->assertStringContainsString('border-[#a9cfae] bg-[#e1f2e3]', $show);
         $this->assertMatchesRegularExpression('/\$menuItemClass = \'[^\']*text-\[#0b5cad\][^\']*hover:underline/', $show);
         $this->assertStringNotContainsString('hover:bg-[#f7e8df]', $show);
@@ -41,7 +41,17 @@ class ForumColoursTest extends TestCase
     {
         $list = (string) file_get_contents(resource_path('views/forum/partials/thread_list.blade.php'));
 
-        $this->assertStringContainsString("'bg-[#fcffcd]'", $list);
+        $this->assertStringContainsString("'bg-[#fdf7da]'", $list);
         $this->assertStringNotContainsString('#fff8f3', $list);
+    }
+
+    public function test_the_reply_and_new_thread_forms_are_full_width_and_new_thread_has_a_boxed_title(): void
+    {
+        $new = (string) file_get_contents(resource_path('views/thread/new.blade.php'));
+        $show = (string) file_get_contents(resource_path('views/thread/show.blade.php'));
+
+        $this->assertStringNotContainsString('max-w-[900px]', $new);
+        $this->assertStringNotContainsString('max-w-[900px]', $show);
+        $this->assertStringContainsString('<header class="mb-4 border border-[#d8dce2] bg-white p-4">', $new);
     }
 }

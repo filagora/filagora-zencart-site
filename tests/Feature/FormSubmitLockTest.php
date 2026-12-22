@@ -42,7 +42,7 @@ class FormSubmitLockTest extends TestCase
         $response->assertOk();
         $response->assertSee('data-form-submit-lock-overlay', false);
         $response->assertSee(
-            'action="'.e(route('threads.create', $thread->forum)).'" enctype="multipart/form-data" class="grid max-w-[900px] gap-2 rounded-surface border border-[#d8dce2] bg-white p-4" data-lock-on-submit',
+            'action="'.e(route('threads.create', $thread->forum)).'" enctype="multipart/form-data" class="grid gap-2 rounded-surface border border-[#d8dce2] bg-white p-4" data-lock-on-submit',
             false
         );
     }
