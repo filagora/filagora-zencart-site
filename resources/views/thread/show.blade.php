@@ -25,7 +25,7 @@
         $threadActionButtonClass = 'inline-flex items-center rounded-control border border-[#d8dce2] bg-white px-3 py-2 text-sm font-semibold text-[#0f2133] transition hover:border-[#b9a68d] hover:text-[#8f3f1f] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#8f3f1f]';
         $threadPrimaryActionClass = 'inline-flex items-center rounded-control border border-[#933c1f] bg-[#933c1f] px-3 py-2 text-sm font-semibold text-white transition hover:bg-[#7f3219] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#8f3f1f]';
         $threadPinBadgeClass = 'inline-flex items-center rounded-pill border border-[#933c1f] bg-[#f7e8df] px-2 py-0.5 text-[11px] font-semibold uppercase tracking-[0.03em] text-[#933c1f]';
-        $menuItemClass = 'block w-full cursor-pointer rounded-control px-2 py-1.5 text-left text-sm font-medium text-[#0f2133] transition hover:bg-[#f7e8df] hover:text-[#8f3f1f] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[#8f3f1f]';
+        $menuItemClass = 'block w-full cursor-pointer rounded-control px-2 py-1.5 text-left text-sm font-medium text-[#0b5cad] transition hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[#8f3f1f]';
         $menuHeadingClass = 'px-2 pt-2 pb-1 text-[11px] font-semibold uppercase tracking-[0.04em] text-[#5c6570]';
         $menuSummaryClass = 'inline-flex cursor-pointer list-none items-center rounded-control border border-[#d8dce2] bg-white px-3 py-2 text-sm font-semibold text-[#0f2133] transition hover:border-[#b9a68d] hover:text-[#8f3f1f] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#8f3f1f] [&::-webkit-details-marker]:hidden';
         $threadStatusClass = 'mb-3 border border-[#b9d6bd] bg-[#f1fbf2] px-3 py-2 text-sm text-[#1f5130]';
@@ -359,7 +359,7 @@
             ['👎', ':thumbsdown:', 'Insert smiley 👎'],
         ];
     @endphp
-    <section id="reply" class="mt-4 border border-[#d8dce2] bg-white p-4" @if(!$showReplyComposer) hidden @endif>
+    <section id="reply" class="mt-4 max-w-[900px] rounded-surface border border-[#d8dce2] bg-white p-4" @if(!$showReplyComposer) hidden @endif>
         <h2 class="text-xl font-semibold text-[#0f2133]">Post Reply</h2>
             <form method="post" action="{{ route('threads.reply', $thread) }}" enctype="multipart/form-data" data-lock-on-submit>
                 @csrf
@@ -416,7 +416,7 @@
                 @endif
 
                 @unless($isSubscribed ?? false)
-                <label class="mt-3 flex items-center gap-3 rounded-surface border border-[#cabca8] bg-[#f7e8df] px-3.5 py-3 text-base font-bold text-[#0f2133]">
+                <label class="mt-3 flex items-center gap-3 rounded-surface border border-[#a9cfae] bg-[#e1f2e3] px-3.5 py-3 text-base font-bold text-[#0f2133]">
                     <input type="hidden" name="subscribe" value="0">
                     <input
                         class="h-5 w-5 shrink-0 rounded-control border-[#933c1f] text-[#933c1f] focus:ring-[#8f3f1f]"

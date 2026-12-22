@@ -57,7 +57,7 @@
                 : null;
             $isSubscribed = in_array($thread->id, $subscribedThreadIds ?? [], true);
         @endphp
-        <article class="border-t border-[#d8dce2] first:border-t-0 {{ $thread->is_pinned ? 'bg-[#fff8f3]' : 'bg-white' }}" data-thread-id="{{ $thread->id }}">
+        <article class="border-t border-[#d8dce2] first:border-t-0 {{ $thread->is_pinned ? 'bg-[#fcffcd]' : 'bg-white' }}" data-thread-id="{{ $thread->id }}">
             <div class="grid gap-2 px-3 py-2.5 md:grid-cols-[minmax(0,1.9fr)_7rem_15rem] md:items-start md:gap-4">
                 <div class="min-w-0">
                     <div class="flex items-start gap-3">

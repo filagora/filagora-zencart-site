@@ -26,4 +26,22 @@ class ForumColoursTest extends TestCase
         $this->assertStringNotContainsString('#f8f6f1', $new);
         $this->assertStringContainsString('bg-[#e1f2e3]', $new);
     }
+
+    public function test_reply_form_matches_the_new_thread_form_and_menu_items_are_blue_links(): void
+    {
+        $show = (string) file_get_contents(resource_path('views/thread/show.blade.php'));
+
+        $this->assertStringContainsString('<section id="reply" class="mt-4 max-w-[900px] rounded-surface border', $show);
+        $this->assertStringContainsString('border-[#a9cfae] bg-[#e1f2e3]', $show);
+        $this->assertMatchesRegularExpression('/\$menuItemClass = \'[^\']*text-\[#0b5cad\][^\']*hover:underline/', $show);
+        $this->assertStringNotContainsString('hover:bg-[#f7e8df]', $show);
+    }
+
+    public function test_pinned_threads_are_pale_yellow(): void
+    {
+        $list = (string) file_get_contents(resource_path('views/forum/partials/thread_list.blade.php'));
+
+        $this->assertStringContainsString("'bg-[#fcffcd]'", $list);
+        $this->assertStringNotContainsString('#fff8f3', $list);
+    }
 }
