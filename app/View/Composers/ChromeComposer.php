@@ -84,18 +84,6 @@ class ChromeComposer
     }
 
     /**
-     * The line above the footer columns: the words of the reusable Raw HTML block `footer_eyebrow`,
-     * or the usual line when there is no such block.
-     */
-    private function footerEyebrow(): string
-    {
-        $html = $this->cms->publishedReusableBlock('footer_eyebrow')?->data['html'] ?? '';
-        $text = trim(html_entity_decode(strip_tags((string) $html), ENT_QUOTES | ENT_HTML5));
-
-        return $text !== '' ? $text : 'Built for Independent Commerce';
-    }
-
-    /**
      * A footer slot holds Raw HTML as a rule, drawn as it is. A block of any other type (an Image, say)
      * has no `html`, so the page draws it as it would draw it in a page.
      */
@@ -141,7 +129,6 @@ class ChromeComposer
             'footerLegalMenuItems' => $this->cms->navigationItems('footer_legal'),
             'footerUsefulMenuTitle' => $this->cms->navigationTitle('footer_useful'),
             'footerLegalMenuTitle' => $this->cms->navigationTitle('footer_legal'),
-            'footerEyebrow' => $this->footerEyebrow(),
             'footerGithubBlockHtml' => $githubHtml,
             'footerGithubBlock' => $this->footerBlockOfOtherType($githubBlock),
             'footerNewsletterBlockHtml' => is_array($newsletterBlock?->data) ? (string) ($newsletterBlock->data['html'] ?? '') : '',

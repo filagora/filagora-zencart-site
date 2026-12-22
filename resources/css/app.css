@@ -1078,11 +1078,6 @@ body {
     --color-site-brand-text: #3d1a00;
 }
 
-/* The eyebrow is orange (planning site #91), the darker shade so it still reads on the grey. */
-.site-footer .ui-eyebrow {
-    color: #9a3b02;
-}
-
 /* On a wide screen the columns share the row, however wide each one's content is (planning site #91). */
 @media (min-width: 80rem) {
     .site-footer-columns {

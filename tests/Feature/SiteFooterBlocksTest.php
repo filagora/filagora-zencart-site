@@ -114,13 +114,14 @@ class SiteFooterBlocksTest extends TestCase
         }
     }
 
-    public function test_the_eyebrow_is_the_usual_line_until_a_block_replaces_it(): void
+    public function test_the_footer_has_no_eyebrow_line_even_when_a_footer_eyebrow_block_exists(): void
     {
-        $this->get(route('about'))->assertOk()->assertSee('<p class="ui-eyebrow">Built for Independent Commerce</p>', false);
+        $this->footerBlock('footer_eyebrow', '<p>Our shop</p>');
 
-        $this->footerBlock('footer_eyebrow', '<p>Our shop &amp; yours</p>');
-
-        $this->get(route('about'))->assertOk()->assertSee('<p class="ui-eyebrow">Our shop &amp; yours</p>', false);
+        $this->get(route('about'))->assertOk()
+            ->assertDontSee('Built for Independent Commerce')
+            ->assertDontSee('Our shop')
+            ->assertDontSee('ui-eyebrow">Our shop', false);
     }
 
     public function test_an_image_in_a_footer_slot_takes_a_narrow_column(): void

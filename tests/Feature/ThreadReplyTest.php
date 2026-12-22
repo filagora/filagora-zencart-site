@@ -265,7 +265,7 @@ class ThreadReplyTest extends TestCase
 
         $response->assertOk();
         $response->assertSee('class="mb-4 border border-[#d8dce2] bg-white p-4"', false);
-        $response->assertSee('class="mt-4 max-w-[900px] rounded-surface border border-[#d8dce2] bg-white p-4"', false);
+        $response->assertSee('class="mt-4 rounded-surface border border-[#d8dce2] bg-white p-4"', false);
         $response->assertSee('class="scroll-mt-[calc(var(--site-header-h,100px)+12px)] overflow-hidden border border-[#d8dce2] bg-white md:scroll-mt-[calc(var(--site-header-h,180px)+12px)]"', false);
     }
 

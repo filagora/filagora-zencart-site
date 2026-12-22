@@ -359,7 +359,7 @@
             ['👎', ':thumbsdown:', 'Insert smiley 👎'],
         ];
     @endphp
-    <section id="reply" class="mt-4 max-w-[900px] rounded-surface border border-[#d8dce2] bg-white p-4" @if(!$showReplyComposer) hidden @endif>
+    <section id="reply" class="mt-4 rounded-surface border border-[#d8dce2] bg-white p-4" @if(!$showReplyComposer) hidden @endif>
         <h2 class="text-xl font-semibold text-[#0f2133]">Post Reply</h2>
             <form method="post" action="{{ route('threads.reply', $thread) }}" enctype="multipart/form-data" data-lock-on-submit>
                 @csrf

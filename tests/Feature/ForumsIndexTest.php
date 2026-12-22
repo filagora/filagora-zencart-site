@@ -1063,7 +1063,7 @@ class ForumsIndexTest extends TestCase
             ->assertDontSee('text-2xl font-semibold', false);
     }
 
-    public function test_thread_pagination_summary_can_be_toggled_off_via_config(): void
+    public function test_thread_pagination_is_plain_text_links_with_no_box(): void
     {
         $group = ForumGroup::query()->create([
             'name' => 'General',
@@ -1083,15 +1083,13 @@ class ForumsIndexTest extends TestCase
             ]);
         }
 
-        config()->set('features.thread_pagination_summary', true);
         $this->get(route('forums.show', $forum))
             ->assertOk()
-            ->assertSee('Page 1 of 2');
-
-        config()->set('features.thread_pagination_summary', false);
-        $this->get(route('forums.show', $forum))
-            ->assertOk()
-            ->assertDontSee('Page 1 of 2');
+            ->assertSee('aria-label="Thread list pagination"', false)
+            ->assertSee('aria-label="Next page"', false)
+            ->assertSee('aria-label="Last page"', false)
+            ->assertDontSee('Page 1 of 2')
+            ->assertDontSee('border border-[#d8dce2] bg-white p-3', false);
     }
 
     public function test_forum_and_thread_pages_are_available(): void
