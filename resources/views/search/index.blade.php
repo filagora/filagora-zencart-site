@@ -5,7 +5,7 @@
 Search
 @endsection
 
-@section('main_class', 'bg-[#dddddf]')
+@section('main_class', 'bg-white')
 
 @section('content')
     @php
@@ -57,14 +57,14 @@ Search
         @endif
 
         @if($query !== '' && !($searchWasSkipped ?? false) && $totalResults === 0)
-            <section class="mb-4 rounded-surface border border-[#cabca8] bg-[#ececed] p-4">
+            <section class="mb-4 rounded-surface border border-[#cabca8] bg-white p-4">
                 <div class="text-sm text-[#5c6570]">No results found.</div>
             </section>
         @endif
 
         @foreach($sections as $section)
             @if(!empty($section['items']))
-                <section class="mb-4 rounded-surface border border-[#cabca8] bg-[#ececed]">
+                <section class="mb-4 rounded-surface border border-[#cabca8] bg-white">
                     <header class="border-b border-[#d8d1c8] px-4 py-3">
                         <h2 class="text-xl font-semibold text-[#0f2133]">{{ $section['title'] }}</h2>
                     </header>

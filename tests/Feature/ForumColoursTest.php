@@ -2,6 +2,8 @@
 
 namespace Tests\Feature;
 
+use Illuminate\Pagination\LengthAwarePaginator;
+use Illuminate\Support\Facades\Blade;
 use Tests\TestCase;
 
 /**
@@ -53,5 +55,41 @@ class ForumColoursTest extends TestCase
         $this->assertStringNotContainsString('max-w-[900px]', $new);
         $this->assertStringNotContainsString('max-w-[900px]', $show);
         $this->assertStringContainsString('<header class="mb-4 border border-[#d8dce2] bg-white p-4">', $new);
+    }
+
+    public function test_forum_pages_are_white_and_post_links_are_the_dark_orange(): void
+    {
+        $layout = (string) file_get_contents(resource_path('views/layouts/main.blade.php'));
+        $edit = (string) file_get_contents(resource_path('views/post/edit.blade.php'));
+        $show = (string) file_get_contents(resource_path('views/thread/show.blade.php'));
+
+        $this->assertStringContainsString("@yield('main_class', 'bg-white')", $layout);
+        $this->assertStringNotContainsString('#dddddf', $edit);
+        $this->assertStringNotContainsString('#ececed', $edit);
+        $this->assertStringContainsString('[&_a]:text-[color:var(--color-site-brand-text-dark)]', $show);
+        $this->assertStringNotContainsString('[&_a]:text-[color:var(--color-site-brand-dark)]', $show);
+    }
+
+    public function test_the_pager_underlines_the_current_page_and_shows_arrow_icons(): void
+    {
+        $render = fn (int $page) => Blade::render(
+            "@include('partials.simple_pager', ['paginator' => \$p, 'label' => 'Pages'])",
+            ['p' => new LengthAwarePaginator([], 12, 1, $page, ['path' => '/forums/10'])]
+        );
+
+        $late = $render(9);
+        $this->assertMatchesRegularExpression('/aria-current="page">9</', $late);
+        $this->assertStringContainsString('font-bold underline', $late);
+        $this->assertStringContainsString('<svg', $late);
+        foreach (['>1<', '>8<', '>10<', '>11<', '>12<'] as $shown) {
+            $this->assertStringContainsString($shown, $late);
+        }
+        $this->assertStringNotContainsString('>5<', $late);
+
+        $middle = $render(5);
+        foreach (['>1<', '>4<', '>6<', '>12<'] as $shown) {
+            $this->assertStringContainsString($shown, $middle);
+        }
+        $this->assertStringNotContainsString('>2<', $middle);
     }
 }

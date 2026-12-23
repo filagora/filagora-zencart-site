@@ -74,7 +74,7 @@ class FormSubmitLockTest extends TestCase
         $response->assertOk();
         $response->assertSee('data-form-submit-lock-overlay', false);
         $response->assertSee(
-            'action="'.e(route('posts.update', $post)).'" enctype="multipart/form-data" class="rounded-surface border border-[#cabca8] bg-[#ececed] p-4" data-lock-on-submit',
+            'action="'.e(route('posts.update', $post)).'" enctype="multipart/form-data" class="rounded-surface border border-[#cabca8] bg-white p-4" data-lock-on-submit',
             false
         );
     }
