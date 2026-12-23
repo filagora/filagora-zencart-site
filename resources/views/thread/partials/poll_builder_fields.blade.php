@@ -41,7 +41,7 @@
             @php
                 $optionsData = (array) ($questionData['options'] ?? []);
             @endphp
-            <fieldset data-poll-question data-question-index="{{ $questionIndex }}" data-next-option-index="{{ count($optionsData) }}" class="grid gap-2 rounded-surface border border-[#cabca8] bg-[#ececed] p-3">
+            <fieldset data-poll-question data-question-index="{{ $questionIndex }}" data-next-option-index="{{ count($optionsData) }}" class="grid gap-2 rounded-surface border border-[#cabca8] bg-white p-3">
                 <label class="text-sm font-semibold text-[#5c6570]">Question {{ $loop->iteration }}</label>
                 <input
                     class="rounded-surface border border-[#cabca8] bg-white px-3 py-2 text-sm text-[#0f2133] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#8f3f1f]"
@@ -82,7 +82,7 @@
     <button type="button" class="justify-self-start rounded-surface border border-[#cabca8] bg-white px-3 py-2 text-sm font-semibold text-[#304458] hover:border-[#8f3f1f] hover:text-[#8f3f1f]" data-poll-add-question>Add question</button>
 
     <template data-poll-question-template>
-        <fieldset data-poll-question data-question-index="__QUESTION_INDEX__" data-next-option-index="2" class="grid gap-2 rounded-surface border border-[#cabca8] bg-[#ececed] p-3">
+        <fieldset data-poll-question data-question-index="__QUESTION_INDEX__" data-next-option-index="2" class="grid gap-2 rounded-surface border border-[#cabca8] bg-white p-3">
             <label class="text-sm font-semibold text-[#5c6570]">Question</label>
             <input
                 class="rounded-surface border border-[#cabca8] bg-white px-3 py-2 text-sm text-[#0f2133] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#8f3f1f]"

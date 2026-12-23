@@ -4,11 +4,11 @@
 {{ __('profile.email_preferences.updated_title') }}
 @endsection
 
-@section('main_class', 'bg-[#dddddf]')
+@section('main_class', 'bg-white')
 
 @section('content')
     <div class="mx-auto max-w-[760px] px-6 py-10 md:px-10">
-        <section class="rounded-surface border border-[#cabca8] bg-[#ececed] p-5">
+        <section class="rounded-surface border border-[#cabca8] bg-white p-5">
             <h1 class="text-2xl font-semibold text-[#0f2133]">{{ __('profile.email_preferences.updated_title') }}</h1>
             <p class="mt-2 text-sm text-[#5c6570]">{{ __('profile.email_preferences.updated_message', ['label' => $label]) }}</p>
 

@@ -84,7 +84,7 @@
                             <strong>{{ $sender?->username ?? $sender?->name ?? $sender?->email ?? 'Unknown' }}</strong>
                             · {{ \App\Support\LocalTime::format($message->created_at) }}
                         </p>
-                        <div class="forum-rendered-content mt-2 whitespace-normal [overflow-wrap:anywhere] [&_a]:font-semibold [&_a]:underline-offset-2 [&_a]:text-[color:var(--color-site-brand-dark)] [&_a:hover]:underline [&_a:hover]:text-[color:var(--color-site-brand-text)] [&_code]:font-mono [&_code]:text-[0.92em] [&_pre]:my-2.5 [&_pre]:overflow-x-auto [&_pre]:whitespace-pre-wrap [&_pre]:break-words [&_pre]:rounded-surface [&_pre]:border [&_pre]:border-[#cabca8] [&_pre]:bg-[#e6eaef] [&_pre]:px-3.5 [&_pre]:py-3 [&_pre]:leading-[1.45]">{!! $contentRenderer->render($message->body) !!}</div>
+                        <div class="forum-rendered-content mt-2 whitespace-normal [overflow-wrap:anywhere] [&_a]:font-semibold [&_a]:underline-offset-2 [&_a]:text-[color:var(--color-site-brand-text-dark)] [&_a:hover]:underline [&_a:hover]:text-[color:var(--color-site-brand-text)] [&_code]:font-mono [&_code]:text-[0.92em] [&_pre]:my-2.5 [&_pre]:overflow-x-auto [&_pre]:whitespace-pre-wrap [&_pre]:break-words [&_pre]:rounded-surface [&_pre]:border [&_pre]:border-[#cabca8] [&_pre]:bg-[#e6eaef] [&_pre]:px-3.5 [&_pre]:py-3 [&_pre]:leading-[1.45]">{!! $contentRenderer->render($message->body) !!}</div>
                     </article>
                 @endforeach
             </div>

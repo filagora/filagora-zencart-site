@@ -1,7 +1,7 @@
 @extends('layouts.main')
 
 @section('title', 'Edit Post')
-@section('main_class', 'bg-[#dddddf]')
+@section('main_class', 'bg-white')
 
 @section('content')
     <div class="mx-auto max-w-[1100px] px-6 py-8 md:px-10">
@@ -24,14 +24,14 @@
             </div>
         @endif
 
-        <form method="post" action="{{ route('posts.update', $post) }}" enctype="multipart/form-data" class="rounded-surface border border-[#cabca8] bg-[#ececed] p-4" data-lock-on-submit>
+        <form method="post" action="{{ route('posts.update', $post) }}" enctype="multipart/form-data" class="rounded-surface border border-[#cabca8] bg-white p-4" data-lock-on-submit>
             @csrf
             @method('PUT')
             <input type="hidden" name="return_to" value="{{ $returnTo }}">
             <p id="post-edit-required-help" class="text-sm text-[#5c6570]">Fields marked “(required)” must be completed.</p>
 
             <label for="post-body" class="text-sm font-semibold text-[#5c6570]">Post Body (required)</label>
-            <div class="mt-2 overflow-hidden rounded-control border border-[#cabca8] bg-[#ececed]">
+            <div class="mt-2 overflow-hidden rounded-control border border-[#cabca8] bg-white">
                 <x-markdown-toolbar target="post-body" />
                 <div class="grid md:grid-cols-[minmax(0,1fr)_136px]">
                     <textarea
@@ -79,7 +79,7 @@
 
             <label for="post-attachments" class="mt-4 inline-flex text-sm font-semibold text-[#5c6570]">Add attachments (optional)</label>
             <input
-                class="mt-1 w-full rounded-surface border border-[#cabca8] bg-[#ececed] px-3 py-2.5 text-sm text-[#0f2133] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#8f3f1f]"
+                class="mt-1 w-full rounded-surface border border-[#cabca8] bg-white px-3 py-2.5 text-sm text-[#0f2133] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#8f3f1f]"
                 id="post-attachments"
                 type="file"
                 name="attachments[]"

@@ -1,7 +1,7 @@
 @extends('layouts.main')
 
 @section('title', 'Member Posts')
-@section('main_class', 'bg-[#dddddf]')
+@section('main_class', 'bg-white')
 
 @section('content')
     @php

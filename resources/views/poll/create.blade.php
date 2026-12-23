@@ -1,7 +1,7 @@
 @extends('layouts.main')
 
 @section('title', 'Add Poll')
-@section('main_class', 'bg-[#dddddf]')
+@section('main_class', 'bg-white')
 
 @section('content')
     @php
@@ -23,7 +23,7 @@
             <div class="mb-3 rounded-surface border border-[#f1b6bc] bg-[#fff1f2] px-3 py-2 text-sm text-[#9f2230]" role="alert" aria-live="assertive">{{ $errors->first() }}</div>
         @endif
 
-        <form method="post" action="{{ route('threads.poll.store', $thread) }}" class="grid max-w-[900px] gap-4 rounded-surface border border-[#cabca8] bg-[#ececed] p-4">
+        <form method="post" action="{{ route('threads.poll.store', $thread) }}" class="grid max-w-[900px] gap-4 rounded-surface border border-[#cabca8] bg-white p-4">
             @csrf
 
             @include('thread.partials.poll_builder_fields')
