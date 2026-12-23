@@ -101,7 +101,7 @@ class PluginMailTest extends TestCase
         Notification::assertSentOnDemand(PluginMailNotification::class, function (PluginMailNotification $mail, array $channels, object $notifiable): bool {
             $message = $mail->toMail($notifiable);
 
-            return $message->subject === '[Plugin release] Admin Audit Trail v1.1.0 by audit_author'
+            return $message->subject === '[Plugin:Update] Admin Audit Trail v1.1.0 by audit_author'
                 && $this->preheader($message) === 'audit_author submitted new release: Admin Audit Trail v1.1.0 - Fixes the export.';
         });
     }
@@ -177,8 +177,8 @@ class PluginMailTest extends TestCase
 
         $submittedHtml = html_entity_decode((string) $submitted->render());
 
-        $this->assertSame('[Plugin Reported] #'.$report->id.' Admin Audit Trail by the_reporter', $submitted->subject);
-        $this->assertSame('[Plugin Reported] #'.$report->id.' Admin Audit Trail by the_reporter - It phones home.', $this->preheader($submitted));
+        $this->assertSame('[Plugin:Flagged] #'.$report->id.' Admin Audit Trail by the_reporter', $submitted->subject);
+        $this->assertSame('[Plugin:Flagged] #'.$report->id.' Admin Audit Trail by the_reporter - It phones home.', $this->preheader($submitted));
         $this->assertStringContainsString('Reporter: the_reporter', $submittedHtml);
         $this->assertStringContainsString('Reason: It **phones** home.', $submittedHtml);
         $this->assertStringContainsString('Release: 1.0.0', $submittedHtml);
