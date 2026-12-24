@@ -108,6 +108,7 @@ class PluginSubmissionController extends Controller
         $mode = $this->supportThreadMode($request);
 
         $validated = $request->validate([
+            'accept_terms' => ['accepted'],
             'name' => ['required', 'string', 'max:180'],
             'plugin_type_id' => ['required', 'integer', Rule::exists(Models::class('type'), 'id')],
             'description' => ['nullable', 'string'],

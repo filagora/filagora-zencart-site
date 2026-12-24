@@ -30,6 +30,7 @@ class PluginArchiveCheckTest extends TestCase
         $version = ZcVersion::query()->create(['version' => '2.0.0', 'is_active' => true, 'position' => 10]);
 
         $submit = fn (string $name, UploadedFile $file) => $this->actingAs($user)->post(route('plugins.store'), [
+            'accept_terms' => '1',
             'name' => $name,
             'plugin_type_id' => $type->id,
             'description' => 'A plugin',
@@ -83,6 +84,7 @@ class PluginArchiveCheckTest extends TestCase
         $zip->close();
 
         $this->actingAs($user)->post(route('plugins.store'), [
+            'accept_terms' => '1',
             'name' => 'Tangled Plugin',
             'plugin_type_id' => $type->id,
             'release_version' => '1.0.0',

@@ -50,6 +50,7 @@ class PluginSubmissionTest extends TestCase
             'position' => 10,
         ]);
         $response = $this->actingAs($user)->post(route('plugins.store'), [
+            'accept_terms' => '1',
             'name' => 'Stripe Gateway',
             'plugin_type_id' => $type->id,
             'description' => 'Stripe integration',
@@ -148,6 +149,7 @@ class PluginSubmissionTest extends TestCase
         ]);
 
         $response = $this->actingAs($user)->post(route('plugins.store'), [
+            'accept_terms' => '1',
             'name' => 'Trusted Stripe Gateway',
             'plugin_type_id' => $type->id,
             'description' => 'Trusted Stripe integration',
@@ -194,6 +196,7 @@ class PluginSubmissionTest extends TestCase
         $manifestEntry = 'zc_plugins/ManifestWidget/v1.0.0/manifest.php';
 
         $response = $this->actingAs($user)->post(route('plugins.store'), [
+            'accept_terms' => '1',
             'name' => 'Manifest Widget',
             'plugin_type_id' => $type->id,
             'release_version' => '1.0.0',
@@ -229,6 +232,7 @@ class PluginSubmissionTest extends TestCase
         $manifestEntry = 'zc_plugins/PendingWidget/v1.0.0/manifest.php';
 
         $response = $this->actingAs($user)->post(route('plugins.store'), [
+            'accept_terms' => '1',
             'name' => 'Pending Widget',
             'plugin_type_id' => $type->id,
             'release_version' => '1.0.0',
@@ -274,6 +278,7 @@ class PluginSubmissionTest extends TestCase
         ]);
 
         $response = $this->actingAs($user)->post(route('plugins.store'), [
+            'accept_terms' => '1',
             'name' => 'Auto Thread Plugin',
             'plugin_type_id' => $type->id,
             'create_support_thread' => '1',
@@ -304,6 +309,7 @@ class PluginSubmissionTest extends TestCase
         [$user, $type, $supportForum] = $this->pluginSubmitFixtures('custom-title');
 
         $response = $this->actingAs($user)->post(route('plugins.store'), [
+            'accept_terms' => '1',
             'name' => 'Custom Title Plugin',
             'plugin_type_id' => $type->id,
             'support_thread_mode' => 'create',
@@ -329,6 +335,7 @@ class PluginSubmissionTest extends TestCase
         [$user, $type, $supportForum] = $this->pluginSubmitFixtures('blank-title');
 
         $response = $this->actingAs($user)->post(route('plugins.store'), [
+            'accept_terms' => '1',
             'name' => 'Blank Title Plugin',
             'plugin_type_id' => $type->id,
             'support_thread_mode' => 'create',
@@ -351,6 +358,7 @@ class PluginSubmissionTest extends TestCase
         [$user, $type, $supportForum] = $this->pluginSubmitFixtures('long-title');
 
         $this->actingAs($user)->post(route('plugins.store'), [
+            'accept_terms' => '1',
             'name' => 'Long Title Plugin',
             'plugin_type_id' => $type->id,
             'support_thread_mode' => 'create',
@@ -371,6 +379,7 @@ class PluginSubmissionTest extends TestCase
         $name = 'A Plugin Whose Name Goes On And On Well Past The Seventy Characters Allowed';
 
         $this->actingAs($user)->post(route('plugins.store'), [
+            'accept_terms' => '1',
             'name' => $name,
             'plugin_type_id' => $type->id,
             'support_thread_mode' => 'create',
@@ -393,6 +402,7 @@ class PluginSubmissionTest extends TestCase
 
         // The zip's version folder says 2.0.0, the form says 1.0.0: the release is refused.
         $refusedPayload = [
+            'accept_terms' => '1',
             'name' => 'Refused First Plugin',
             'plugin_type_id' => $type->id,
             'support_thread_mode' => 'create',
@@ -425,6 +435,7 @@ class PluginSubmissionTest extends TestCase
         $supportForum->forceFill(['is_read_only' => true])->save();
 
         $response = $this->actingAs($user)->post(route('plugins.store'), [
+            'accept_terms' => '1',
             'name' => 'Thread Denied Plugin',
             'plugin_type_id' => $type->id,
             'support_thread_mode' => 'create',
@@ -468,6 +479,7 @@ class PluginSubmissionTest extends TestCase
         ]);
 
         $payload = [
+            'accept_terms' => '1',
             'name' => 'Resubmitted Plugin',
             'plugin_type_id' => $type->id,
             'create_support_thread' => '1',
@@ -537,6 +549,7 @@ class PluginSubmissionTest extends TestCase
         ]);
 
         $this->actingAs($user)->post(route('plugins.store'), [
+            'accept_terms' => '1',
             'name' => 'Moderated Thread Plugin',
             'plugin_type_id' => $type->id,
             'create_support_thread' => '1',
@@ -577,6 +590,7 @@ class PluginSubmissionTest extends TestCase
         ]);
 
         $response = $this->actingAs($user)->from(route('plugins.submit'))->post(route('plugins.store'), [
+            'accept_terms' => '1',
             'name' => 'Ineligible Forum Plugin',
             'plugin_type_id' => $type->id,
             'create_support_thread' => '1',
@@ -604,6 +618,7 @@ class PluginSubmissionTest extends TestCase
         ]);
 
         $response = $this->actingAs($user)->from(route('plugins.submit'))->post(route('plugins.store'), [
+            'accept_terms' => '1',
             'name' => 'Missing Forum Plugin',
             'plugin_type_id' => $type->id,
             'create_support_thread' => '1',
@@ -675,6 +690,7 @@ class PluginSubmissionTest extends TestCase
         ]);
 
         $this->actingAs($user)->post(route('plugins.store'), [
+            'accept_terms' => '1',
             'name' => 'Scan Queue Plugin',
             'plugin_type_id' => $type->id,
             'release_version' => '1.0.0',
@@ -707,6 +723,7 @@ class PluginSubmissionTest extends TestCase
 
         // A file php -l fails is refused at upload (planning site #260), naming the file and line.
         $this->actingAs($user)->post(route('plugins.store'), [
+            'accept_terms' => '1',
             'name' => 'Broken PHP Plugin',
             'plugin_type_id' => $type->id,
             'release_version' => '1.0.0',
@@ -772,6 +789,7 @@ class PluginSubmissionTest extends TestCase
         // A dangerous function is for the async scan to flag/quarantine — the
         // upload itself still succeeds.
         $this->actingAs($user)->post(route('plugins.store'), [
+            'accept_terms' => '1',
             'name' => 'Dangerous Fn Plugin',
             'plugin_type_id' => $type->id,
             'release_version' => '1.0.0',
@@ -798,6 +816,7 @@ class PluginSubmissionTest extends TestCase
         ]);
 
         $response = $this->actingAs($user)->from(route('plugins.submit'))->post(route('plugins.store'), [
+            'accept_terms' => '1',
             'name' => 'Traversal Plugin',
             'plugin_type_id' => $type->id,
             'release_version' => '1.0.0',
@@ -827,6 +846,7 @@ class PluginSubmissionTest extends TestCase
         ]);
 
         $response = $this->actingAs($user)->from(route('plugins.submit'))->post(route('plugins.store'), [
+            'accept_terms' => '1',
             'name' => 'Oversized Plugin',
             'plugin_type_id' => $type->id,
             'release_version' => '1.0.0',
@@ -851,6 +871,7 @@ class PluginSubmissionTest extends TestCase
         ]);
 
         $response = $this->post(route('plugins.store'), [
+            'accept_terms' => '1',
             'name' => 'Guest Attempt',
             'plugin_type_id' => $type->id,
             'release_version' => '1.0.0',
@@ -878,6 +899,7 @@ class PluginSubmissionTest extends TestCase
 
         $this->actingAs($user)
             ->post(route('plugins.store'), [
+                'accept_terms' => '1',
                 'name' => 'Unverified Attempt',
                 'plugin_type_id' => $type->id,
                 'release_version' => '1.0.0',
@@ -1024,6 +1046,7 @@ class PluginSubmissionTest extends TestCase
         ]);
 
         $response = $this->actingAs($user)->from(route('plugins.submit'))->post(route('plugins.store'), [
+            'accept_terms' => '1',
             'name' => 'Bad Upload',
             'plugin_type_id' => $type->id,
             'release_version' => '1.0.0',
@@ -1070,6 +1093,7 @@ class PluginSubmissionTest extends TestCase
         ]);
 
         $response = $this->actingAs($viewer)->from(route('plugins.submit'))->post(route('plugins.store'), [
+            'accept_terms' => '1',
             'name' => 'Hidden Support Thread Attempt',
             'plugin_type_id' => $type->id,
             'forum_thread_id' => $hiddenThread->id,
@@ -1126,6 +1150,7 @@ class PluginSubmissionTest extends TestCase
         ]);
 
         $response = $this->actingAs($user)->post(route('plugins.store'), [
+            'accept_terms' => '1',
             'name' => 'URL Linked Plugin',
             'plugin_type_id' => $type->id,
             'support_thread_mode' => 'url',
@@ -1156,6 +1181,7 @@ class PluginSubmissionTest extends TestCase
         ]);
 
         $response = $this->actingAs($user)->from(route('plugins.submit'))->post(route('plugins.store'), [
+            'accept_terms' => '1',
             'name' => 'External URL Plugin',
             'plugin_type_id' => $type->id,
             'support_thread_mode' => 'url',
@@ -1196,6 +1222,7 @@ class PluginSubmissionTest extends TestCase
         ]);
 
         $response = $this->actingAs($user)->from(route('plugins.submit'))->post(route('plugins.store'), [
+            'accept_terms' => '1',
             'name' => 'Off Topic URL Plugin',
             'plugin_type_id' => $type->id,
             'support_thread_mode' => 'url',
@@ -1236,6 +1263,7 @@ class PluginSubmissionTest extends TestCase
         ]);
 
         $response = $this->actingAs($user)->from(route('plugins.submit'))->post(route('plugins.store'), [
+            'accept_terms' => '1',
             'name' => 'Wrong Forum Thread Plugin',
             'plugin_type_id' => $type->id,
             'support_thread_mode' => 'existing',
@@ -1262,6 +1290,7 @@ class PluginSubmissionTest extends TestCase
         ]);
 
         $response = $this->actingAs($user)->from(route('plugins.submit'))->post(route('plugins.store'), [
+            'accept_terms' => '1',
             'name' => 'Ambiguous Encapsulated Upload',
             'plugin_type_id' => $type->id,
             'release_version' => '1.0.0',
@@ -1386,6 +1415,7 @@ class PluginSubmissionTest extends TestCase
         ]);
 
         $response = $this->actingAs($user)->post(route('plugins.store'), [
+            'accept_terms' => '1',
             'name' => 'Encapsulated Gateway',
             'plugin_type_id' => $type->id,
             'release_version' => '1.0.0',
@@ -1584,6 +1614,7 @@ class PluginSubmissionTest extends TestCase
         ]);
 
         $response = $this->actingAs($user)->post(route('plugins.store'), [
+            'accept_terms' => '1',
             'name' => 'Backslash Repair Plugin',
             'plugin_type_id' => $type->id,
             'release_version' => '1.0.0',

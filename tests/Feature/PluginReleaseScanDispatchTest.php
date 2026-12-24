@@ -55,6 +55,7 @@ class PluginReleaseScanDispatchTest extends TestCase
         $type = PluginType::query()->create(['name' => 'Layout', 'slug' => 'layout', 'is_active' => true]);
 
         $this->actingAs($user)->post(route('plugins.store'), [
+            'accept_terms' => '1',
             'name' => 'Scanned Plugin',
             'plugin_type_id' => $type->id,
             'release_version' => '1.0.0',
@@ -134,6 +135,7 @@ class PluginReleaseScanDispatchTest extends TestCase
         $type = PluginType::query()->create(['name' => 'Layout', 'slug' => 'layout', 'is_active' => true]);
 
         $this->actingAs($moderator)->post(route('plugins.store'), [
+            'accept_terms' => '1',
             'name' => 'Half Checked Plugin',
             'plugin_type_id' => $type->id,
             'release_version' => '1.0.0',

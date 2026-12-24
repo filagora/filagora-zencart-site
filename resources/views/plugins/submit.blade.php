@@ -316,6 +316,8 @@ Submit Plugin
                 </div>
             </section>
 
+            @include('plugins.partials.accept_terms')
+
             <div>
                 <button type="submit" class="{{ $pluginPrimaryBtnClass }}">Submit Plugin</button>
             </div>
