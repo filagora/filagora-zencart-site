@@ -20,6 +20,10 @@ return [
         'version_invalid' => 'Version must be a number like 1.0.1 (an optional leading "v" is fine).',
         'version_folder_mismatch' => 'The version you entered (:typed) doesn\'t match the version folder inside the ZIP (:folder). Zen Cart reports the folder name as the installed version, so they must be the same.',
     ],
+    'release_terms' => [
+        'label' => 'By submitting this form, you confirm that you have read and agree to the terms and conditions listed in the',
+        'link' => 'add-on contribution requirements',
+    ],
     'release_supersede' => [
         'warning_title' => '{1} Version :versions is still awaiting review|[2,*] Versions :versions are still awaiting review',
         'warning_body' => '{1} If you submit this new release, the pending release is rejected permanently and moderators review this upload instead. This cannot be undone.|[2,*] If you submit this new release, all the pending releases are rejected permanently and moderators review this upload instead. This cannot be undone.',

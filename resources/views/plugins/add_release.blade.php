@@ -174,6 +174,25 @@ Add Release - {{ $plugin->name }}
                 </div>
             </section>
 
+            <div class="grid gap-2">
+                <label class="flex items-start gap-2 text-sm" for="plugin-release-accept-terms">
+                    <input
+                        type="checkbox"
+                        id="plugin-release-accept-terms"
+                        name="accept_terms"
+                        value="1"
+                        class="mt-0.5"
+                        required
+                        @checked(old('accept_terms'))
+                        @if($errors->has('accept_terms')) aria-invalid="true" aria-describedby="plugin-release-accept-terms-error" @endif
+                    >
+                    <span>{{ __('plugin.release_terms.label') }} <a href="https://docs.zen-cart.com/dev/plugins/rules/#addoncontribution-requirements" target="_blank" rel="noopener" class="underline">{{ __('plugin.release_terms.link') }}</a>.</span>
+                </label>
+                @if($errors->has('accept_terms'))
+                    <p id="plugin-release-accept-terms-error" class="{{ $errorClass }}">{{ $errors->first('accept_terms') }}</p>
+                @endif
+            </div>
+
             <div>
                 <button type="submit" class="{{ $pluginPrimaryBtnClass }}">Submit Release</button>
             </div>

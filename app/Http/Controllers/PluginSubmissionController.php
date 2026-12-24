@@ -240,6 +240,7 @@ class PluginSubmissionController extends Controller
         $this->authorizeRelease($user, $plugin);
 
         $validated = $request->validate([
+            'accept_terms' => ['accepted'],
             'version' => ['required', 'string', 'max:40'],
             'zip_file' => ['required', 'file', 'mimes:zip', 'max:102400'],
             'changelog' => ['nullable', 'string'],

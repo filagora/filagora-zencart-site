@@ -111,6 +111,7 @@ class PluginSubscriptionTest extends TestCase
 
         $this->actingAs($uploader)
             ->post(route('plugins.release.store', $plugin), [
+                'accept_terms' => '1',
                 'version' => '1.1.0',
                 'zip_file' => $this->validZip('plugin-update.zip'),
                 'changelog' => 'New features',

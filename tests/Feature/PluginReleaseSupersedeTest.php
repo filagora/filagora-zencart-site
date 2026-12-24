@@ -168,6 +168,7 @@ class PluginReleaseSupersedeTest extends TestCase
     private function releasePayload(string $version): array
     {
         return [
+            'accept_terms' => '1',
             'version' => $version,
             'zip_file' => UploadedFile::fake()->createWithContent('supersede-plugin.zip', $this->makeZipWithRoot('supersede_plugin')),
             'encapsulated' => 'unknown',

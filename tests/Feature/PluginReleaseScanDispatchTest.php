@@ -87,6 +87,7 @@ class PluginReleaseScanDispatchTest extends TestCase
         ]);
 
         $this->actingAs($owner)->post(route('plugins.release.store', $plugin), [
+            'accept_terms' => '1',
             'version' => '2.0.0',
             'encapsulated' => 'unknown',
             'zip_file' => $this->zipUpload(['existing/x.php' => "<?php return 1;\n"]),

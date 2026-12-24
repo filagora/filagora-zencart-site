@@ -742,6 +742,7 @@ class PluginSubmissionTest extends TestCase
         ]);
 
         $this->actingAs($owner)->post(route('plugins.release.store', $plugin), [
+            'accept_terms' => '1',
             'version' => '2.0.0',
             'zip_file' => $this->makeZipUploadedFileWithPhp([
                 'includes/broken.php' => "<?php\necho 'oops'\n",
@@ -1305,6 +1306,7 @@ class PluginSubmissionTest extends TestCase
 
         $this->actingAs($user)
             ->post(route('plugins.release.store', $plugin), [
+                'accept_terms' => '1',
                 'version' => '2.0.0',
                 'zip_file' => $this->validZip('inactive.zip'),
                 'encapsulated' => 'no',
@@ -1339,6 +1341,7 @@ class PluginSubmissionTest extends TestCase
         ]);
 
         $response = $this->actingAs($user)->post(route('plugins.release.store', $plugin), [
+            'accept_terms' => '1',
             'version' => '2.0.1',
             'zip_file' => UploadedFile::fake()->createWithContent('release-plugin.zip', $this->makeZipWithRoot('release_plugin')),
             'changelog' => 'Bugfix release',
@@ -1432,6 +1435,7 @@ class PluginSubmissionTest extends TestCase
         ]);
 
         $response = $this->actingAs($user)->post(route('plugins.release.store', $plugin), [
+            'accept_terms' => '1',
             'version' => '3.0.0',
             'zip_file' => UploadedFile::fake()->createWithContent('release-plugin.zip', $this->makeZipWithRoot('release_plugin')),
             'encapsulated' => 'yes',
@@ -1461,6 +1465,7 @@ class PluginSubmissionTest extends TestCase
         ]);
 
         $response = $this->actingAs($user)->post(route('plugins.release.store', $plugin), [
+            'accept_terms' => '1',
             'version' => 'Version 1.0',
             'zip_file' => UploadedFile::fake()->createWithContent('release-plugin.zip', $this->makeZipWithRoot('release_plugin')),
             'encapsulated' => 'unknown',
@@ -1500,6 +1505,7 @@ class PluginSubmissionTest extends TestCase
         ]);
 
         $response = $this->actingAs($user)->post(route('plugins.release.store', $plugin), [
+            'accept_terms' => '1',
             'version' => 'v1.0.1',
             'zip_file' => UploadedFile::fake()->createWithContent('release-plugin.zip', $this->makeZipWithRoot('release_plugin')),
             'encapsulated' => 'unknown',
@@ -1542,6 +1548,7 @@ class PluginSubmissionTest extends TestCase
         ]);
 
         $response = $this->actingAs($user)->post(route('plugins.release.store', $plugin), [
+            'accept_terms' => '1',
             'version' => '2.0.2',
             'zip_file' => UploadedFile::fake()->createWithContent('trusted-release-plugin.zip', $this->makeZipWithRoot('trusted_release_plugin')),
             'changelog' => 'Trusted bugfix release',
@@ -1620,6 +1627,7 @@ class PluginSubmissionTest extends TestCase
         ]);
 
         $response = $this->actingAs($owner)->post(route('plugins.release.store', $plugin), [
+            'accept_terms' => '1',
             'version' => '2.0.0',
             'zip_file' => $this->makeZipUploadedFileWithPhp([
                 'Widget\\README.md' => 'hello',
@@ -1662,6 +1670,7 @@ class PluginSubmissionTest extends TestCase
         $manifestEntry = 'zc_plugins/VersionFolderWidget/v1.0.0/manifest.php';
 
         $response = $this->actingAs($owner)->post(route('plugins.release.store', $plugin), [
+            'accept_terms' => '1',
             'version' => '1.0.1',
             'zip_file' => $this->makeManifestUploadedFile($manifestEntry, 0),
             'encapsulated' => 'yes',
@@ -1693,6 +1702,7 @@ class PluginSubmissionTest extends TestCase
         $manifestEntry = 'zc_plugins/VersionFolderMatchWidget/v1.0.0/manifest.php';
 
         $response = $this->actingAs($owner)->post(route('plugins.release.store', $plugin), [
+            'accept_terms' => '1',
             'version' => '1.0.0',
             'zip_file' => $this->makeManifestUploadedFile($manifestEntry, 0),
             'encapsulated' => 'yes',
@@ -1725,6 +1735,7 @@ class PluginSubmissionTest extends TestCase
         ]);
 
         $response = $this->actingAs($otherUser)->post(route('plugins.release.store', $plugin), [
+            'accept_terms' => '1',
             'version' => '2.0.1',
             'zip_file' => UploadedFile::fake()->createWithContent('release-plugin.zip', $this->makeZipWithRoot('owner_release_plugin')),
             'encapsulated' => 'yes',
@@ -1760,6 +1771,7 @@ class PluginSubmissionTest extends TestCase
         ]);
 
         $response = $this->actingAs($otherUser)->post(route('plugins.release.store', $plugin), [
+            'accept_terms' => '1',
             'version' => '2.0.1',
             'zip_file' => UploadedFile::fake()->createWithContent('abandoned-plugin.zip', $this->makeZipWithRoot('abandoned_plugin')),
             'encapsulated' => 'yes',
@@ -1810,6 +1822,7 @@ class PluginSubmissionTest extends TestCase
         ]);
 
         $response = $this->actingAs($staff)->post(route('plugins.release.store', $plugin), [
+            'accept_terms' => '1',
             'version' => '2.1.0',
             'zip_file' => UploadedFile::fake()->createWithContent('staff-release-plugin.zip', $this->makeZipWithRoot('staff_release_plugin')),
             'encapsulated' => 'yes',
@@ -1841,6 +1854,7 @@ class PluginSubmissionTest extends TestCase
         ]);
 
         $response = $this->post(route('plugins.release.store', $plugin), [
+            'accept_terms' => '1',
             'version' => '1.0.0',
             'zip_file' => $this->validZip('guest-release.zip'),
             'encapsulated' => 'unknown',
@@ -1874,6 +1888,7 @@ class PluginSubmissionTest extends TestCase
 
         $this->actingAs($user)
             ->post(route('plugins.release.store', $plugin), [
+                'accept_terms' => '1',
                 'version' => '1.0.0',
                 'zip_file' => $this->validZip('unverified-release.zip'),
                 'encapsulated' => 'unknown',
@@ -1904,6 +1919,7 @@ class PluginSubmissionTest extends TestCase
         $response = $this->actingAs($user)
             ->from(route('plugins.release.new', $plugin))
             ->post(route('plugins.release.store', $plugin), [
+                'accept_terms' => '1',
                 'version' => '1.1.0',
                 'zip_file' => UploadedFile::fake()->create('invalid.txt', 8, 'text/plain'),
                 'encapsulated' => 'no',
@@ -1939,6 +1955,7 @@ class PluginSubmissionTest extends TestCase
         $response = $this->actingAs($user)
             ->from(route('plugins.release.new', $plugin))
             ->post(route('plugins.release.store', $plugin), [
+                'accept_terms' => '1',
                 'version' => '1.1.0',
                 'zip_file' => UploadedFile::fake()->createWithContent('ambiguous-release.zip', $this->makeAmbiguousZip()),
                 'encapsulated' => 'yes',
@@ -1975,6 +1992,7 @@ class PluginSubmissionTest extends TestCase
         $response = $this->actingAs($user)
             ->from(route('plugins.release.new', $plugin))
             ->post(route('plugins.release.store', $plugin), [
+                'accept_terms' => '1',
                 'version' => '2.0.0',
                 'zip_file' => UploadedFile::fake()->createWithContent('changed-root-release.zip', $this->makeZipWithRoot('different_plugin')),
                 'encapsulated' => 'yes',
@@ -2021,6 +2039,7 @@ class PluginSubmissionTest extends TestCase
         $response = $this->actingAs($user)
             ->from(route('plugins.release.new', $plugin))
             ->post(route('plugins.release.store', $plugin), [
+                'accept_terms' => '1',
                 'version' => '2.0.0',
                 'zip_file' => UploadedFile::fake()->createWithContent('legacy-history-release.zip', $this->makeZipWithRoot('legacy_history_plugin')),
                 'encapsulated' => 'yes',
@@ -2111,6 +2130,7 @@ class PluginSubmissionTest extends TestCase
 
         $this->actingAs($user)
             ->post(route('plugins.release.store', $plugin), [
+                'accept_terms' => '1',
                 'version' => '1.2.0',
                 'zip_file' => $this->validZip('blocked.zip'),
                 'encapsulated' => 'unknown',
