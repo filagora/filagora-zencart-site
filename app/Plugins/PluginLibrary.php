@@ -7,7 +7,6 @@ use App\Models\User;
 use Filagora\Plugins\Enums\PluginStatus;
 use Filagora\Plugins\Support\Models;
 use Illuminate\Support\Carbon;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 
 /**
@@ -267,35 +266,27 @@ class PluginLibrary
      */
     private function topContributors(): array
     {
-        $ownerCounts = Models::class('plugin')::query()
+        // One point per live plugin a member owns or has a live release in, however many releases
+        // they upload: small updates to one's own plugin do not add up.
+        $owned = Models::class('plugin')::query()
             ->where('status', PluginStatus::ACTIVE->value)
             ->whereNotNull('owner_id')
-            ->select('owner_id', DB::raw('COUNT(*) as aggregate'))
-            ->groupBy('owner_id')
-            ->pluck('aggregate', 'owner_id')
-            ->mapWithKeys(static fn ($count, $userId): array => [(int) $userId => (int) $count])
-            ->all();
+            ->get(['id', 'owner_id'])
+            ->map(static fn ($plugin): array => [(int) $plugin->owner_id, (int) $plugin->id]);
 
-        $uploaderCounts = Models::class('release')::query()
+        $uploaded = Models::class('release')::query()
             ->where('status', PluginStatus::ACTIVE->value)
             ->whereNotNull('uploaded_by_id')
-            ->select('uploaded_by_id', DB::raw('COUNT(*) as aggregate'))
-            ->groupBy('uploaded_by_id')
-            ->pluck('aggregate', 'uploaded_by_id')
-            ->mapWithKeys(static fn ($count, $userId): array => [(int) $userId => (int) $count])
+            ->whereIn('plugin_id', Models::class('plugin')::query()->where('status', PluginStatus::ACTIVE->value)->select('id'))
+            ->distinct()
+            ->get(['plugin_id', 'uploaded_by_id'])
+            ->map(static fn ($release): array => [(int) $release->uploaded_by_id, (int) $release->plugin_id]);
+
+        $combinedCounts = $owned->concat($uploaded)
+            ->filter(static fn (array $pair): bool => $pair[0] > 0)
+            ->unique(static fn (array $pair): string => $pair[0].':'.$pair[1])
+            ->countBy(static fn (array $pair): int => $pair[0])
             ->all();
-
-        $combinedCounts = [];
-        foreach ([$ownerCounts, $uploaderCounts] as $dataset) {
-            foreach ($dataset as $userId => $count) {
-                $userId = (int) $userId;
-                if ($userId <= 0) {
-                    continue;
-                }
-
-                $combinedCounts[$userId] = (int) ($combinedCounts[$userId] ?? 0) + (int) $count;
-            }
-        }
 
         if ($combinedCounts === []) {
             return [];
