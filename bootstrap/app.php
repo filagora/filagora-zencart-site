@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Middleware\AddEarlyHintLinkHeaders;
 use App\Http\Middleware\AddMonitoringContext;
 use App\Http\Middleware\EnsureFrontendEmailIsVerified;
 use App\Http\Middleware\EnsurePluginSubmissionsAreOpen;
@@ -50,6 +51,7 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->web(append: [
             RequestTimingMiddleware::class,
             RecordUserLastSeen::class,
+            AddEarlyHintLinkHeaders::class,
         ]);
 
         // The base ValidatePathEncoding answers 400 to any path that is not valid UTF-8. Old forum

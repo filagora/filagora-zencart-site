@@ -50,10 +50,12 @@
         the main stylesheet. As <link>s here they're discovered from the
         initial HTML and fetched in parallel with app.css instead. See
         docs/homepage-performance-fixes-plan.md, Stage 1.
+        The preconnects go through EarlyHints so they are also sent as a Link
+        header, which Cloudflare replays to the browser as a 103 Early Hints.
     --}}
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link rel="preconnect" href="https://cdnjs.cloudflare.com">
+    {{ app(\App\Support\EarlyHints::class)->preconnect('https://fonts.googleapis.com') }}
+    {{ app(\App\Support\EarlyHints::class)->preconnect('https://fonts.gstatic.com', crossorigin: true) }}
+    {{ app(\App\Support\EarlyHints::class)->preconnect('https://cdnjs.cloudflare.com') }}
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,100..1000;1,9..40,100..1000&family=Open+Sans:ital,wght@0,300..800;1,300..800&display=swap">
     {{--
         Font Awesome specifically deferred (preload + swap-to-stylesheet on
