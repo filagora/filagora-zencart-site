@@ -2,6 +2,7 @@
     $body = trim((string) ($payload['body'] ?? ''));
     $items = collect(is_array($payload['items'] ?? null) ? $payload['items'] : [])
         ->filter(fn ($item): bool => is_array($item) && trim((string) ($item['name'] ?? '')) !== '' && trim((string) ($item['quote'] ?? '')) !== '')
+        ->shuffle() // a different order each visit, so the row does not look stale
         ->values();
     $hasHeading = trim((string) ($payload['title'] ?? '')) !== '' || filled($payload['heading'] ?? null);
     // Read at draw time, so a photo's alt text follows the media library without the page being saved again.
