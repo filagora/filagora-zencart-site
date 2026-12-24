@@ -408,7 +408,8 @@ class CmsPageControllerTest extends TestCase
         $this->assertStringContainsString('<strong>Solid</strong> and <em>free</em>.', $html);
         $this->assertStringNotContainsString('<script>alert(1)', $html);
         preg_match_all('#data-testimonial-card>\s*<div class="[^"]*\b(bg-\[\#F2F2F2\]|bg-white|bg-transparent)#', $html, $cards);
-        $this->assertSame(['bg-[#F2F2F2]', 'bg-white', 'bg-transparent'], $cards[1]);
+        // The cards are shuffled on each visit, so the order is not asserted.
+        $this->assertEqualsCanonicalizing(['bg-[#F2F2F2]', 'bg-white', 'bg-transparent'], $cards[1]);
     }
 
     public function test_tag_listing_only_includes_published_pages(): void

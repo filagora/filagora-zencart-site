@@ -170,6 +170,22 @@ class CmsBlockDisplayFixesTest extends TestCase
         }
     }
 
+    public function test_the_testimonial_cards_come_in_a_different_order_each_time(): void
+    {
+        $names = array_map(fn (int $n): string => 'Person'.str_pad((string) $n, 2, '0', STR_PAD_LEFT), range(1, 10));
+        $data = ['title' => 'Heading', 'items' => array_map(fn (string $name): array => ['name' => $name, 'quote' => 'Q'], $names)];
+
+        $orders = [];
+        for ($i = 0; $i < 5; $i++) {
+            $html = $this->pageWithBlock('testimonial_slider', $data);
+            preg_match_all('/Person\d\d/', $html, $found);
+            $this->assertEqualsCanonicalizing($names, $found[0], 'Every card is still shown once');
+            $orders[] = implode(',', $found[0]);
+        }
+
+        $this->assertGreaterThan(1, count(array_unique($orders)), 'The cards were in the same order every time');
+    }
+
     public function test_the_promo_hero_parts_are_evenly_spaced(): void
     {
         $html = $this->pageWithBlock('promo_hero', [
