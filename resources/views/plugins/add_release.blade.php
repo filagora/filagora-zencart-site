@@ -174,6 +174,8 @@ Add Release - {{ $plugin->name }}
                 </div>
             </section>
 
+            @include('plugins.partials.accept_terms')
+
             <div>
                 <button type="submit" class="{{ $pluginPrimaryBtnClass }}">Submit Release</button>
             </div>

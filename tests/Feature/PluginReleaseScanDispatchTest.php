@@ -55,6 +55,7 @@ class PluginReleaseScanDispatchTest extends TestCase
         $type = PluginType::query()->create(['name' => 'Layout', 'slug' => 'layout', 'is_active' => true]);
 
         $this->actingAs($user)->post(route('plugins.store'), [
+            'accept_terms' => '1',
             'name' => 'Scanned Plugin',
             'plugin_type_id' => $type->id,
             'release_version' => '1.0.0',
@@ -87,6 +88,7 @@ class PluginReleaseScanDispatchTest extends TestCase
         ]);
 
         $this->actingAs($owner)->post(route('plugins.release.store', $plugin), [
+            'accept_terms' => '1',
             'version' => '2.0.0',
             'encapsulated' => 'unknown',
             'zip_file' => $this->zipUpload(['existing/x.php' => "<?php return 1;\n"]),
@@ -133,6 +135,7 @@ class PluginReleaseScanDispatchTest extends TestCase
         $type = PluginType::query()->create(['name' => 'Layout', 'slug' => 'layout', 'is_active' => true]);
 
         $this->actingAs($moderator)->post(route('plugins.store'), [
+            'accept_terms' => '1',
             'name' => 'Half Checked Plugin',
             'plugin_type_id' => $type->id,
             'release_version' => '1.0.0',

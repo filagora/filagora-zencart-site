@@ -108,6 +108,7 @@ class PluginSubmissionController extends Controller
         $mode = $this->supportThreadMode($request);
 
         $validated = $request->validate([
+            'accept_terms' => ['accepted'],
             'name' => ['required', 'string', 'max:180'],
             'plugin_type_id' => ['required', 'integer', Rule::exists(Models::class('type'), 'id')],
             'description' => ['nullable', 'string'],
@@ -240,6 +241,7 @@ class PluginSubmissionController extends Controller
         $this->authorizeRelease($user, $plugin);
 
         $validated = $request->validate([
+            'accept_terms' => ['accepted'],
             'version' => ['required', 'string', 'max:40'],
             'zip_file' => ['required', 'file', 'mimes:zip', 'max:102400'],
             'changelog' => ['nullable', 'string'],

@@ -65,6 +65,44 @@ class PluginPublishingRulesTest extends TestCase
         $this->assertSame(PluginStatus::MODERATED, PluginRelease::query()->where('version', 'v1.2.0')->firstOrFail()->status);
     }
 
+    public function test_a_release_needs_the_terms_ticked_and_the_form_links_to_them(): void
+    {
+        [$plugin, $owner] = $this->plugin();
+        $url = 'https://docs.zen-cart.com/dev/plugins/rules/#addoncontribution-requirements';
+
+        $this->actingAs($owner)
+            ->get(route('plugins.release.new', $plugin))
+            ->assertOk()
+            ->assertSee('name="accept_terms"', false)
+            ->assertSee($url, false);
+
+        $payload = $this->payload('1.2.0');
+        unset($payload['accept_terms']);
+
+        $this->actingAs($owner)
+            ->post(route('plugins.release.store', $plugin), $payload)
+            ->assertSessionHasErrors('accept_terms');
+
+        $this->assertSame(0, PluginRelease::query()->where('version', 'v1.2.0')->count());
+    }
+
+    public function test_a_new_plugin_needs_the_terms_ticked_and_the_form_links_to_them(): void
+    {
+        [, $owner] = $this->plugin();
+
+        $this->actingAs($owner)
+            ->get(route('plugins.submit'))
+            ->assertOk()
+            ->assertSee('name="accept_terms"', false)
+            ->assertSee('https://docs.zen-cart.com/dev/plugins/rules/#addoncontribution-requirements', false);
+
+        $this->actingAs($owner)
+            ->post(route('plugins.store'), ['name' => 'Terms Plugin'])
+            ->assertSessionHasErrors('accept_terms');
+
+        $this->assertSame(0, Plugin::query()->where('name', 'Terms Plugin')->count());
+    }
+
     public function test_web_uploads_are_limited_for_each_member_but_not_for_moderators(): void
     {
         [$plugin] = $this->plugin();
@@ -114,6 +152,6 @@ class PluginPublishingRulesTest extends TestCase
         $zip->addFromString('rules_plugin/manifest.json', '{}');
         $zip->close();
 
-        return ['version' => $version, 'zip_file' => new UploadedFile($path, 'rules.zip', 'application/zip', null, true), 'encapsulated' => 'unknown'];
+        return ['accept_terms' => '1', 'version' => $version, 'zip_file' => new UploadedFile($path, 'rules.zip', 'application/zip', null, true), 'encapsulated' => 'unknown'];
     }
 }
