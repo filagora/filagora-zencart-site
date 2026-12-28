@@ -1,0 +1,68 @@
+<?php
+
+namespace Tests\Feature;
+
+use Filagora\Cms\Enums\CmsPageStatus;
+use Filagora\Cms\Models\CmsPage;
+use Filagora\Compliance\Models\CookieConsentGroup;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Tests\Concerns\SeedsSitePages;
+use Tests\TestCase;
+
+/**
+ * Findings from WAVE and WebYes runs on the live site (planning #94).
+ */
+class AccessibilityChecksTest extends TestCase
+{
+    use RefreshDatabase, SeedsSitePages;
+
+    public function test_the_skip_link_is_not_hidden_by_making_it_transparent(): void
+    {
+        // A checker reads text at opacity 0 as invisible text on the page and reports a contrast error.
+        $html = $this->get('/about')->assertOk()->getContent();
+
+        preg_match('#<a href="\#main-content"[^>]*>#', $html, $tag);
+
+        $this->assertNotEmpty($tag, 'The skip link is on the page');
+        $this->assertStringNotContainsString('opacity', $tag[0]);
+        $this->assertStringNotContainsString('style=', $tag[0]);
+
+        $css = (string) file_get_contents(resource_path('css/app.css'));
+        preg_match('#\.skip-link\s*\{[^}]*\}#', $css, $rule);
+        $this->assertDoesNotMatchRegularExpression('#opacity\\s*:#', $rule[0] ?? '');
+    }
+
+    public function test_each_cookie_group_checkbox_has_a_name(): void
+    {
+        foreach ([['essential', true], ['analytics', false]] as $order => [$key, $required]) {
+            CookieConsentGroup::query()->create(['group_key' => $key, 'label' => ucfirst($key), 'is_required' => $required, 'default_enabled' => $required, 'is_enabled' => true, 'sort_order' => $order]);
+        }
+
+        $html = $this->get('/about')->assertOk()->getContent();
+
+        foreach (['essential', 'analytics'] as $key) {
+            $this->assertMatchesRegularExpression('#<input[^>]*id="cookie-group-'.$key.'"[^>]*aria-labelledby="cookie-group-label-'.$key.'"#s', $html);
+            $this->assertStringContainsString('id="cookie-group-label-'.$key.'"', $html);
+        }
+    }
+
+    public function test_the_testimonial_role_and_stars_are_dark_enough_to_read(): void
+    {
+        $page = CmsPage::query()->create(['slug' => 'testimonial-contrast', 'title' => 'Testimonials', 'status' => CmsPageStatus::PUBLISHED, 'published_at' => now()->subMinute()]);
+        $page->blocks()->create(['type' => 'testimonial_slider', 'sort_order' => 10, 'data' => ['items' => [['name' => 'Ada', 'role' => 'Engineer', 'quote' => 'Q', 'stars' => 5]]]]);
+
+        $html = $this->get('/pages/testimonial-contrast')->assertOk()->getContent();
+
+        // On the grey card #6b7280 is 4.3 to 1 and #d99a1c about 2 to 1; the minimums are 4.5 and 3.
+        $this->assertStringContainsString('Engineer', $html);
+        $this->assertStringNotContainsString('#6b7280', $this->between($html, 'data-testimonial-card', '</article>'));
+        $this->assertStringNotContainsString('#d99a1c', $this->between($html, 'data-testimonial-card', '</article>'));
+    }
+
+    private function between(string $html, string $from, string $to): string
+    {
+        $start = (int) strpos($html, $from);
+
+        return substr($html, $start, (int) strpos($html, $to, $start) - $start);
+    }
+}

@@ -63,13 +63,13 @@
                                 <div class="min-w-0">
                                     <h3 class="text-xl font-bold text-[#111f2f] [overflow-wrap:anywhere]">{{ $name }}</h3>
                                     @if($role !== '')
-                                        <p class="text-sm text-[#6b7280] [overflow-wrap:anywhere]">{{ $role }}</p>
+                                        <p class="text-sm text-[#4b5563] [overflow-wrap:anywhere]">{{ $role }}</p>
                                     @endif
                                 </div>
                             </div>
 
                             @if($stars > 0)
-                                <p class="mt-4 flex items-center gap-1 text-[#d99a1c]" data-testimonial-stars>
+                                <p class="mt-4 flex items-center gap-1 text-[#b45309]" data-testimonial-stars>
                                     @for($s = 0; $s < $stars; $s++)
                                         <i class="fa-solid fa-star text-sm" aria-hidden="true"></i>
                                     @endfor

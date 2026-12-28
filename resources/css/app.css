@@ -453,16 +453,14 @@ summary,
         left: 0.75rem;
         top: 0.75rem;
         z-index: 2000;
-        opacity: 0;
-        pointer-events: none;
-        transform: translateY(-160%);
-        transition: transform 0.2s ease, opacity 0.2s ease;
+        /* Off the top of the screen, not transparent: an accessibility checker reads text at opacity 0
+           as invisible text on the page and reports a contrast error. */
+        transform: translateY(-200%);
+        transition: transform 0.2s ease;
     }
 
     .skip-link:focus,
     .skip-link:focus-visible {
-        opacity: 1;
-        pointer-events: auto;
         transform: translateY(0);
     }
 

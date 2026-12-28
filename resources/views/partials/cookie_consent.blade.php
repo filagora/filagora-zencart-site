@@ -60,7 +60,7 @@
                     keeps the exact same layout while staying spec-valid (w3.org/nu validator). --}}
                     <span class="flex items-start justify-between gap-3">
                         <span class="inline-flex items-center gap-2">
-                            <strong>{{ $label }}</strong>
+                            <strong id="cookie-group-label-{{ $key }}">{{ $label }}</strong>
                             @if($required)
                                 <span class="inline-flex items-center rounded-full border border-[#933c1f] bg-[#f7e8df] px-2 py-0.5 text-[11px] font-semibold uppercase tracking-[0.03em] text-[#933c1f]">Required</span>
                             @endif
@@ -68,6 +68,7 @@
                         <input
                             type="checkbox"
                             id="cookie-group-{{ $key }}"
+                            aria-labelledby="cookie-group-label-{{ $key }}"
                             data-cookie-group-checkbox
                             data-cookie-group-key="{{ $key }}"
                             data-cookie-required="{{ $required ? '1' : '0' }}"
