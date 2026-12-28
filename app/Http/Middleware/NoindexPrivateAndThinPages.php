@@ -39,6 +39,8 @@ class NoindexPrivateAndThinPages
         'ai-chat/*',
         'staff/*',
         'search',
+        'plugins/search',
+        'forums/today',
         'members',
         'members/*',
         'search.php',
