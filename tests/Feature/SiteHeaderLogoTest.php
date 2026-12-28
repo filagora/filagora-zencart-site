@@ -10,6 +10,13 @@ class SiteHeaderLogoTest extends TestCase
 {
     use RefreshDatabase, SeedsSitePages;
 
+    public function test_the_logo_link_is_named_for_where_it_goes(): void
+    {
+        $html = $this->get('/about')->assertOk()->getContent();
+
+        $this->assertMatchesRegularExpression('#<a href="/" aria-label="Zen Cart home" class="[^"]*">\s*<picture>#', $html);
+    }
+
     public function test_header_shows_the_square_logo_on_small_screens_and_the_wide_logo_from_sm_up(): void
     {
         $html = $this->get('/about')->assertOk()->getContent();
