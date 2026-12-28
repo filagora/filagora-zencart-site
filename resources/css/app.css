@@ -745,6 +745,12 @@ summary,
         color: var(--color-site-brand-text);
     }
 
+    /* The orange is too light on the grey header; a darker brown keeps the hover readable (planning site #90). */
+    .site-header .ui-nav-link:hover,
+    .site-header .ui-nav-link.is-active {
+        color: #6b2800;
+    }
+
     .ui-nav-link:hover::after,
     .ui-nav-link.is-active::after {
         transform: scaleX(1);
@@ -1069,7 +1075,7 @@ body {
 }
 
 .site-footer {
-    background-color: #adadad;
+    background-color: #dddddd;
     border-color: rgba(0, 0, 0, 0.2);
     /* Darker secondary text and brand colour keep their contrast on the grey. */
     --color-site-muted: #1f1f1f;
@@ -1098,7 +1104,7 @@ body {
 }
 
 .site-footer .site-footer-base {
-    background-color: #adadad;
+    background-color: #ffffff;
     border-color: rgba(0, 0, 0, 0.2);
 }
 
