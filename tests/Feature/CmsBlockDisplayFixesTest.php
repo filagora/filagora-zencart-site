@@ -186,6 +186,31 @@ class CmsBlockDisplayFixesTest extends TestCase
         $this->assertGreaterThan(1, count(array_unique($orders)), 'The cards were in the same order every time');
     }
 
+    public function test_home_feature_columns_cards_are_plain_when_the_background_is_white_or_none(): void
+    {
+        $data = ['title' => 'Why', 'left_items' => [['label' => 'One', 'body' => 'First']], 'right_items' => [['label' => 'Two', 'body' => 'Second']]];
+        $cards = function (string $html): array {
+            preg_match_all('#<ul class="([^"]*)" data-home-reveal data-home-delay="(?:120|200)">#', $html, $found);
+
+            return $found[1];
+        };
+
+        // As is keeps the cream cards with their soft shadow.
+        $asIs = $cards($this->pageWithBlock('home_feature_columns', $data));
+        $this->assertCount(2, $asIs);
+        $this->assertStringContainsString('ui-shell-panel', $asIs[0]);
+
+        foreach (['white', 'none'] as $background) {
+            $plain = $cards($this->pageWithBlock('home_feature_columns', $data + ['background' => $background]));
+
+            $this->assertCount(2, $plain);
+            foreach ($plain as $classes) {
+                $this->assertStringNotContainsString('ui-shell-panel', $classes, "{$background}: no gradient or shadow");
+                $this->assertStringContainsString('border-[#d8dce2]', $classes, "{$background}: a light grey border");
+            }
+        }
+    }
+
     public function test_the_promo_hero_parts_are_evenly_spaced(): void
     {
         $html = $this->pageWithBlock('promo_hero', [
