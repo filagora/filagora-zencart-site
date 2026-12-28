@@ -9,9 +9,14 @@
     $ctaUrl = trim((string) ($payload['cta_url'] ?? ''));
     $footerNote = trim((string) ($payload['footer_note'] ?? ''));
     $sectionClass = $surface === 'panel_strong' ? 'ui-surface-panel-strong py-12 sm:py-16' : 'ui-surface-panel py-12 sm:py-16';
-    $itemTextClass = $surface === 'panel_strong'
-        ? 'ui-shell-panel space-y-4 rounded-3xl p-7 text-base leading-7 text-[#2d2723] sm:text-lg'
-        : 'ui-shell-panel space-y-4 rounded-3xl p-7 text-base leading-7 text-[color:var(--color-site-ink)] sm:text-lg';
+    // With a White or None Background the block draws no colour of its own, so its cards are plain:
+    // white, a light grey border, no gradient and no shadow.
+    $plain = in_array($payload['background'] ?? null, ['white', 'none'], true);
+    $itemTextClass = $plain
+        ? 'space-y-4 rounded-3xl border border-[#d8dce2] bg-white p-7 text-base leading-7 text-[color:var(--color-site-ink)] sm:text-lg'
+        : ($surface === 'panel_strong'
+            ? 'ui-shell-panel space-y-4 rounded-3xl p-7 text-base leading-7 text-[#2d2723] sm:text-lg'
+            : 'ui-shell-panel space-y-4 rounded-3xl p-7 text-base leading-7 text-[color:var(--color-site-ink)] sm:text-lg');
     $bodyClass = $surface === 'panel_strong'
         ? 'ui-page-subtitle mt-5 sm:text-xl'
         : 'mt-5 text-lg leading-8 text-[color:var(--color-site-muted)] sm:text-xl';
