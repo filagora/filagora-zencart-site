@@ -10,7 +10,7 @@
          (backdrop-blur makes it their containing block), which only clears a single-row header.
          A wrapped second row of buttons ends up underneath the open panel. --}}
     <div class="mx-auto flex max-w-[1600px] flex-wrap items-center justify-between gap-2 px-4 py-4 max-sm:flex-nowrap sm:gap-4 sm:px-5 md:px-8 xl:px-10">
-        <a href="/" class="flex shrink-0 items-center gap-3 sm:gap-4">
+        <a href="/" aria-label="Zen Cart home" class="flex shrink-0 items-center gap-3 sm:gap-4">
             {{-- Square mark below sm (640px), the wide wordmark logo from sm up. Each file keeps its own
                  width/height so the browser reserves the right box before it loads. --}}
             <picture>
