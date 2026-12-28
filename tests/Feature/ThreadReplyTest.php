@@ -38,6 +38,27 @@ class ThreadReplyTest extends TestCase
         $response->assertSee('data-thread-quote', false);
     }
 
+    public function test_a_post_shows_its_date_and_number_under_the_author_and_its_buttons_below_the_text(): void
+    {
+        [$thread] = $this->createPublicThread();
+        $html = $this->actingAs(User::factory()->create())->get(route('threads.show', $thread))->assertOk()->getContent();
+
+        $card = (int) strpos($html, '<article class="scroll-mt');
+        $author = strpos($html, 'Join Date:', $card);
+        $permalink = strpos($html, 'title="Link to this post"', $card);
+        $body = strpos($html, 'First post', (int) $author);
+        $buttons = strpos($html, 'data-thread-reply', $card);
+
+        $this->assertNotFalse($permalink);
+        $this->assertLessThan($author, $permalink, 'The date and post number sit with the author, above the stats');
+        $this->assertLessThan($body, $author);
+        $this->assertLessThan($buttons, $body, 'The Reply, Quote and Report buttons come after the text');
+        // Kim asked for a grey outline on these buttons, not beige (#cabca8).
+        $this->assertMatchesRegularExpression('#<button type="button" class="[^"]*border-\[\#c4c4c4\][^"]*"\s+data-thread-reply#', $html);
+        // The menu opens downward from the last row, so the card must not clip it.
+        $this->assertDoesNotMatchRegularExpression('#<article class="[^"]*overflow-hidden[^"]*" id="post-#', $html);
+    }
+
     public function test_a_guest_is_offered_reply_buttons_that_lead_to_sign_in(): void
     {
         [$thread] = $this->createPublicThread();
@@ -266,7 +287,7 @@ class ThreadReplyTest extends TestCase
         $response->assertOk();
         $response->assertSee('class="mb-4 border border-[#d8dce2] bg-white p-4"', false);
         $response->assertSee('class="mt-4 rounded-surface border border-[#d8dce2] bg-white p-4"', false);
-        $response->assertSee('class="scroll-mt-[calc(var(--site-header-h,100px)+12px)] overflow-hidden border border-[#d8dce2] bg-white md:scroll-mt-[calc(var(--site-header-h,180px)+12px)]"', false);
+        $response->assertSee('class="scroll-mt-[calc(var(--site-header-h,100px)+12px)] overflow-x-clip border border-[#d8dce2] bg-white md:scroll-mt-[calc(var(--site-header-h,180px)+12px)]"', false);
     }
 
     public function test_new_thread_form_uses_markdown_editor_controls(): void
