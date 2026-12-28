@@ -200,12 +200,6 @@
                         >{{ $item['label'] ?? 'Untitled' }}</a>
                     @endif
                 @endforeach
-                @guest
-                    <a href="/download" class="ui-btn-primary motion-safe:animate-[home-fade-in-up_.7s_ease-out_both] motion-reduce:animate-none !mt-1 !w-full !justify-center !py-3 !text-base">
-                        Get Started
-                        <i class="fa-solid fa-arrow-right-long" aria-hidden="true"></i>
-                    </a>
-                @endguest
             </div>
         </div>
 
@@ -367,9 +361,11 @@
                     </div>
                 </details>
             @else
-                <a href="/download" class="ui-btn-primary ui-btn-swipe hidden !px-6 !py-3 !text-sm min-[880px]:inline-flex min-[880px]:items-center min-[880px]:gap-3">
-                    Get Started
-                    <span aria-hidden="true">→</span>
+                {{-- Opens the sign-in dialog; the address is the fallback when scripts are off. --}}
+                <a href="{{ route('home', ['auth' => 'login', 'intended' => request()->getRequestUri()]) }}" data-auth-modal-url="/login" aria-label="Log in" class="inline-flex cursor-pointer items-center justify-center rounded-full border border-[var(--color-site-line)] bg-[color:var(--color-site-panel)] p-3 text-[color:var(--color-site-ink)] transition hover:border-[color:var(--color-site-brand-text)] hover:text-[color:var(--color-site-brand-text)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--color-site-brand)]">
+                    <span class="flex h-5 w-5 items-center justify-center" aria-hidden="true">
+                        <i class="fa-solid fa-lock"></i>
+                    </span>
                 </a>
             @endif
         </div>
