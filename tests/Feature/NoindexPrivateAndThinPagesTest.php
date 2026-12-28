@@ -33,6 +33,9 @@ class NoindexPrivateAndThinPagesTest extends TestCase
             'notifications' => ['/notifications'],
             'profile' => ['/profile'],
             'legacy search' => ['/search.php'],
+            'forum today list' => ['/forums/today'],
+            'plugin search' => ['/plugins/search'],
+            'plugin search results' => ['/plugins/search?q=checkout'],
         ];
     }
 
