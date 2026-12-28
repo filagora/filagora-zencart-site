@@ -374,11 +374,12 @@ summary,
 
     .cms-rich-content a:not(.ui-btn-primary):not(.ui-btn-secondary):not(.ui-btn-secondary-on-dark):not(.ui-btn-swipe) {
         @apply font-semibold underline-offset-2 hover:underline;
-        color: var(--color-site-brand-dark);
+        /* 7 to 1 on white; --color-site-brand-dark is only 3.7 to 1 (planning site #94). */
+        color: var(--color-site-brand-text-dark);
     }
 
     .cms-rich-content a:not(.ui-btn-primary):not(.ui-btn-secondary):not(.ui-btn-secondary-on-dark):not(.ui-btn-swipe):hover {
-        color: var(--color-site-brand-text);
+        color: #6b2800;
     }
 
     .forum-rendered-content > :first-child {
