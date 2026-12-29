@@ -74,7 +74,8 @@ class PluginPublishingRulesTest extends TestCase
             ->get(route('plugins.release.new', $plugin))
             ->assertOk()
             ->assertSee('name="accept_terms"', false)
-            ->assertSee($url, false);
+            ->assertSee($url, false)
+            ->assertSee('https://docs.zen-cart.com/dev/plugins/github/#github-links-in-support-threads', false);
 
         $payload = $this->payload('1.2.0');
         unset($payload['accept_terms']);
@@ -94,7 +95,8 @@ class PluginPublishingRulesTest extends TestCase
             ->get(route('plugins.submit'))
             ->assertOk()
             ->assertSee('name="accept_terms"', false)
-            ->assertSee('https://docs.zen-cart.com/dev/plugins/rules/#addoncontribution-requirements', false);
+            ->assertSee('https://docs.zen-cart.com/dev/plugins/rules/#addoncontribution-requirements', false)
+            ->assertSee('https://docs.zen-cart.com/dev/plugins/github/#github-links-in-support-threads', false);
 
         $this->actingAs($owner)
             ->post(route('plugins.store'), ['name' => 'Terms Plugin'])
