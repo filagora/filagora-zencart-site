@@ -4,7 +4,9 @@ namespace Tests\Feature;
 
 use App\Models\User;
 use Filagora\Forums\Enums\ForumVisibility;
+use Filagora\Forums\Exceptions\SearchTooBroad;
 use Filagora\Forums\Models\ForumGroup;
+use Filagora\Forums\Search\ForumSearch;
 use Filagora\ZenCart\Models\Forum;
 use Filagora\ZenCart\Models\Post;
 use Filagora\ZenCart\Models\Thread;
@@ -121,5 +123,17 @@ class ForumSearchPostsListTest extends TestCase
         $html = (string) $this->get(route('forums.search', ['in' => 'all', 'q' => 'needle']))->assertOk()->getContent();
 
         $this->assertStringNotContainsString('name="show"', $html);
+    }
+
+    /** A common word ("php") matched a third of the posts and ran past the statement limit (Honeybadger 136917341). */
+    public function test_a_search_too_broad_to_list_posts_says_so_and_offers_the_threads(): void
+    {
+        $this->forum('Modules');
+        $this->mock(ForumSearch::class, fn ($search) => $search->shouldReceive('postsAcross')->andThrow(new SearchTooBroad));
+
+        $html = (string) $this->get(route('forums.search', ['in' => 'all', 'q' => 'php']))->assertOk()->getContent();
+
+        $this->assertStringContainsString(__('forum.search.too_broad'), $html);
+        $this->assertStringContainsString('show=threads', $html);
     }
 }

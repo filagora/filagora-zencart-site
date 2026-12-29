@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\User;
 use App\Services\ForumSearchVisibilityResolver;
 use App\Support\LegacyTextDecoder;
+use Filagora\Forums\Exceptions\SearchTooBroad;
 use Filagora\Forums\Models\Post;
 use Filagora\Forums\Search\ForumSearch;
 use Filagora\Forums\Search\ForumSearchCriteria;
@@ -87,6 +88,7 @@ class ForumSearchController extends Controller
             || $criteria->mineUserId !== null;
 
         $results = null;
+        $tooBroad = false;
         $unapproved = collect();
         // A search opens on its matching posts (planning site #178); show=threads asks for the thread list.
         // The unapproved threads a moderator asked for are only listed there, so that choice keeps the threads.
@@ -96,7 +98,13 @@ class ForumSearchController extends Controller
 
         if ($hasCriteria && ! $authorNotFound) {
             if ($showPosts) {
-                $results = $this->search->postsAcross($criteria, $user, $page);
+                try {
+                    $results = $this->search->postsAcross($criteria, $user, $page);
+                } catch (SearchTooBroad) {
+                    // Every match is sorted before the first page, so a common word cannot be listed
+                    // as posts in time; the thread search comes from the search engine and can.
+                    $tooBroad = true;
+                }
             } else {
                 $results = $this->search->threads($criteria, $user, $page);
 
@@ -116,6 +124,7 @@ class ForumSearchController extends Controller
             'authorNotFound' => $authorNotFound,
             'usedDatabaseFallback' => false,
             'searchUnavailable' => false,
+            'searchTooBroad' => $tooBroad,
             'canIncludeUnapproved' => $this->visibilityResolver->canIncludeUnapproved($user),
         ]);
     }

@@ -122,6 +122,8 @@ return [
         'posts_sort_note' => 'Newest first',
         'prompt' => 'Enter search words or choose a filter to search the forums.',
         'unavailable' => 'Search is temporarily unavailable. Please try again in a minute.',
+        'too_broad' => 'That search matches too many posts to list. Add another word, or narrow it to one forum or a period.',
+        'too_broad_threads' => 'Show the matching threads instead',
         'author_not_found' => 'No member is called “:name”. The username has to match exactly.',
         'fallback_notice' => 'Search is running in a slower backup mode right now, so “Best match” is ordered by last post.',
         'chip_forum' => 'In: :forum',
