@@ -57,6 +57,22 @@ class AccessibilityChecksTest extends TestCase
         $this->assertStringContainsString('Engineer', $html);
         $this->assertStringNotContainsString('#6b7280', $this->between($html, 'data-testimonial-card', '</article>'));
         $this->assertStringNotContainsString('#d99a1c', $this->between($html, 'data-testimonial-card', '</article>'));
+        // The default card is #F2F2F2: #b45309 is only 4.49 to 1 on it, #9a3b02 is about 6 to 1.
+        $this->assertStringNotContainsString('#b45309', $this->between($html, 'data-testimonial-card', '</article>'));
+        $this->assertStringContainsString('text-[#9a3b02]" data-testimonial-stars', $html);
+    }
+
+    public function test_links_in_raw_html_blocks_are_dark_enough_to_read(): void
+    {
+        // The old colour, --color-site-brand-dark (#c95d00), is 3.7 to 1 on white; the minimum is 4.5.
+        $css = (string) file_get_contents(resource_path('css/app.css'));
+
+        preg_match('#\.cms-rich-content a:not\([^{]*\)\s*\{[^}]*\}#', $css, $rule);
+
+        $this->assertNotEmpty($rule, 'The rule for links in rich content exists');
+        $declarations = (string) preg_replace('#/\*.*?\*/#s', '', $rule[0]);
+        $this->assertStringContainsString('color: var(--color-site-brand-text-dark);', $declarations);
+        $this->assertStringNotContainsString('--color-site-brand-dark', $declarations);
     }
 
     private function between(string $html, string $from, string $to): string

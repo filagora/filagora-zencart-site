@@ -69,7 +69,7 @@
                             </div>
 
                             @if($stars > 0)
-                                <p class="mt-4 flex items-center gap-1 text-[#b45309]" data-testimonial-stars>
+                                <p class="mt-4 flex items-center gap-1 text-[#9a3b02]" data-testimonial-stars>
                                     @for($s = 0; $s < $stars; $s++)
                                         <i class="fa-solid fa-star text-sm" aria-hidden="true"></i>
                                     @endfor
