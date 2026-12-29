@@ -53,6 +53,11 @@
             <p class="mb-4 rounded-surface border border-[#d7b8a6] bg-[#f7e8df] px-3 py-2 text-sm text-[#6f2f16]" role="status">{{ __('forum.search.unavailable') }}</p>
         @elseif($authorNotFound)
             <p class="mb-4 rounded-surface border border-[#f1b6bc] bg-[#fff1f2] px-3 py-2 text-sm text-[#9f2230]" role="alert">{{ __('forum.search.author_not_found', ['name' => $authorName]) }}</p>
+        @elseif($tooBroad)
+            <p class="rounded-surface border border-[#d7b8a6] bg-[#f7e8df] px-3 py-2 text-sm text-[#6f2f16]" role="status">
+                {{ __('forum.search.too_broad') }}
+                <a class="font-semibold text-[#8f3f1f] underline" href="{{ $modeUrl('threads') }}">{{ __('forum.search.too_broad_threads') }}</a>
+            </p>
         @elseif($results === null)
             <p class="rounded-surface border border-[#d8dce2] bg-[#faf8f4] px-4 py-6 text-sm text-[#5c6570]">{{ __('forum.search.prompt') }}</p>
         @else

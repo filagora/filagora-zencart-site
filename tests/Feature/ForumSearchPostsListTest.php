@@ -4,7 +4,9 @@ namespace Tests\Feature;
 
 use App\Models\User;
 use Filagora\Forums\Enums\ForumVisibility;
+use Filagora\Forums\Exceptions\SearchTooBroad;
 use Filagora\Forums\Models\ForumGroup;
+use Filagora\Forums\Search\ForumSearch;
 use Filagora\ZenCart\Models\Forum;
 use Filagora\ZenCart\Models\Post;
 use Filagora\ZenCart\Models\Thread;
@@ -121,5 +123,17 @@ class ForumSearchPostsListTest extends TestCase
         $html = (string) $this->get(route('forums.search', ['in' => 'all', 'q' => 'needle']))->assertOk()->getContent();
 
         $this->assertStringNotContainsString('name="show"', $html);
+    }
+
+    /** The package gives up on a search that runs too long; the visitor is told, not shown a 500. */
+    public function test_a_posts_search_that_matches_too_much_says_so_and_offers_the_threads(): void
+    {
+        $this->mock(ForumSearch::class)->shouldReceive('postsAcross')->once()->andThrow(new SearchTooBroad);
+
+        $html = (string) $this->get(route('forums.search', ['in' => 'all', 'q' => 'cart']))->assertOk()->getContent();
+
+        $this->assertStringContainsString(__('forum.search.too_broad'), $html);
+        $this->assertStringContainsString('show=threads', $html);
+        $this->assertStringNotContainsString(__('forum.search.prompt'), $html);
     }
 }
