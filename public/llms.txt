@@ -9,7 +9,6 @@ Public content includes:
 - public forums and thread archives
 - plugin marketplace listings and public plugin detail pages
 - download information
-- public search results
 
 Important access notes:
 - Treat public CMS pages, forum pages, thread pages, and plugin pages as canonical public content.
@@ -23,7 +22,9 @@ Public entry points:
 - [Download](https://www.zen-cart.com/download)
 - [Community Forum](https://www.zen-cart.com/forums)
 - [Plugins](https://www.zen-cart.com/plugins)
-- [Search](https://www.zen-cart.com/search)
+- [Features](https://www.zen-cart.com/features)
+- [Compare](https://www.zen-cart.com/compare)
+- [Donate](https://www.zen-cart.com/donate)
 - [Privacy Policy](https://www.zen-cart.com/privacy)
 
 Preferred interpretation:
