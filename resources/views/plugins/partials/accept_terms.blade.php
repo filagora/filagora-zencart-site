@@ -10,7 +10,7 @@
             @checked(old('accept_terms'))
             @if($errors->has('accept_terms')) aria-invalid="true" aria-describedby="plugin-release-accept-terms-error" @endif
         >
-        <span>{{ __('plugin.release_terms.label') }} <a href="https://docs.zen-cart.com/dev/plugins/rules/#addoncontribution-requirements" target="_blank" rel="noopener" class="underline">{{ __('plugin.release_terms.link') }}</a>.</span>
+        <span>{{ __('plugin.release_terms.label') }} <a href="https://docs.zen-cart.com/dev/plugins/rules/#addoncontribution-requirements" target="_blank" rel="noopener" class="underline">{{ __('plugin.release_terms.link') }}</a> {{ __('plugin.release_terms.and') }} <a href="https://docs.zen-cart.com/dev/plugins/github/#github-links-in-support-threads" target="_blank" rel="noopener" class="underline">{{ __('plugin.release_terms.github_link') }}</a>.</span>
     </label>
     @if($errors->has('accept_terms'))
         <p id="plugin-release-accept-terms-error" class="text-sm text-[#dc3545]">{{ $errors->first('accept_terms') }}</p>

@@ -23,6 +23,8 @@ return [
     'release_terms' => [
         'label' => 'By submitting this form, you confirm that you have read and agree to the terms and conditions listed in the',
         'link' => 'add-on contribution requirements',
+        'and' => 'and the requirements for',
+        'github_link' => 'GitHub links in support threads',
     ],
     'release_supersede' => [
         'warning_title' => '{1} Version :versions is still awaiting review|[2,*] Versions :versions are still awaiting review',
