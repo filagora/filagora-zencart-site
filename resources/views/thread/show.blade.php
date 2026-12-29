@@ -456,7 +456,7 @@
     @endif
 
     @php
-        $postActionButtonClass = 'inline-flex items-center justify-center rounded-pill border border-[#cabca8] bg-white px-2.5 py-1 text-xs font-semibold text-[#304458] transition hover:border-[#8f3f1f] hover:text-[#8f3f1f] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#8f3f1f]';
+        $postActionButtonClass = 'inline-flex items-center justify-center rounded-pill border border-[#c4c4c4] bg-white px-2.5 py-1 text-xs font-semibold text-[#304458] transition hover:border-[#8f3f1f] hover:text-[#8f3f1f] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#8f3f1f]';
         $renderedPostContentClass = 'forum-rendered-content m-0 whitespace-normal leading-[1.5] [&_a]:font-semibold [&_a]:underline-offset-2 [&_a]:text-[color:var(--color-site-brand-text-dark)] [&_a:hover]:underline [&_a:hover]:text-[color:var(--color-site-brand-text)] [&_blockquote]:my-3 [&_blockquote]:rounded-r-lg [&_blockquote]:border-l-4 [&_blockquote]:border-[#c7b08d] [&_blockquote]:bg-[#f6efe3] [&_blockquote]:px-4 [&_blockquote]:py-3 [&_blockquote]:text-[#4a3e32] [&_blockquote]:italic [&_blockquote_p]:m-0 [&_blockquote_p+*]:mt-2 [&_blockquote_strong]:not-italic [&_blockquote_strong]:text-[#8f3f1f] [&_code]:font-mono [&_code]:text-[0.92em] [&_pre]:my-2.5 [&_pre]:overflow-x-auto [&_pre]:whitespace-pre-wrap [&_pre]:break-words [&_pre]:rounded-surface [&_pre]:border [&_pre]:border-[#cabca8] [&_pre]:bg-[#e6eaef] [&_pre]:px-3.5 [&_pre]:py-3 [&_pre]:leading-[1.45]';
     @endphp
     <section class="mt-3 grid gap-3" data-select-root>
@@ -479,157 +479,8 @@
                     : route('threads.show', ['thread' => $thread, 'page' => $posts->currentPage()])
                 ) . '#post-' . $post->id;
             @endphp
-            <article class="scroll-mt-[calc(var(--site-header-h,100px)+12px)] overflow-hidden border border-[#d8dce2] bg-white md:scroll-mt-[calc(var(--site-header-h,180px)+12px)]" id="post-{{ $post->id }}">
+            <article class="scroll-mt-[calc(var(--site-header-h,100px)+12px)] overflow-x-clip border border-[#d8dce2] bg-white md:scroll-mt-[calc(var(--site-header-h,180px)+12px)]" id="post-{{ $post->id }}">
                 @php $postNumber = ($posts->firstItem() ?? 1) + $index; @endphp
-                <div class="flex items-start justify-between gap-3 border-b border-[#d8dce2] px-3.5 py-2.5 text-xs text-[#5c6570]">
-                    <div>
-                        @can('moderate', $post)
-                            <label class="mr-2 inline-flex items-center gap-1 align-middle" data-post-select hidden>
-                                <input type="checkbox" value="{{ $post->id }}" data-post-checkbox class="h-4 w-4 accent-[#8f3f1f]">
-                                <span class="text-[11px] font-semibold uppercase tracking-[0.03em]">Select</span>
-                            </label>
-                        @endcan
-                        {{ \App\Support\LocalTime::format($post->created_at) }}
-                        @if($post->shouldShowEditedMarker())
-                            <span
-                                class="font-semibold text-[#304458]"
-                                title="Edited {{ \App\Support\LocalTime::format($post->edited_at) }}{{ $editedByName ? ' by '.$editedByName : '' }}"
-                            > [edited]</span>
-                        @endif
-                    </div>
-                    <div class="inline-flex flex-wrap items-center justify-end gap-2">
-                        @if($canReply)
-                            <button type="button" class="{{ $postActionButtonClass }}" data-thread-reply>Reply</button>
-                            <button
-                                type="button"
-                                class="{{ $postActionButtonClass }}"
-                                data-thread-quote
-                                data-quote-author="{{ $authorName }}"
-                                data-quote-source="quote-body-{{ $post->id }}"
-                            >Reply with Quote</button>
-                            <textarea id="quote-body-{{ $post->id }}" hidden>{{ $post->body }}</textarea>
-                        @elseif($offerReplySignIn)
-                            <button type="button" class="{{ $postActionButtonClass }}" data-auth-modal-url="/login">Reply</button>
-                            <button type="button" class="{{ $postActionButtonClass }}" data-auth-modal-url="/login">Reply with Quote</button>
-                        @endif
-                        @if(config('features.post_likes') && !$post->is_deleted && $post->isApproved())
-                            @if($canReact)
-                                <form method="post" action="{{ route('posts.reactions.toggle', $post) }}" class="m-0">
-                                    @csrf
-                                    <input type="hidden" name="type" value="like">
-                                    <input type="hidden" name="return_to" value="{{ request()->getRequestUri() }}">
-                                    <button type="submit" class="{{ $postActionButtonClass }} {{ $hasLikedPost ? 'border-[#8f3f1f] bg-[#f7e8df] text-[#8f3f1f]' : '' }}">
-                                        {{ $hasLikedPost ? 'Liked' : 'Like' }} ({{ number_format($likeCount) }})
-                                    </button>
-                                </form>
-                            @elseif(!auth()->check())
-                                <button type="button" class="{{ $postActionButtonClass }}" data-auth-modal-url="/login">
-                                    Like ({{ number_format($likeCount) }})
-                                </button>
-                            @else
-                                <span class="inline-flex items-center justify-center rounded-pill border border-[#cabca8] bg-[#f8f6f1] px-2.5 py-1 text-xs font-semibold text-[#5c6570]">
-                                    Likes: {{ number_format($likeCount) }}
-                                </span>
-                            @endif
-                        @endif
-                        @if(!$post->is_deleted && $post->isApproved() && $canReportPost)
-                            @if($hasOpenReport)
-                                <span class="inline-flex items-center justify-center rounded-pill border border-[#cabca8] bg-[#f8f6f1] px-2.5 py-1 text-xs font-semibold text-[#5c6570]">
-                                    Reported
-                                </span>
-                            @else
-                                <button
-                                    type="button"
-                                    class="{{ $postActionButtonClass }}"
-                                    data-report-open
-                                    data-report-action="{{ route('posts.report', $post) }}"
-                                    data-report-post-number="{{ (($posts->firstItem() ?? 1) + $index) }}"
-                                >Report Post</button>
-                            @endif
-                        @endif
-                        @canany(['update', 'moderate'], $post)
-                            <details class="relative" data-post-menu>
-                                <summary class="{{ $postActionButtonClass }} cursor-pointer list-none [&::-webkit-details-marker]:hidden" aria-label="Post actions" title="Post actions">&ctdot;</summary>
-                                <div class="absolute right-0 z-[40] mt-1 w-60 border border-[#d8dce2] bg-white p-1 text-left shadow-[0_16px_36px_rgba(0,0,0,0.18)]">
-                                    @can('update', $post)
-                                        <a href="{{ route('posts.edit', ['post' => $post, 'return_to' => request()->getRequestUri()]) }}" class="{{ $menuItemClass }}">Edit</a>
-                                    @endcan
-                                    @can('moderate', $post)
-                                        @if(!$post->is_deleted)
-                                            <form method="post" action="{{ route('posts.moderate', $post) }}" class="m-0" data-post-move-form data-post-id="{{ $post->id }}" data-post-number="{{ $postNumber }}" data-post-author="{{ $authorName }}">
-                                                @csrf
-                                                <input type="hidden" name="action" value="move">
-                                                <input type="hidden" name="destination_thread_id" value="" data-post-move-thread-id>
-                                                <input type="hidden" name="reason" value="" data-post-move-reason>
-                                                <input type="hidden" name="return_to" value="{{ request()->getRequestUri() }}">
-                                                <button type="submit" class="{{ $menuItemClass }}">Move to another thread…</button>
-                                            </form>
-                                            <form method="post" action="{{ route('posts.moderate', $post) }}" class="m-0" data-post-promote-form data-post-id="{{ $post->id }}" data-post-promote-title-default="Re: {{ $decodedThreadTitle }}" data-post-number="{{ $postNumber }}" data-post-author="{{ $authorName }}">
-                                                @csrf
-                                                <input type="hidden" name="action" value="promote">
-                                                <input type="hidden" name="destination_forum_id" value="" data-post-promote-forum-id>
-                                                <input type="hidden" name="new_thread_title" value="" data-post-promote-title>
-                                                <input type="hidden" name="reason" value="" data-post-promote-reason>
-                                                <input type="hidden" name="return_to" value="{{ request()->getRequestUri() }}">
-                                                <button type="submit" class="{{ $menuItemClass }}">Promote to thread…</button>
-                                            </form>
-                                        @endif
-                                        @if(($soleLivePostId ?? null) === (int) $post->id)
-                                            {{-- Deleting it alone would leave an empty thread behind. --}}
-                                            @include('forum.partials.thread_delete_button', [
-                                                'thread' => $thread,
-                                                'buttonClass' => $menuItemClass,
-                                                'label' => __('forum.thread_delete.open'),
-                                            ])
-                                        @else
-                                            <form method="post" action="{{ route('posts.moderate', $post) }}" class="m-0" data-post-moderation-form data-post-number="{{ $postNumber }}" data-post-author="{{ $authorName }}">
-                                                @csrf
-                                                <input type="hidden" name="action" value="{{ $post->is_deleted ? 'restore' : 'delete' }}">
-                                                <input type="hidden" name="return_to" value="{{ request()->getRequestUri() }}">
-                                                <input type="hidden" name="reason" value="" data-post-moderation-reason>
-                                                <button type="submit" class="{{ $menuItemClass }}" @if(!$post->is_deleted) data-post-delete-button @endif>{{ $post->is_deleted ? 'Restore' : 'Delete…' }}</button>
-                                            </form>
-                                        @endif
-                                        @if(!$post->isApproved())
-                                            <form method="post" action="{{ route('posts.moderate', $post) }}" class="m-0">
-                                                @csrf
-                                                <input type="hidden" name="action" value="approve">
-                                                <input type="hidden" name="return_to" value="{{ request()->getRequestUri() }}">
-                                                <button type="submit" class="{{ $menuItemClass }}">Approve</button>
-                                            </form>
-                                            <form method="post" action="{{ route('posts.moderate', $post) }}" class="m-0">
-                                                @csrf
-                                                <input type="hidden" name="action" value="reject">
-                                                <input type="hidden" name="return_to" value="{{ request()->getRequestUri() }}">
-                                                <button type="submit" class="{{ $menuItemClass }}">Reject</button>
-                                            </form>
-                                        @elseif(!$post->is_deleted)
-                                            <form method="post" action="{{ route('posts.moderate', $post) }}" class="m-0">
-                                                @csrf
-                                                <input type="hidden" name="action" value="unapprove">
-                                                <input type="hidden" name="return_to" value="{{ request()->getRequestUri() }}">
-                                                <button type="submit" class="{{ $menuItemClass }}">Unapprove (send to moderation)</button>
-                                            </form>
-                                        @endif
-                                    @endcan
-                                </div>
-                            </details>
-                        @endcanany
-                        @if($post->is_deleted)
-                            <span class="inline-flex items-center justify-center rounded-pill border border-[#d99a9a] bg-[#fdeeee] px-2 py-0.5 text-[11px] font-bold uppercase tracking-[0.04em] text-[#732f2f]">Deleted</span>
-                        @endif
-                        @if($post->isPending())
-                            <span class="inline-flex items-center justify-center rounded-pill border border-[#cabca8] bg-[#f8f6f1] px-2 py-0.5 text-[11px] font-bold uppercase tracking-[0.04em] text-[#5c6570]">Pending</span>
-                        @elseif($post->isRejected())
-                            <span class="inline-flex items-center justify-center rounded-pill border border-[#d99a9a] bg-[#fdeeee] px-2 py-0.5 text-[11px] font-bold uppercase tracking-[0.04em] text-[#732f2f]">Rejected</span>
-                        @endif
-                        <a
-                            href="{{ $postPermalink }}"
-                            class="text-xs text-[#5c6570] hover:underline focus-visible:underline"
-                            title="Link to this post"
-                        >#{{ (($posts->firstItem() ?? 1) + $index) }}</a>
-                    </div>
-                </div>
                 @php
                     $authorUserTitle = filled($author?->user_title) ? $author->user_title : 'Member';
                     $authorLocation = is_string($author?->location) && trim($author->location) !== '' ? $author->location : null;
@@ -663,6 +514,27 @@
                                     @endif
                                 </p>
                                 <p class="m-0 text-sm font-semibold text-[#304458]">{{ $authorUserTitle }}</p>
+                                <p class="m-0 mt-1.5 text-xs text-[#304458]">
+                                            @can('moderate', $post)
+                            <label class="mr-2 inline-flex items-center gap-1 align-middle" data-post-select hidden>
+                                <input type="checkbox" value="{{ $post->id }}" data-post-checkbox class="h-4 w-4 accent-[#8f3f1f]">
+                                <span class="text-[11px] font-semibold uppercase tracking-[0.03em]">Select</span>
+                            </label>
+                        @endcan
+                        {{ \App\Support\LocalTime::format($post->created_at) }}
+                        @if($post->shouldShowEditedMarker())
+                            <span
+                                class="font-semibold text-[#304458]"
+                                title="Edited {{ \App\Support\LocalTime::format($post->edited_at) }}{{ $editedByName ? ' by '.$editedByName : '' }}"
+                            > [edited]</span>
+                        @endif
+                        <span aria-hidden="true">-</span>
+                        <a
+                            href="{{ $postPermalink }}"
+                            class="font-semibold text-[#0b5cad] underline"
+                            title="Link to this post"
+                        >#{{ (($posts->firstItem() ?? 1) + $index) }}</a>
+                                </p>
                             </div>
                         </div>
 
@@ -754,6 +626,133 @@
                             @endif
                         @endif
                     </div>
+                <div class="flex flex-wrap items-center justify-end gap-2 border-t border-[#d8dce2] bg-white px-3.5 py-2.5 text-xs text-[#5c6570]">
+                    @if($canReply)
+                        <button type="button" class="{{ $postActionButtonClass }}" data-thread-reply>Reply</button>
+                        <button
+                            type="button"
+                            class="{{ $postActionButtonClass }}"
+                            data-thread-quote
+                            data-quote-author="{{ $authorName }}"
+                            data-quote-source="quote-body-{{ $post->id }}"
+                        >Reply with Quote</button>
+                        <textarea id="quote-body-{{ $post->id }}" hidden>{{ $post->body }}</textarea>
+                    @elseif($offerReplySignIn)
+                        <button type="button" class="{{ $postActionButtonClass }}" data-auth-modal-url="/login">Reply</button>
+                        <button type="button" class="{{ $postActionButtonClass }}" data-auth-modal-url="/login">Reply with Quote</button>
+                    @endif
+                    @if(config('features.post_likes') && !$post->is_deleted && $post->isApproved())
+                        @if($canReact)
+                            <form method="post" action="{{ route('posts.reactions.toggle', $post) }}" class="m-0">
+                                @csrf
+                                <input type="hidden" name="type" value="like">
+                                <input type="hidden" name="return_to" value="{{ request()->getRequestUri() }}">
+                                <button type="submit" class="{{ $postActionButtonClass }} {{ $hasLikedPost ? 'border-[#8f3f1f] bg-[#f7e8df] text-[#8f3f1f]' : '' }}">
+                                    {{ $hasLikedPost ? 'Liked' : 'Like' }} ({{ number_format($likeCount) }})
+                                </button>
+                            </form>
+                        @elseif(!auth()->check())
+                            <button type="button" class="{{ $postActionButtonClass }}" data-auth-modal-url="/login">
+                                Like ({{ number_format($likeCount) }})
+                            </button>
+                        @else
+                            <span class="inline-flex items-center justify-center rounded-pill border border-[#cabca8] bg-[#f8f6f1] px-2.5 py-1 text-xs font-semibold text-[#5c6570]">
+                                Likes: {{ number_format($likeCount) }}
+                            </span>
+                        @endif
+                    @endif
+                    @if(!$post->is_deleted && $post->isApproved() && $canReportPost)
+                        @if($hasOpenReport)
+                            <span class="inline-flex items-center justify-center rounded-pill border border-[#cabca8] bg-[#f8f6f1] px-2.5 py-1 text-xs font-semibold text-[#5c6570]">
+                                Reported
+                            </span>
+                        @else
+                            <button
+                                type="button"
+                                class="{{ $postActionButtonClass }}"
+                                data-report-open
+                                data-report-action="{{ route('posts.report', $post) }}"
+                                data-report-post-number="{{ (($posts->firstItem() ?? 1) + $index) }}"
+                            >Report Post</button>
+                        @endif
+                    @endif
+                    @canany(['update', 'moderate'], $post)
+                        <details class="relative" data-post-menu>
+                            <summary class="{{ $postActionButtonClass }} cursor-pointer list-none [&::-webkit-details-marker]:hidden" aria-label="Post actions" title="Post actions">&ctdot;</summary>
+                            <div class="absolute right-0 z-[40] mt-1 w-60 border border-[#d8dce2] bg-white p-1 text-left shadow-[0_16px_36px_rgba(0,0,0,0.18)]">
+                                @can('update', $post)
+                                    <a href="{{ route('posts.edit', ['post' => $post, 'return_to' => request()->getRequestUri()]) }}" class="{{ $menuItemClass }}">Edit</a>
+                                @endcan
+                                @can('moderate', $post)
+                                    @if(!$post->is_deleted)
+                                        <form method="post" action="{{ route('posts.moderate', $post) }}" class="m-0" data-post-move-form data-post-id="{{ $post->id }}" data-post-number="{{ $postNumber }}" data-post-author="{{ $authorName }}">
+                                            @csrf
+                                            <input type="hidden" name="action" value="move">
+                                            <input type="hidden" name="destination_thread_id" value="" data-post-move-thread-id>
+                                            <input type="hidden" name="reason" value="" data-post-move-reason>
+                                            <input type="hidden" name="return_to" value="{{ request()->getRequestUri() }}">
+                                            <button type="submit" class="{{ $menuItemClass }}">Move to another thread…</button>
+                                        </form>
+                                        <form method="post" action="{{ route('posts.moderate', $post) }}" class="m-0" data-post-promote-form data-post-id="{{ $post->id }}" data-post-promote-title-default="Re: {{ $decodedThreadTitle }}" data-post-number="{{ $postNumber }}" data-post-author="{{ $authorName }}">
+                                            @csrf
+                                            <input type="hidden" name="action" value="promote">
+                                            <input type="hidden" name="destination_forum_id" value="" data-post-promote-forum-id>
+                                            <input type="hidden" name="new_thread_title" value="" data-post-promote-title>
+                                            <input type="hidden" name="reason" value="" data-post-promote-reason>
+                                            <input type="hidden" name="return_to" value="{{ request()->getRequestUri() }}">
+                                            <button type="submit" class="{{ $menuItemClass }}">Promote to thread…</button>
+                                        </form>
+                                    @endif
+                                    @if(($soleLivePostId ?? null) === (int) $post->id)
+                                        {{-- Deleting it alone would leave an empty thread behind. --}}
+                                        @include('forum.partials.thread_delete_button', [
+                                            'thread' => $thread,
+                                            'buttonClass' => $menuItemClass,
+                                            'label' => __('forum.thread_delete.open'),
+                                        ])
+                                    @else
+                                        <form method="post" action="{{ route('posts.moderate', $post) }}" class="m-0" data-post-moderation-form data-post-number="{{ $postNumber }}" data-post-author="{{ $authorName }}">
+                                            @csrf
+                                            <input type="hidden" name="action" value="{{ $post->is_deleted ? 'restore' : 'delete' }}">
+                                            <input type="hidden" name="return_to" value="{{ request()->getRequestUri() }}">
+                                            <input type="hidden" name="reason" value="" data-post-moderation-reason>
+                                            <button type="submit" class="{{ $menuItemClass }}" @if(!$post->is_deleted) data-post-delete-button @endif>{{ $post->is_deleted ? 'Restore' : 'Delete…' }}</button>
+                                        </form>
+                                    @endif
+                                    @if(!$post->isApproved())
+                                        <form method="post" action="{{ route('posts.moderate', $post) }}" class="m-0">
+                                            @csrf
+                                            <input type="hidden" name="action" value="approve">
+                                            <input type="hidden" name="return_to" value="{{ request()->getRequestUri() }}">
+                                            <button type="submit" class="{{ $menuItemClass }}">Approve</button>
+                                        </form>
+                                        <form method="post" action="{{ route('posts.moderate', $post) }}" class="m-0">
+                                            @csrf
+                                            <input type="hidden" name="action" value="reject">
+                                            <input type="hidden" name="return_to" value="{{ request()->getRequestUri() }}">
+                                            <button type="submit" class="{{ $menuItemClass }}">Reject</button>
+                                        </form>
+                                    @elseif(!$post->is_deleted)
+                                        <form method="post" action="{{ route('posts.moderate', $post) }}" class="m-0">
+                                            @csrf
+                                            <input type="hidden" name="action" value="unapprove">
+                                            <input type="hidden" name="return_to" value="{{ request()->getRequestUri() }}">
+                                            <button type="submit" class="{{ $menuItemClass }}">Unapprove (send to moderation)</button>
+                                        </form>
+                                    @endif
+                                @endcan
+                            </div>
+                        </details>
+                    @endcanany
+                    @if($post->is_deleted)
+                        <span class="inline-flex items-center justify-center rounded-pill border border-[#d99a9a] bg-[#fdeeee] px-2 py-0.5 text-[11px] font-bold uppercase tracking-[0.04em] text-[#732f2f]">Deleted</span>
+                    @endif
+                    @if($post->isPending())
+                        <span class="inline-flex items-center justify-center rounded-pill border border-[#cabca8] bg-[#f8f6f1] px-2 py-0.5 text-[11px] font-bold uppercase tracking-[0.04em] text-[#5c6570]">Pending</span>
+                    @elseif($post->isRejected())
+                        <span class="inline-flex items-center justify-center rounded-pill border border-[#d99a9a] bg-[#fdeeee] px-2 py-0.5 text-[11px] font-bold uppercase tracking-[0.04em] text-[#732f2f]">Rejected</span>
+                    @endif
+                </div>
             </article>
         @endforeach
 
