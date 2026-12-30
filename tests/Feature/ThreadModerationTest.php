@@ -49,6 +49,35 @@ class ThreadModerationTest extends TestCase
         $this->assertFalse((bool) $thread->fresh()->is_locked);
     }
 
+    public function test_staff_can_reply_to_a_locked_thread_and_members_cannot(): void
+    {
+        [$thread] = $this->createPublicThread(['is_locked' => true]);
+        $moderator = User::factory()->create();
+        $this->makeForumModerator($moderator);
+        $this->grantCanonicalOperatorEntitlements($moderator, 'forum_moderator');
+        $member = User::factory()->create();
+
+        $this->actingAs($moderator)->get(route('threads.show', $thread))
+            ->assertOk()
+            ->assertSee('Locked')
+            ->assertSee('name="body"', false);
+
+        $this->actingAs($member)->get(route('threads.show', $thread))
+            ->assertOk()
+            ->assertDontSee('name="body"', false);
+
+        $before = Post::query()->where('thread_id', $thread->id)->count();
+
+        $this->actingAs($member)->post(route('threads.reply', $thread), ['body' => 'Member on a locked thread'])
+            ->assertSessionHasErrors(['body'], null, 'reply');
+        $this->assertSame($before, Post::query()->where('thread_id', $thread->id)->count());
+
+        $this->actingAs($moderator)->post(route('threads.reply', $thread), ['body' => 'Staff on a locked thread'])
+            ->assertSessionHasNoErrors();
+        $this->assertSame($before + 1, Post::query()->where('thread_id', $thread->id)->count());
+        $this->assertTrue((bool) $thread->fresh()->is_locked);
+    }
+
     public function test_staff_user_can_pin_and_unpin_thread(): void
     {
         [$thread] = $this->createPublicThread();
