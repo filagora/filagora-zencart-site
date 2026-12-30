@@ -81,4 +81,25 @@ class AccessibilityChecksTest extends TestCase
 
         return substr($html, $start, (int) strpos($html, $to, $start) - $start);
     }
+
+    public function test_notification_and_message_text_is_not_pale_grey(): void
+    {
+        // #8a94a0 is 3.1 to 1 on white and 2.6 to 1 on the grey rows; WAVE flags it as very low contrast.
+        foreach ([
+            'partials/site_header.blade.php' => 'diffForHumans',
+            'notifications/index.blade.php' => 'diffForHumans',
+            'messages/index.blade.php' => 'private_messages.actio',
+        ] as $view => $marker) {
+            $lines = array_filter(
+                explode("\n", (string) file_get_contents(resource_path('views/'.$view))),
+                fn (string $line): bool => str_contains($line, $marker) && str_contains($line, '<span'),
+            );
+
+            $this->assertNotEmpty($lines, $view);
+
+            foreach ($lines as $line) {
+                $this->assertStringNotContainsString('#8a94a0', $line, $view);
+            }
+        }
+    }
 }

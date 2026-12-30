@@ -67,7 +67,7 @@
                                 @if(!empty($data['body']))
                                     <span class="mt-0.5 block text-sm text-[#5c6570]">{{ $data['body'] }}</span>
                                 @endif
-                                <span class="mt-1 block text-xs text-[#8a94a0]">{{ $notification->created_at?->diffForHumans() }}</span>
+                                <span class="mt-1 block text-xs text-[#5c6570]">{{ $notification->created_at?->diffForHumans() }}</span>
                             </span>
                         </a>
                         <form method="post" action="{{ route('notifications.destroy', $notification->id) }}" class="flex shrink-0 items-start p-2">
