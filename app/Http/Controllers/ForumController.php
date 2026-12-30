@@ -227,7 +227,8 @@ class ForumController extends Controller
         }
 
         $actsAsStaff = $this->access->actsAsStaff($user);
-        $canReply = ! $thread->is_locked
+        // A lock stops members; staff acting as staff can still answer a locked thread.
+        $canReply = (! $thread->is_locked || $actsAsStaff)
             && $thread->isApproved()
             && $this->access->canReplyToThread($thread, $user);
         $canModerateThread = $actsAsStaff && $this->access->canModerate($user);
