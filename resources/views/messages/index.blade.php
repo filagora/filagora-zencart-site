@@ -154,7 +154,7 @@ Messages
                                     @unless($isTrashView)
                                         <button type="button" data-pm-row-action="mark_read" data-pm-id="{{ $conversation?->id }}" class="rounded-control px-2.5 py-1.5 text-left text-xs font-semibold text-[#0f2133] transition hover:bg-[#f7e8df]">{{ __('private_messages.actions.mark_read') }}</button>
                                         <button type="button" data-pm-row-action="mark_unread" data-pm-id="{{ $conversation?->id }}" class="rounded-control px-2.5 py-1.5 text-left text-xs font-semibold text-[#0f2133] transition hover:bg-[#f7e8df]">{{ __('private_messages.actions.mark_unread') }}</button>
-                                        <span class="mt-1 px-2.5 pt-1 text-[10px] font-bold uppercase tracking-[0.06em] text-[#8a94a0]">{{ __('private_messages.actions.move_to') }}</span>
+                                        <span class="mt-1 px-2.5 pt-1 text-[10px] font-bold uppercase tracking-[0.06em] text-[#5c6570]">{{ __('private_messages.actions.move_to') }}</span>
                                         @foreach($moveFolders as $moveFolder)
                                             <button type="button" data-pm-row-action="move" data-pm-folder-id="{{ $moveFolder->id }}" data-pm-id="{{ $conversation?->id }}" class="rounded-control px-2.5 py-1.5 text-left text-xs font-semibold text-[#0f2133] transition hover:bg-[#f7e8df]">{{ $moveFolder->name }}</button>
                                         @endforeach

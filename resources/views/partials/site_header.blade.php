@@ -274,7 +274,7 @@
                                             @if(!empty($bellData['body']))
                                                 <span class="block truncate text-xs text-[#5c6570]">{{ $bellData['body'] }}</span>
                                             @endif
-                                            <span class="block text-[11px] text-[#8a94a0]">{{ $bellItem->created_at?->diffForHumans() }}</span>
+                                            <span class="block text-[11px] text-[#5c6570]">{{ $bellItem->created_at?->diffForHumans() }}</span>
                                         </span>
                                     </span>
                                 </a>
