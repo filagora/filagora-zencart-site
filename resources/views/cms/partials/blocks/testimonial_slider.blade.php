@@ -36,7 +36,7 @@
 
             {{-- A row that scrolls and snaps, so it also swipes on a phone and works from the keyboard. --}}
             @if($items->isNotEmpty())
-            <div class="flex snap-x snap-mandatory gap-4 overflow-x-auto scroll-smooth pb-2 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" data-testimonial-track tabindex="0" role="region" aria-label="Testimonials">
+            <div class="relative flex snap-x snap-mandatory gap-4 overflow-x-auto scroll-smooth pb-2 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" data-testimonial-track tabindex="0" role="region" aria-label="Testimonials">
                 @foreach($items as $item)
                     @php
                         $name = trim((string) $item['name']);
