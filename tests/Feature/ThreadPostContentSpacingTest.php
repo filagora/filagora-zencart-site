@@ -59,6 +59,26 @@ class ThreadPostContentSpacingTest extends TestCase
         ], false);
     }
 
+    // Planning #90 (Kim, 2026-12-30): on a phone a long URL or an unbroken string in a post pushed the right
+    // side out and cut off the Reply with Quote and Report Post buttons. The post list was a grid with one
+    // automatic column, which grows to the widest unbreakable word; the column must be allowed to shrink to
+    // the screen and the post text must be allowed to break anywhere.
+    public function test_long_unbroken_text_in_a_post_cannot_widen_the_post_list(): void
+    {
+        $group = ForumGroup::query()->create(['name' => 'General', 'slug' => 'general-wrap-'.uniqid(), 'is_active' => true]);
+        $forum = Forum::query()->create(['forum_group_id' => $group->id, 'name' => 'Wrap Forum', 'slug' => 'wrap-forum-'.uniqid(), 'is_active' => true]);
+        $author = User::factory()->create();
+        $thread = Thread::query()->create(['forum_id' => $forum->id, 'author_id' => $author->id, 'title' => 'Wrap Thread', 'slug' => 'wrap-thread-'.uniqid()]);
+        Post::query()->create(['thread_id' => $thread->id, 'author_id' => $author->id, 'body' => 'Fix: https://github.com/zencart/zencart/pull/'.str_repeat('8', 120)]);
+
+        $html = $this->get(route('threads.show', $thread))->assertOk()->getContent();
+
+        $this->assertStringContainsString('<section class="mt-3 grid grid-cols-[minmax(0,1fr)] gap-3" data-select-root>', $html);
+
+        $css = file_get_contents(base_path('resources/css/app.css'));
+        $this->assertMatchesRegularExpression('/\.forum-rendered-content\s*\{[^}]*overflow-wrap:\s*anywhere/', $css);
+    }
+
     // Regression test for the same spacing bug persisting in the "Preview"
     // panel, which was missed by the fix above: the live-preview content div
     // renders through the identical MarkdownRenderer pipeline as the final
