@@ -75,6 +75,19 @@ class AccessibilityChecksTest extends TestCase
         $this->assertStringNotContainsString('--color-site-brand-dark', $declarations);
     }
 
+    public function test_the_testimonial_track_contains_the_screen_reader_text_of_off_screen_cards(): void
+    {
+        $page = CmsPage::query()->create(['slug' => 'testimonial-overflow', 'title' => 'Testimonials', 'status' => CmsPageStatus::PUBLISHED, 'published_at' => now()->subMinute()]);
+        $page->blocks()->create(['type' => 'testimonial_slider', 'sort_order' => 10, 'data' => ['items' => [['name' => 'Ada', 'role' => 'Engineer', 'quote' => 'Q', 'stars' => 5]]]]);
+
+        $html = $this->get('/pages/testimonial-overflow')->assertOk()->getContent();
+
+        // The "5 out of 5 stars" text is sr-only (position: absolute). With no positioned ancestor it escapes the
+        // scrolling track and, in the cards that are off screen, makes the whole page wider than the window.
+        $this->assertStringContainsString('sr-only', $html);
+        $this->assertMatchesRegularExpression('/<div class="[^"]*\brelative\b[^"]*overflow-x-auto[^"]*" data-testimonial-track|<div class="[^"]*overflow-x-auto[^"]*\brelative\b[^"]*" data-testimonial-track/', $html);
+    }
+
     private function between(string $html, string $from, string $to): string
     {
         $start = (int) strpos($html, $from);
