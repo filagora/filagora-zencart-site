@@ -58,8 +58,8 @@
             $isSubscribed = in_array($thread->id, $subscribedThreadIds ?? [], true);
         @endphp
         <article class="border-t border-[#d8dce2] first:border-t-0 {{ $thread->is_pinned ? 'bg-[#fdf7da]' : 'bg-white' }}" data-thread-id="{{ $thread->id }}">
-            <div class="grid gap-2 px-3 py-2.5 md:grid-cols-[minmax(0,1.9fr)_7rem_15rem] md:items-start md:gap-4">
-                <div class="min-w-0">
+            <div class="grid grid-cols-[minmax(0,1fr)_auto_auto] gap-y-2 px-3 py-2.5 lg:grid-cols-[minmax(0,1.9fr)_7rem_15rem] lg:items-start lg:gap-x-4">
+                <div class="col-span-3 min-w-0 lg:col-span-1">
                     <div class="flex items-start gap-3">
                         <span
                             class="relative mt-1 inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-control border {{ $isUnreadForUser ? 'border-[#9aa9bc] bg-[linear-gradient(180deg,#ffffff_0%,#e4ebf3_100%)] text-[#5d6876] shadow-[inset_0_1px_0_rgba(255,255,255,0.92)]' : 'border-[#c9c2ba] bg-[linear-gradient(180deg,#f3f1ee_0%,#ddd8d2_100%)] text-[#8f8a83]' }}"
@@ -240,21 +240,21 @@
                     </div>
                 </div>
 
-                <div class="border-t border-[#ddd8d1] pt-2 text-right text-xs leading-5 text-[#4b5159] md:border-t-0 md:pt-0">
+                <div class="col-start-2 border-t border-[#ddd8d1] pr-4 pt-2 text-right text-xs leading-5 text-[#4b5159] lg:col-start-auto lg:border-t-0 lg:pr-0 lg:pt-0">
                     <div>Replies: {{ number_format($replyCount) }}</div>
                     <div>Posts: {{ number_format($postCount) }}</div>
                     <div>Views: {{ number_format((int) $thread->view_count) }}</div>
                 </div>
 
-                <div class="flex items-start justify-end gap-1.5 border-t border-[#ddd8d1] pt-2 text-xs leading-5 text-[#4b5159] md:justify-start md:border-t-0 md:pt-0">
+                <div class="flex items-center gap-2 border-t border-[#ddd8d1] pt-2 text-xs leading-5 text-[#4b5159] lg:items-start lg:border-t-0 lg:pt-0">
                     <a
                         href="{{ $lastPostUrl }}"
-                        class="mt-0.5 inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-pill border border-[#7a746d] bg-white text-[#5f6772] shadow-sm transition hover:border-[#8f3f1f] hover:text-[#8f3f1f] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#8f3f1f]"
+                        class="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-pill border border-[#7a746d] bg-white text-[#5f6772] shadow-sm transition hover:border-[#8f3f1f] hover:text-[#8f3f1f] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#8f3f1f]"
                         title="Go to latest post"
                         aria-label="Go to latest post in {{ $decodeLegacyText($thread->title) }}"
                         data-thread-latest-post-link
                     >
-                        <svg viewBox="0 0 20 20" fill="none" class="h-3.5 w-3.5" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                        <svg viewBox="0 0 20 20" fill="none" class="h-5 w-5" stroke="currentColor" stroke-width="2" aria-hidden="true">
                             <path d="M7 4l6 6-6 6" stroke-linecap="round" stroke-linejoin="round"></path>
                         </svg>
                     </a>
