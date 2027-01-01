@@ -1167,6 +1167,46 @@ class ForumsIndexTest extends TestCase
             ->assertSee($latestUrl, false);
     }
 
+    public function test_thread_list_rows_stack_until_the_wide_layout_and_the_latest_post_link_is_40px(): void
+    {
+        $group = ForumGroup::query()->create([
+            'name' => 'General',
+            'slug' => 'general-row-wrap',
+            'is_active' => true,
+        ]);
+
+        $forum = $this->createForum($group, 'Public Forum', ForumVisibility::PUBLIC);
+        $author = User::factory()->create();
+
+        $thread = Thread::query()->create([
+            'forum_id' => $forum->id,
+            'author_id' => $author->id,
+            'title' => 'Row Wrap Thread',
+            'slug' => 'row-wrap-thread',
+        ]);
+
+        Post::query()->create([
+            'thread_id' => $thread->id,
+            'author_id' => $author->id,
+            'body' => 'Opening post',
+        ]);
+
+        $html = $this->get(route('forums.show', $forum))->assertOk()->getContent();
+
+        // Three columns only from lg (1024px): at tablet widths the title column was too narrow to wrap well.
+        $this->assertStringContainsString('lg:grid-cols-[minmax(0,1.9fr)_7rem_15rem]', $html);
+        $this->assertStringNotContainsString('md:grid-cols-[minmax(0,1.9fr)_7rem_15rem]', $html);
+
+        // Below lg the stats and the last post sit side by side under the title, behind one divider.
+        $this->assertStringContainsString('grid-cols-[minmax(0,1fr)_auto_auto]', $html);
+        $this->assertStringContainsString('col-span-3 min-w-0 lg:col-span-1', $html);
+
+        // The circle that links to the latest post is 40px across.
+        $link = substr($html, (int) strpos($html, 'data-thread-latest-post-link') - 700, 700);
+        $this->assertStringContainsString('h-10 w-10', $link);
+        $this->assertStringNotContainsString('h-5 w-5', $link);
+    }
+
     public function test_forum_show_moves_stats_below_thread_list_and_removes_main_view_shortcuts(): void
     {
         $group = ForumGroup::query()->create([
